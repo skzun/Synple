@@ -1,3 +1,5 @@
+// SCRIPT HISTÓRICO (consolidação de 06/11/2026). Não executar: reescreveria a documentação atual.
+if (require.main === module) { console.error('Script histórico; a documentação atual é gerada por generate-specification.cjs e index-diagrams.cjs.'); process.exit(1); }
 const fs=require('fs');const path=require('path');const root=path.resolve(__dirname,'../..');
 const { relocateDocument } = require('./documentation-paths.cjs');
 const write=(file,text)=>{ const output=file.endsWith('.md')?relocateDocument(file,text):{file,text}; fs.mkdirSync(path.dirname(path.join(root,output.file)),{recursive:true}); fs.writeFileSync(path.join(root,output.file),output.text); };

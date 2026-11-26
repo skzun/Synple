@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-12T04:27:46.287Z",
+  "generatedAt": "2026-11-26T23:01:58.982Z",
   "scope": "Arquivos próprios e configurações por caminho/tamanho; sem ler valores de .env. Dependências, Git, caches e projetos nativos gerados excluídos da listagem individual.",
   "trackedDependencyFiles": 6496,
   "trackedEnvironmentFiles": [
@@ -7,639 +7,806 @@
   ],
   "omittedDirectories": [
     ".git",
-    "Synple/.expo",
     "Synple/backend/node_modules",
     "Synple/mobile/.expo",
-    "Synple/mobile/android",
-    "Synple/mobile/dist",
-    "Synple/mobile/node_modules"
+    "Synple/mobile/node_modules",
+    "node_modules"
   ],
-  "exactDuplicates": [],
+  "exactDuplicates": [
+    {
+      "sha256": "5d2b56769e2c525b48b340175c3c075c685ece46dcaefdbfd28f069202226efb",
+      "paths": [
+        "docs/guias/MANUAL_DO_USUARIO.md",
+        "Synple/scripts/wiki-pages/Manual-do-usuario.md"
+      ]
+    },
+    {
+      "sha256": "4e322deac2b147a96219766917a02779bef02ee51390f15299a41e372098e607",
+      "paths": [
+        "Synple/eas.json",
+        "Synple/mobile/eas.json"
+      ]
+    }
+  ],
   "files": [
+    {
+      "path": ".env",
+      "bytes": 20,
+      "tracked": false
+    },
     {
       "path": ".gitignore",
       "bytes": 278,
       "tracked": true
     },
     {
+      "path": "Declaracao_da_Comunidade_Synple.docx",
+      "bytes": 38757,
+      "tracked": true
+    },
+    {
       "path": "docker-compose.yml",
-      "bytes": 1719,
+      "bytes": 1720,
       "tracked": true
     },
     {
       "path": "docs/Analise_de_Mercado.md",
       "bytes": 9902,
-      "tracked": false,
-      "previousTrackedPath": "Analise_de_Mercado.md"
-    },
-    {
-      "path": "docs/CORRECOES_AVALIACAO.md",
-      "bytes": 11298,
-      "tracked": false,
-      "previousTrackedPath": "Synple/docs/CORRECOES_AVALIACAO.md"
-    },
-    {
-      "path": "docs/Diagramas/Diagramas_Casos_de_Uso.md",
-      "bytes": 9346,
       "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/classes-cadastro.puml",
       "bytes": 1689,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/classes-cadastro.puml"
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/classes-incremento-3.puml",
-      "bytes": 1325,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/classes-incremento-3.puml"
+      "bytes": 4722,
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/classes-reunioes.puml",
       "bytes": 1607,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/classes-reunioes.puml"
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/classes-servicos.puml",
       "bytes": 2475,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/classes-servicos.puml"
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/implantacao.puml",
       "bytes": 1405,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/implantacao.puml"
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/relacional-cadastro.puml",
       "bytes": 2857,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/relacional-cadastro.puml"
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/relacional-incremento-3.puml",
       "bytes": 3552,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/relacional-incremento-3.puml"
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/relacional-reunioes.puml",
       "bytes": 4124,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/relacional-reunioes.puml"
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/relacional-seguranca.puml",
       "bytes": 2167,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/relacional-seguranca.puml"
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-agendamento.puml",
-      "bytes": 933,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/seq-agendamento.puml"
+      "bytes": 2661,
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-anexos.puml",
-      "bytes": 914,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/seq-anexos.puml"
+      "bytes": 2309,
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-ata.puml",
-      "bytes": 1250,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/seq-ata.puml"
-    },
-    {
-      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-biometria.puml",
-      "bytes": 1290,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/seq-biometria.puml"
+      "bytes": 3476,
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-cadastro.puml",
-      "bytes": 1253,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/seq-cadastro.puml"
+      "bytes": 2533,
+      "tracked": true
     },
     {
-      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-comando.puml",
-      "bytes": 1161,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/seq-comando.puml"
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-comissoes.puml",
+      "bytes": 2683,
+      "tracked": false
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-convite-org.puml",
-      "bytes": 970,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/seq-convite-org.puml"
+      "bytes": 2220,
+      "tracked": true
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-convite-reuniao.puml",
+      "bytes": 1483,
+      "tracked": false
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-editar-reuniao.puml",
-      "bytes": 864,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/seq-editar-reuniao.puml"
+      "bytes": 2092,
+      "tracked": true
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-gestao-admin.puml",
+      "bytes": 2791,
+      "tracked": false
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-google.puml",
+      "bytes": 1793,
+      "tracked": false
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-ingresso.puml",
+      "bytes": 2745,
+      "tracked": false
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-integrantes.puml",
+      "bytes": 2252,
+      "tracked": false
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-lista-presenca.puml",
+      "bytes": 1484,
+      "tracked": false
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-login.puml",
-      "bytes": 1245,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/seq-login.puml"
+      "bytes": 1794,
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-manual-consulta.puml",
-      "bytes": 368,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/seq-manual-consulta.puml"
+      "bytes": 1028,
+      "tracked": true
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-organizacao.puml",
+      "bytes": 2346,
+      "tracked": false
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-pdf.puml",
-      "bytes": 1041,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/seq-pdf.puml"
+      "bytes": 2201,
+      "tracked": true
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-perfil-biometria.puml",
+      "bytes": 1729,
+      "tracked": false
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-presenca-codigo.puml",
+      "bytes": 1916,
+      "tracked": false
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-presenca-pdf.puml",
-      "bytes": 745,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/seq-presenca-pdf.puml"
+      "bytes": 1765,
+      "tracked": true
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-presenca-presidente.puml",
+      "bytes": 1431,
+      "tracked": false
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-presenca.puml",
-      "bytes": 999,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/seq-presenca.puml"
+      "bytes": 2477,
+      "tracked": true
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-reabrir-sessao.puml",
+      "bytes": 1527,
+      "tracked": false
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-recuperacao.puml",
-      "bytes": 1265,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/seq-recuperacao.puml"
+      "bytes": 2192,
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-relatorio-participacao.puml",
-      "bytes": 586,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/seq-relatorio-participacao.puml"
+      "bytes": 1661,
+      "tracked": true
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-requisicao-protegida.puml",
+      "bytes": 1649,
+      "tracked": false
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-resultados.puml",
+      "bytes": 1792,
+      "tracked": false
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-saida.puml",
+      "bytes": 1219,
+      "tracked": false
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-senha-tema.puml",
+      "bytes": 1776,
+      "tracked": false
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-sincronizacao.puml",
-      "bytes": 915,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/seq-sincronizacao.puml"
+      "bytes": 2048,
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-sistema.puml",
-      "bytes": 1013,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/seq-sistema.puml"
+      "bytes": 1947,
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-transferencia.puml",
-      "bytes": 935,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/seq-transferencia.puml"
+      "bytes": 1913,
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/seq-votacoes.puml",
-      "bytes": 1374,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/seq-votacoes.puml"
+      "bytes": 3174,
+      "tracked": true
     },
     {
-      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/uc-autenticacao.puml",
-      "bytes": 1217,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/uc-autenticacao.puml"
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/uc-atas-votacoes.puml",
+      "bytes": 1353,
+      "tracked": false
     },
     {
-      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/uc-incremento-3.puml",
-      "bytes": 1471,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/uc-incremento-3.puml"
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/uc-consultas.puml",
+      "bytes": 1203,
+      "tracked": false
     },
     {
-      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/uc-operacao.puml",
-      "bytes": 991,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/uc-operacao.puml"
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/uc-contas.puml",
+      "bytes": 1550,
+      "tracked": false
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/uc-organizacoes.puml",
-      "bytes": 1418,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/uc-organizacoes.puml"
+      "bytes": 1733,
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/fontes/uc-reunioes.puml",
-      "bytes": 1588,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/fontes/uc-reunioes.puml"
+      "bytes": 1897,
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/manifesto.json",
-      "bytes": 9530,
-      "tracked": false
+      "bytes": 13590,
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/README.md",
-      "bytes": 5438,
-      "tracked": false
+      "bytes": 7117,
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/classes-cadastro.svg",
       "bytes": 23649,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/classes-cadastro.svg"
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/classes-incremento-3.svg",
-      "bytes": 19438,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/classes-incremento-3.svg"
+      "bytes": 38121,
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/classes-reunioes.svg",
       "bytes": 22670,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/classes-reunioes.svg"
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/classes-servicos.svg",
       "bytes": 24430,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/classes-servicos.svg"
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/implantacao.svg",
       "bytes": 21937,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/implantacao.svg"
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/relacional-cadastro.svg",
       "bytes": 23580,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/relacional-cadastro.svg"
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/relacional-incremento-3.svg",
       "bytes": 32512,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/relacional-incremento-3.svg"
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/relacional-reunioes.svg",
       "bytes": 35820,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/relacional-reunioes.svg"
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/relacional-seguranca.svg",
       "bytes": 17922,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/relacional-seguranca.svg"
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-agendamento.svg",
-      "bytes": 14164,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/seq-agendamento.svg"
+      "bytes": 9666,
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-anexos.svg",
-      "bytes": 14911,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/seq-anexos.svg"
+      "bytes": 8289,
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-ata.svg",
-      "bytes": 17792,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/seq-ata.svg"
-    },
-    {
-      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-biometria.svg",
-      "bytes": 18355,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/seq-biometria.svg"
+      "bytes": 11736,
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-cadastro.svg",
-      "bytes": 18647,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/seq-cadastro.svg"
+      "bytes": 9533,
+      "tracked": true
     },
     {
-      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-comando.svg",
-      "bytes": 15673,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/seq-comando.svg"
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-comissoes.svg",
+      "bytes": 8759,
+      "tracked": false
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-convite-org.svg",
-      "bytes": 12316,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/seq-convite-org.svg"
+      "bytes": 8031,
+      "tracked": true
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-convite-reuniao.svg",
+      "bytes": 5720,
+      "tracked": false
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-editar-reuniao.svg",
-      "bytes": 13999,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/seq-editar-reuniao.svg"
+      "bytes": 7709,
+      "tracked": true
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-gestao-admin.svg",
+      "bytes": 9922,
+      "tracked": false
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-google.svg",
+      "bytes": 7121,
+      "tracked": false
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-ingresso.svg",
+      "bytes": 9734,
+      "tracked": false
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-integrantes.svg",
+      "bytes": 7673,
+      "tracked": false
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-lista-presenca.svg",
+      "bytes": 5142,
+      "tracked": false
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-login.svg",
-      "bytes": 20316,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/seq-login.svg"
+      "bytes": 6890,
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-manual-consulta.svg",
-      "bytes": 7447,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/seq-manual-consulta.svg"
+      "bytes": 3469,
+      "tracked": true
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-organizacao.svg",
+      "bytes": 8569,
+      "tracked": false
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-pdf.svg",
-      "bytes": 15462,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/seq-pdf.svg"
+      "bytes": 7469,
+      "tracked": true
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-perfil-biometria.svg",
+      "bytes": 6969,
+      "tracked": false
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-presenca-codigo.svg",
+      "bytes": 6720,
+      "tracked": false
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-presenca-pdf.svg",
-      "bytes": 12280,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/seq-presenca-pdf.svg"
+      "bytes": 6687,
+      "tracked": true
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-presenca-presidente.svg",
+      "bytes": 5130,
+      "tracked": false
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-presenca.svg",
-      "bytes": 15331,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/seq-presenca.svg"
+      "bytes": 8961,
+      "tracked": true
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-reabrir-sessao.svg",
+      "bytes": 6912,
+      "tracked": false
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-recuperacao.svg",
-      "bytes": 18383,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/seq-recuperacao.svg"
+      "bytes": 8196,
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-relatorio-participacao.svg",
-      "bytes": 10072,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/seq-relatorio-participacao.svg"
+      "bytes": 5364,
+      "tracked": true
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-requisicao-protegida.svg",
+      "bytes": 6324,
+      "tracked": false
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-resultados.svg",
+      "bytes": 5951,
+      "tracked": false
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-saida.svg",
+      "bytes": 4749,
+      "tracked": false
+    },
+    {
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-senha-tema.svg",
+      "bytes": 6729,
+      "tracked": false
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-sincronizacao.svg",
-      "bytes": 13927,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/seq-sincronizacao.svg"
+      "bytes": 7581,
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-sistema.svg",
-      "bytes": 13196,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/seq-sistema.svg"
+      "bytes": 7041,
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-transferencia.svg",
-      "bytes": 12776,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/seq-transferencia.svg"
+      "bytes": 7276,
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-votacoes.svg",
-      "bytes": 19361,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/seq-votacoes.svg"
+      "bytes": 10392,
+      "tracked": true
     },
     {
-      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/uc-autenticacao.svg",
-      "bytes": 12995,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/uc-autenticacao.svg"
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/uc-atas-votacoes.svg",
+      "bytes": 6457,
+      "tracked": false
     },
     {
-      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/uc-incremento-3.svg",
-      "bytes": 15888,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/uc-incremento-3.svg"
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/uc-consultas.svg",
+      "bytes": 4690,
+      "tracked": false
     },
     {
-      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/uc-operacao.svg",
-      "bytes": 7574,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/uc-operacao.svg"
+      "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/uc-contas.svg",
+      "bytes": 7114,
+      "tracked": false
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/uc-organizacoes.svg",
-      "bytes": 13839,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/uc-organizacoes.svg"
+      "bytes": 7974,
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/uc-reunioes.svg",
-      "bytes": 14788,
-      "tracked": false,
-      "previousTrackedPath": "docs/Diagramas/renderizados/uc-reunioes.svg"
+      "bytes": 8593,
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/README.md",
-      "bytes": 678,
-      "tracked": false
+      "bytes": 13047,
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/VERSOES_ANTERIORES/fontes/classes-incremento-3.puml",
       "bytes": 786,
-      "tracked": false,
-      "previousTrackedPath": "Synple/docs/Diagramas/fontes/classes-incremento-3.puml"
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/VERSOES_ANTERIORES/fontes/relacional-incremento-3.puml",
       "bytes": 1006,
-      "tracked": false,
-      "previousTrackedPath": "Synple/docs/Diagramas/fontes/relacional-incremento-3.puml"
+      "tracked": true
+    },
+    {
+      "path": "docs/Diagramas/VERSOES_ANTERIORES/fontes/seq-biometria-2026-11-13.puml",
+      "bytes": 1290,
+      "tracked": true
+    },
+    {
+      "path": "docs/Diagramas/VERSOES_ANTERIORES/fontes/seq-comando-2026-11-13.puml",
+      "bytes": 1565,
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/VERSOES_ANTERIORES/fontes/seq-manual-consulta.puml",
       "bytes": 333,
-      "tracked": false,
-      "previousTrackedPath": "Synple/docs/Diagramas/fontes/seq-manual-consulta.puml"
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/VERSOES_ANTERIORES/fontes/seq-relatorio-participacao.puml",
       "bytes": 582,
-      "tracked": false,
-      "previousTrackedPath": "Synple/docs/Diagramas/fontes/seq-relatorio-participacao.puml"
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/VERSOES_ANTERIORES/fontes/seq-votacoes.puml",
       "bytes": 1010,
-      "tracked": false,
-      "previousTrackedPath": "Synple/docs/Diagramas/fontes/seq-votacoes.puml"
+      "tracked": true
+    },
+    {
+      "path": "docs/Diagramas/VERSOES_ANTERIORES/fontes/uc-autenticacao-2026-11-13.puml",
+      "bytes": 1217,
+      "tracked": true
+    },
+    {
+      "path": "docs/Diagramas/VERSOES_ANTERIORES/fontes/uc-incremento-3-2026-11-13.puml",
+      "bytes": 1332,
+      "tracked": true
+    },
+    {
+      "path": "docs/Diagramas/VERSOES_ANTERIORES/fontes/uc-incremento-3-ajustes-2026-11-13.puml",
+      "bytes": 960,
+      "tracked": true
+    },
+    {
+      "path": "docs/Diagramas/VERSOES_ANTERIORES/fontes/uc-operacao-2026-11-13.puml",
+      "bytes": 991,
+      "tracked": true
     },
     {
       "path": "docs/Diagramas/VERSOES_ANTERIORES/README.md",
-      "bytes": 664,
-      "tracked": false
+      "bytes": 1482,
+      "tracked": true
+    },
+    {
+      "path": "docs/Diagramas/VERSOES_ANTERIORES/renderizados/seq-biometria-2026-11-13.svg",
+      "bytes": 18355,
+      "tracked": true
+    },
+    {
+      "path": "docs/Diagramas/VERSOES_ANTERIORES/renderizados/seq-comando-2026-11-13.svg",
+      "bytes": 14005,
+      "tracked": true
+    },
+    {
+      "path": "docs/Diagramas/VERSOES_ANTERIORES/renderizados/uc-autenticacao-2026-11-13.svg",
+      "bytes": 12995,
+      "tracked": true
+    },
+    {
+      "path": "docs/Diagramas/VERSOES_ANTERIORES/renderizados/uc-incremento-3-2026-11-13.svg",
+      "bytes": 20149,
+      "tracked": true
+    },
+    {
+      "path": "docs/Diagramas/VERSOES_ANTERIORES/renderizados/uc-incremento-3-ajustes-2026-11-13.svg",
+      "bytes": 14817,
+      "tracked": true
+    },
+    {
+      "path": "docs/Diagramas/VERSOES_ANTERIORES/renderizados/uc-operacao-2026-11-13.svg",
+      "bytes": 7574,
+      "tracked": true
     },
     {
       "path": "docs/dicionario-banco-dados.md",
-      "bytes": 37976,
+      "bytes": 46240,
       "tracked": true
     },
     {
       "path": "docs/dicionario-classes.md",
-      "bytes": 32309,
+      "bytes": 40505,
       "tracked": true
-    },
-    {
-      "path": "docs/Documentacao_do_ProjetoSynple.md",
-      "bytes": 3814,
-      "tracked": false,
-      "previousTrackedPath": "Documentacao_do_ProjetoSynple.md"
     },
     {
       "path": "docs/DOCUMENTACAO_SOFTWARE.md",
-      "bytes": 3750,
-      "tracked": false,
-      "previousTrackedPath": "Synple/DOCUMENTACAO_SOFTWARE.md"
-    },
-    {
-      "path": "docs/ENTREGA_INCREMENTO_3.md",
-      "bytes": 6679,
+      "bytes": 3958,
       "tracked": true
     },
     {
+      "path": "docs/ESPECIFICACAO.md",
+      "bytes": 152274,
+      "tracked": false
+    },
+    {
       "path": "docs/guias/COMO_RODAR_DOCKER.md",
-      "bytes": 2663,
-      "tracked": false,
-      "previousTrackedPath": "COMO_RODAR_DOCKER.md"
+      "bytes": 7141,
+      "tracked": true
     },
     {
       "path": "docs/guias/EMAIL_RECOVERY_SETUP.md",
-      "bytes": 1665,
-      "tracked": false,
-      "previousTrackedPath": "Synple/backend/EMAIL_RECOVERY_SETUP.md"
+      "bytes": 1687,
+      "tracked": true
     },
     {
       "path": "docs/guias/GUIA_USO_E_INICIALIZACAO.md",
-      "bytes": 17139,
-      "tracked": false,
-      "previousTrackedPath": "Synple/GUIA_USO_E_INICIALIZACAO.md"
+      "bytes": 16987,
+      "tracked": true
     },
     {
       "path": "docs/guias/LOGIN_COM_GOOGLE.md",
       "bytes": 7132,
-      "tracked": false,
-      "previousTrackedPath": "Synple/LOGIN_COM_GOOGLE.md"
+      "tracked": true
     },
     {
       "path": "docs/guias/MANUAL_DO_USUARIO.md",
-      "bytes": 3669,
-      "tracked": false
+      "bytes": 13485,
+      "tracked": true
     },
     {
       "path": "docs/historico/COMO_RODAR_DOCKER_ANTIGO.md",
-      "bytes": 6110,
-      "tracked": false,
-      "previousTrackedPath": "Synple/COMO_RODAR_DOCKER.md"
+      "bytes": 6113,
+      "tracked": true
     },
     {
       "path": "docs/historico/CONTINUAR_DEPOIS.md",
-      "bytes": 12375,
-      "tracked": false,
-      "previousTrackedPath": "CONTINUAR_DEPOIS.md"
+      "bytes": 12155,
+      "tracked": true
+    },
+    {
+      "path": "docs/historico/CORRECOES_AVALIACAO.md",
+      "bytes": 11298,
+      "tracked": true
+    },
+    {
+      "path": "docs/historico/Documentacao_do_ProjetoSynple.md",
+      "bytes": 3786,
+      "tracked": true
     },
     {
       "path": "docs/historico/ENTREGA_DOCKER_PROFESSOR_ANTIGO.md",
-      "bytes": 6230,
-      "tracked": false,
-      "previousTrackedPath": "Synple/ENTREGA_DOCKER_PROFESSOR.md"
+      "bytes": 6224,
+      "tracked": true
     },
     {
       "path": "docs/historico/ENTREGA_DOCKER_PROFESSOR_RAIZ.md",
-      "bytes": 4854,
-      "tracked": false,
-      "previousTrackedPath": "ENTREGA_DOCKER_PROFESSOR.md"
-    },
-    {
-      "path": "docs/INCREMENTO_2.md",
-      "bytes": 12026,
-      "tracked": false,
-      "previousTrackedPath": "Synple/docs/INCREMENTO_2.md"
-    },
-    {
-      "path": "docs/INCREMENTO_3.md",
-      "bytes": 10213,
+      "bytes": 4857,
       "tracked": true
     },
     {
-      "path": "docs/incremento-1-especificacao-completa.md",
-      "bytes": 108426,
+      "path": "docs/historico/ENTREGA_INCREMENTO_3.md",
+      "bytes": 6593,
       "tracked": true
     },
     {
-      "path": "docs/incremento-2-reunioes.md",
-      "bytes": 897,
+      "path": "docs/historico/INCREMENTO_2.md",
+      "bytes": 11929,
+      "tracked": true
+    },
+    {
+      "path": "docs/historico/INCREMENTO_3.md",
+      "bytes": 20169,
+      "tracked": true
+    },
+    {
+      "path": "docs/historico/incremento-1-especificacao-completa.md",
+      "bytes": 110058,
+      "tracked": true
+    },
+    {
+      "path": "docs/historico/incremento-2-reunioes.md",
+      "bytes": 880,
+      "tracked": true
+    },
+    {
+      "path": "docs/historico/README.md",
+      "bytes": 3859,
+      "tracked": false
+    },
+    {
+      "path": "docs/historico/RELATORIO_2026-10-30_E_PLANO_INCREMENTO_3.md",
+      "bytes": 35940,
+      "tracked": true
+    },
+    {
+      "path": "docs/historico/REVISAO_COMENTARIOS_PROFESSOR_2026-11-06.md",
+      "bytes": 22337,
+      "tracked": true
+    },
+    {
+      "path": "docs/historico/REVISAO_DE_LIMPEZA.md",
+      "bytes": 4839,
+      "tracked": true
+    },
+    {
+      "path": "docs/historico/VERIFICACAO_CORRECOES.md",
+      "bytes": 3228,
+      "tracked": true
+    },
+    {
+      "path": "docs/historico/VERIFICACAO_DOCUMENTACAO.md",
+      "bytes": 5226,
+      "tracked": true
+    },
+    {
+      "path": "docs/historico/VERIFICACAO_INCREMENTO_2.md",
+      "bytes": 5682,
+      "tracked": true
+    },
+    {
+      "path": "docs/historico/VERIFICACAO_INCREMENTO_3.md",
+      "bytes": 11379,
       "tracked": true
     },
     {
       "path": "docs/INTERFACES.md",
       "bytes": 2566,
-      "tracked": false,
-      "previousTrackedPath": "Synple/docs/INTERFACES.md"
+      "tracked": true
     },
     {
       "path": "docs/modelo-fisico.snapshot.json",
-      "bytes": 49631,
+      "bytes": 49328,
       "tracked": true
     },
     {
       "path": "docs/ORGANIZACAO_DO_PROJETO.md",
-      "bytes": 7634,
-      "tracked": false
+      "bytes": 7928,
+      "tracked": true
     },
     {
       "path": "docs/PADROES_DESENVOLVIMENTO.md",
       "bytes": 2510,
-      "tracked": false,
-      "previousTrackedPath": "Synple/docs/PADROES_DESENVOLVIMENTO.md"
+      "tracked": true
     },
     {
       "path": "docs/README.md",
-      "bytes": 4149,
-      "tracked": false
-    },
-    {
-      "path": "docs/RELATORIO_2026-10-30_E_PLANO_INCREMENTO_3.md",
-      "bytes": 36181,
+      "bytes": 3636,
       "tracked": true
     },
     {
       "path": "docs/requisitos.snapshot.json",
-      "bytes": 48373,
+      "bytes": 92609,
       "tracked": true
     },
     {
-      "path": "docs/REVISAO_COMENTARIOS_PROFESSOR_2026-11-06.md",
-      "bytes": 22311,
-      "tracked": true
-    },
-    {
-      "path": "docs/REVISAO_DE_LIMPEZA.md",
-      "bytes": 4830,
+      "path": "docs/SOFTWARES_E_LICENCAS.md",
+      "bytes": 40082,
       "tracked": false
     },
     {
       "path": "docs/tecnologias-versoes.md",
-      "bytes": 3705,
+      "bytes": 3702,
       "tracked": true
     },
     {
@@ -653,27 +820,9 @@
       "tracked": true
     },
     {
-      "path": "docs/VERIFICACAO_CORRECOES.md",
-      "bytes": 3228,
-      "tracked": false,
-      "previousTrackedPath": "Synple/docs/VERIFICACAO_CORRECOES.md"
-    },
-    {
-      "path": "docs/VERIFICACAO_DOCUMENTACAO.md",
-      "bytes": 5226,
+      "path": "eas.json",
+      "bytes": 344,
       "tracked": true
-    },
-    {
-      "path": "docs/VERIFICACAO_INCREMENTO_2.md",
-      "bytes": 5679,
-      "tracked": false,
-      "previousTrackedPath": "Synple/docs/VERIFICACAO_INCREMENTO_2.md"
-    },
-    {
-      "path": "docs/VERIFICACAO_INCREMENTO_3.md",
-      "bytes": 11323,
-      "tracked": false,
-      "previousTrackedPath": "Synple/docs/VERIFICACAO_INCREMENTO_3.md"
     },
     {
       "path": "iniciar_docker.bat",
@@ -682,22 +831,27 @@
     },
     {
       "path": "iniciar.ps1",
-      "bytes": 2907,
+      "bytes": 7348,
       "tracked": true
     },
     {
       "path": "package-lock.json",
-      "bytes": 92,
+      "bytes": 591,
+      "tracked": true
+    },
+    {
+      "path": "package.json",
+      "bytes": 47,
       "tracked": true
     },
     {
       "path": "README.md",
-      "bytes": 4441,
+      "bytes": 5511,
       "tracked": true
     },
     {
       "path": "Synple/backend/.dockerignore",
-      "bytes": 53,
+      "bytes": 58,
       "tracked": true
     },
     {
@@ -742,32 +896,32 @@
     },
     {
       "path": "Synple/backend/src/assets/fonts/OFL.txt",
-      "bytes": 4377,
+      "bytes": 4471,
       "tracked": true
     },
     {
       "path": "Synple/backend/src/assets/fonts/SOURCES.txt",
-      "bytes": 585,
+      "bytes": 596,
       "tracked": true
     },
     {
       "path": "Synple/backend/src/db/connection.js",
-      "bytes": 1265,
+      "bytes": 1306,
       "tracked": true
     },
     {
       "path": "Synple/backend/src/db/init-db.js",
-      "bytes": 7763,
+      "bytes": 8562,
       "tracked": true
     },
     {
       "path": "Synple/backend/src/db/migrate.js",
-      "bytes": 1008,
+      "bytes": 1040,
       "tracked": true
     },
     {
       "path": "Synple/backend/src/db/schema.sql",
-      "bytes": 13121,
+      "bytes": 14205,
       "tracked": true
     },
     {
@@ -777,7 +931,7 @@
     },
     {
       "path": "Synple/backend/src/routes/auth.js",
-      "bytes": 16015,
+      "bytes": 15937,
       "tracked": true
     },
     {
@@ -792,27 +946,27 @@
     },
     {
       "path": "Synple/backend/src/routes/meetings.js",
-      "bytes": 39371,
+      "bytes": 45253,
       "tracked": true
     },
     {
       "path": "Synple/backend/src/routes/organizations.js",
-      "bytes": 14070,
+      "bytes": 13997,
       "tracked": true
     },
     {
       "path": "Synple/backend/src/routes/sync.js",
-      "bytes": 5116,
+      "bytes": 4288,
       "tracked": true
     },
     {
       "path": "Synple/backend/src/routes/system.js",
-      "bytes": 849,
+      "bytes": 2691,
       "tracked": true
     },
     {
       "path": "Synple/backend/src/routes/users.js",
-      "bytes": 5954,
+      "bytes": 6029,
       "tracked": true
     },
     {
@@ -837,17 +991,27 @@
     },
     {
       "path": "Synple/backend/src/services/meetingMinutesPdf.js",
-      "bytes": 11327,
+      "bytes": 11525,
       "tracked": true
     },
     {
       "path": "Synple/backend/src/services/security.js",
-      "bytes": 5962,
+      "bytes": 6116,
       "tracked": true
     },
     {
+      "path": "Synple/backend/src/services/voteResults.js",
+      "bytes": 1823,
+      "tracked": true
+    },
+    {
+      "path": "Synple/backend/src/utils/formatters.js",
+      "bytes": 778,
+      "tracked": false
+    },
+    {
       "path": "Synple/backend/src/utils/network.js",
-      "bytes": 979,
+      "bytes": 1013,
       "tracked": true
     },
     {
@@ -856,18 +1020,23 @@
       "tracked": true
     },
     {
+      "path": "Synple/backend/test/demo-seed.test.js",
+      "bytes": 1841,
+      "tracked": true
+    },
+    {
       "path": "Synple/backend/test/fixtures/minutesPdfSnapshot.js",
-      "bytes": 2058,
+      "bytes": 2089,
       "tracked": true
     },
     {
       "path": "Synple/backend/test/meetingMinutesPdf.test.js",
-      "bytes": 1778,
+      "bytes": 1808,
       "tracked": true
     },
     {
       "path": "Synple/backend/test/meetings.test.js",
-      "bytes": 32309,
+      "bytes": 32059,
       "tracked": true
     },
     {
@@ -877,12 +1046,12 @@
     },
     {
       "path": "Synple/backend/test/security.test.js",
-      "bytes": 12300,
+      "bytes": 13368,
       "tracked": true
     },
     {
       "path": "Synple/backend/test/voting.test.js",
-      "bytes": 13809,
+      "bytes": 17769,
       "tracked": true
     },
     {
@@ -892,12 +1061,17 @@
     },
     {
       "path": "Synple/docs/README.md",
-      "bytes": 421,
-      "tracked": false
+      "bytes": 342,
+      "tracked": true
     },
     {
       "path": "Synple/dump_banco_synple.sql",
-      "bytes": 13941,
+      "bytes": 14304,
+      "tracked": true
+    },
+    {
+      "path": "Synple/eas.json",
+      "bytes": 364,
       "tracked": true
     },
     {
@@ -912,18 +1086,13 @@
     },
     {
       "path": "Synple/mobile/.env",
-      "bytes": 325,
+      "bytes": 245,
       "tracked": false
     },
     {
       "path": "Synple/mobile/.env.example",
-      "bytes": 242,
+      "bytes": 245,
       "tracked": true
-    },
-    {
-      "path": "Synple/mobile/.env.local",
-      "bytes": 49,
-      "tracked": false
     },
     {
       "path": "Synple/mobile/.gitignore",
@@ -937,12 +1106,12 @@
     },
     {
       "path": "Synple/mobile/App.js",
-      "bytes": 43397,
+      "bytes": 46247,
       "tracked": true
     },
     {
       "path": "Synple/mobile/app.json",
-      "bytes": 2039,
+      "bytes": 1823,
       "tracked": true
     },
     {
@@ -977,7 +1146,7 @@
     },
     {
       "path": "Synple/mobile/assets/synple-icon.png",
-      "bytes": 93254,
+      "bytes": 199497,
       "tracked": true
     },
     {
@@ -992,7 +1161,7 @@
     },
     {
       "path": "Synple/mobile/eas.json",
-      "bytes": 343,
+      "bytes": 364,
       "tracked": true
     },
     {
@@ -1007,23 +1176,28 @@
     },
     {
       "path": "Synple/mobile/metro.config.js",
-      "bytes": 1655,
+      "bytes": 1705,
       "tracked": true
     },
     {
       "path": "Synple/mobile/package-lock.json",
-      "bytes": 275611,
+      "bytes": 265626,
       "tracked": true
     },
     {
       "path": "Synple/mobile/package.json",
-      "bytes": 1808,
+      "bytes": 1807,
       "tracked": true
     },
     {
       "path": "Synple/mobile/scripts/detect-ip.js",
-      "bytes": 1792,
+      "bytes": 1842,
       "tracked": true
+    },
+    {
+      "path": "Synple/mobile/scripts/export-manual.js",
+      "bytes": 604,
+      "tracked": false
     },
     {
       "path": "Synple/mobile/src/components/ActionPressable.js",
@@ -1037,7 +1211,7 @@
     },
     {
       "path": "Synple/mobile/src/components/FormControls.js",
-      "bytes": 5837,
+      "bytes": 6102,
       "tracked": true
     },
     {
@@ -1047,7 +1221,7 @@
     },
     {
       "path": "Synple/mobile/src/components/MeetingEditor.js",
-      "bytes": 4291,
+      "bytes": 5610,
       "tracked": true
     },
     {
@@ -1057,17 +1231,17 @@
     },
     {
       "path": "Synple/mobile/src/components/NavigationTabs.js",
-      "bytes": 1910,
+      "bytes": 1907,
       "tracked": true
     },
     {
       "path": "Synple/mobile/src/constants/data.js",
-      "bytes": 1716,
+      "bytes": 1746,
       "tracked": true
     },
     {
       "path": "Synple/mobile/src/constants/network.json",
-      "bytes": 90,
+      "bytes": 94,
       "tracked": true
     },
     {
@@ -1076,63 +1250,68 @@
       "tracked": true
     },
     {
+      "path": "Synple/mobile/src/constants/userManual.js",
+      "bytes": 15536,
+      "tracked": false
+    },
+    {
       "path": "Synple/mobile/src/hooks/useSynpleData.js",
-      "bytes": 1822,
+      "bytes": 1852,
       "tracked": true
     },
     {
       "path": "Synple/mobile/src/screens/AdminManagementScreen.js",
-      "bytes": 3980,
+      "bytes": 4483,
       "tracked": true
     },
     {
       "path": "Synple/mobile/src/screens/CommissionsScreen.js",
-      "bytes": 12055,
+      "bytes": 11821,
       "tracked": true
     },
     {
       "path": "Synple/mobile/src/screens/LoginScreen.js",
-      "bytes": 19075,
+      "bytes": 18765,
       "tracked": true
     },
     {
       "path": "Synple/mobile/src/screens/ManualScreen.js",
-      "bytes": 3530,
+      "bytes": 3281,
       "tracked": true
     },
     {
       "path": "Synple/mobile/src/screens/MeetingParticipationScreen.js",
-      "bytes": 2757,
+      "bytes": 5391,
       "tracked": true
     },
     {
       "path": "Synple/mobile/src/screens/MeetingsScreen.js",
-      "bytes": 26318,
+      "bytes": 31023,
       "tracked": true
     },
     {
       "path": "Synple/mobile/src/screens/MyOrganizationScreen.js",
-      "bytes": 13339,
+      "bytes": 14557,
       "tracked": true
     },
     {
       "path": "Synple/mobile/src/screens/OrganizationsScreen.js",
-      "bytes": 3441,
+      "bytes": 3419,
       "tracked": true
     },
     {
       "path": "Synple/mobile/src/screens/ProfileScreen.js",
-      "bytes": 3388,
+      "bytes": 3361,
       "tracked": true
     },
     {
       "path": "Synple/mobile/src/screens/SystemScreen.js",
-      "bytes": 3681,
+      "bytes": 6100,
       "tracked": true
     },
     {
       "path": "Synple/mobile/src/services/api.js",
-      "bytes": 27097,
+      "bytes": 26863,
       "tracked": true
     },
     {
@@ -1147,13 +1326,23 @@
     },
     {
       "path": "Synple/mobile/src/services/meetingMinutesPdf.js",
-      "bytes": 2420,
+      "bytes": 2461,
+      "tracked": true
+    },
+    {
+      "path": "Synple/mobile/src/services/meetingResults.js",
+      "bytes": 2247,
       "tracked": true
     },
     {
       "path": "Synple/mobile/src/services/meetings.js",
-      "bytes": 5905,
+      "bytes": 8310,
       "tracked": true
+    },
+    {
+      "path": "Synple/mobile/src/services/participationReport.js",
+      "bytes": 1738,
+      "tracked": false
     },
     {
       "path": "Synple/mobile/src/services/session.js",
@@ -1172,7 +1361,7 @@
     },
     {
       "path": "Synple/mobile/src/styles/theme.js",
-      "bytes": 10823,
+      "bytes": 10792,
       "tracked": true
     },
     {
@@ -1182,13 +1371,23 @@
     },
     {
       "path": "Synple/mobile/test/meetingMinutesPdf.test.js",
-      "bytes": 2593,
+      "bytes": 2637,
+      "tracked": true
+    },
+    {
+      "path": "Synple/mobile/test/meetingResults.test.js",
+      "bytes": 2131,
       "tracked": true
     },
     {
       "path": "Synple/mobile/test/meetings.test.js",
-      "bytes": 6500,
+      "bytes": 8612,
       "tracked": true
+    },
+    {
+      "path": "Synple/mobile/test/participationReport.test.js",
+      "bytes": 1165,
+      "tracked": false
     },
     {
       "path": "Synple/mobile/test/session.test.js",
@@ -1196,8 +1395,13 @@
       "tracked": true
     },
     {
+      "path": "Synple/mobile/test/userManual.test.js",
+      "bytes": 1165,
+      "tracked": false
+    },
+    {
       "path": "Synple/mobile/test/validation.test.js",
-      "bytes": 3790,
+      "bytes": 4018,
       "tracked": true
     },
     {
@@ -1207,8 +1411,8 @@
     },
     {
       "path": "Synple/README.md",
-      "bytes": 645,
-      "tracked": false
+      "bytes": 846,
+      "tracked": true
     },
     {
       "path": "Synple/scripts/check-source.cjs",
@@ -1217,7 +1421,7 @@
     },
     {
       "path": "Synple/scripts/consolidate-documentation.cjs",
-      "bytes": 19893,
+      "bytes": 20173,
       "tracked": true
     },
     {
@@ -1232,28 +1436,78 @@
     },
     {
       "path": "Synple/scripts/dev-tunnel.js",
-      "bytes": 5496,
+      "bytes": 5568,
       "tracked": true
     },
     {
       "path": "Synple/scripts/dev.js",
-      "bytes": 992,
+      "bytes": 1025,
       "tracked": true
     },
     {
       "path": "Synple/scripts/diagram-locations.json",
-      "bytes": 8417,
+      "bytes": 8490,
+      "tracked": true
+    },
+    {
+      "path": "Synple/scripts/diagramas-locais/atores-uc.py",
+      "bytes": 730,
+      "tracked": true
+    },
+    {
+      "path": "Synple/scripts/diagramas-locais/classes-para-dot.py",
+      "bytes": 2680,
+      "tracked": true
+    },
+    {
+      "path": "Synple/scripts/diagramas-locais/README.md",
+      "bytes": 1355,
+      "tracked": true
+    },
+    {
+      "path": "Synple/scripts/diagramas-locais/seqsvg.py",
+      "bytes": 8176,
+      "tracked": true
+    },
+    {
+      "path": "Synple/scripts/diagramas-locais/uc-incremento-3-ajustes.dot",
+      "bytes": 1221,
+      "tracked": true
+    },
+    {
+      "path": "Synple/scripts/diagramas-locais/uc-incremento-3.dot",
+      "bytes": 1942,
+      "tracked": true
+    },
+    {
+      "path": "Synple/scripts/diagramas-locais/ucsvg.py",
+      "bytes": 7795,
       "tracked": false
     },
     {
       "path": "Synple/scripts/documentation-locations.json",
-      "bytes": 1316,
-      "tracked": false
+      "bytes": 1336,
+      "tracked": true
     },
     {
       "path": "Synple/scripts/documentation-paths.cjs",
-      "bytes": 1116,
+      "bytes": 1137,
+      "tracked": true
+    },
+    {
+      "path": "Synple/scripts/especificacao/atores.cjs",
+      "bytes": 3147,
       "tracked": false
+    },
+    {
+      "path": "Synple/scripts/especificacao/requisitos.cjs",
+      "bytes": 88195,
+      "tracked": false
+    },
+    {
+      "path": "Synple/scripts/export-wiki.cjs",
+      "bytes": 9817,
+      "tracked": true
     },
     {
       "path": "Synple/scripts/generate-class-dictionary.cjs",
@@ -1262,47 +1516,122 @@
     },
     {
       "path": "Synple/scripts/generate-data-dictionary.cjs",
-      "bytes": 18105,
+      "bytes": 18789,
       "tracked": true
     },
     {
       "path": "Synple/scripts/generate-main-spec.cjs",
-      "bytes": 58288,
+      "bytes": 58691,
       "tracked": true
     },
     {
+      "path": "Synple/scripts/generate-software-catalog.cjs",
+      "bytes": 12971,
+      "tracked": false
+    },
+    {
+      "path": "Synple/scripts/generate-specification.cjs",
+      "bytes": 17135,
+      "tracked": false
+    },
+    {
       "path": "Synple/scripts/generate-uml.cjs",
-      "bytes": 24596,
+      "bytes": 23186,
       "tracked": true
     },
     {
       "path": "Synple/scripts/index-diagrams.cjs",
-      "bytes": 4722,
-      "tracked": false
+      "bytes": 5682,
+      "tracked": true
     },
     {
       "path": "Synple/scripts/inventory-project.cjs",
-      "bytes": 4307,
-      "tracked": false
+      "bytes": 4370,
+      "tracked": true
     },
     {
       "path": "Synple/scripts/organize-diagrams.cjs",
-      "bytes": 3413,
-      "tracked": false
+      "bytes": 3473,
+      "tracked": true
     },
     {
       "path": "Synple/scripts/organize-documentation.cjs",
-      "bytes": 2195,
-      "tracked": false
+      "bytes": 2238,
+      "tracked": true
+    },
+    {
+      "path": "Synple/scripts/requisitos-declarativos.json",
+      "bytes": 4600,
+      "tracked": true
     },
     {
       "path": "Synple/scripts/validate-documentation.cjs",
-      "bytes": 4547,
+      "bytes": 5557,
+      "tracked": true
+    },
+    {
+      "path": "Synple/scripts/wiki-pages/_Footer.md",
+      "bytes": 148,
+      "tracked": true
+    },
+    {
+      "path": "Synple/scripts/wiki-pages/_Sidebar.md",
+      "bytes": 887,
+      "tracked": true
+    },
+    {
+      "path": "Synple/scripts/wiki-pages/Como-executar.md",
+      "bytes": 8939,
+      "tracked": true
+    },
+    {
+      "path": "Synple/scripts/wiki-pages/Estado-atual-e-pendencias.md",
+      "bytes": 4391,
+      "tracked": true
+    },
+    {
+      "path": "Synple/scripts/wiki-pages/Home.md",
+      "bytes": 2269,
+      "tracked": true
+    },
+    {
+      "path": "Synple/scripts/wiki-pages/Login-com-Google.md",
+      "bytes": 2771,
+      "tracked": true
+    },
+    {
+      "path": "Synple/scripts/wiki-pages/Manual-do-usuario.md",
+      "bytes": 13485,
+      "tracked": true
+    },
+    {
+      "path": "Synple/scripts/wiki-pages/Manutencao-da-Wiki.md",
+      "bytes": 1471,
+      "tracked": true
+    },
+    {
+      "path": "Synple/scripts/wiki-pages/Solicitacoes-do-professor.md",
+      "bytes": 9098,
+      "tracked": true
+    },
+    {
+      "path": "Synple/scripts/wiki-pages/Testes.md",
+      "bytes": 3901,
+      "tracked": true
+    },
+    {
+      "path": "Synple/scripts/wiki-pages/Usuarios-de-Teste.md",
+      "bytes": 2037,
       "tracked": true
     },
     {
       "path": "Synple/synple-backend.tar",
       "bytes": 51041280,
+      "tracked": true
+    },
+    {
+      "path": "teste",
+      "bytes": 6,
       "tracked": true
     }
   ]

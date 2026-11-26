@@ -1,0 +1,47 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 12
+skinparam ArrowColor #334155
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
+hide footbox
+autonumber
+title Trocar senha e escolher tema (RF10, RF13)
+actor "Usuário autenticado" as U
+participant "ProfileScreen.js" as UI
+participant "App.js" as App
+participant "services/api.js" as Api
+participant "routes/auth.js" as Auth
+participant "routes/users.js" as Users
+participant "hooks/useSynpleData.js" as Hook
+database "PostgreSQL" as DB
+U -> UI : onPress("Salvar nova senha") = onUpdatePassword
+UI -> App : updatePassword()
+App -> App : validatePassword(passwordForm)
+App -> Api : changePasswordWithApi(userId, current, next)
+Api -> Auth : POST /api/auth/change-password (Bearer)
+Auth -> Auth : rateLimit(10, 120); userId = req.auth.id
+Auth -> DB : SELECT * FROM users WHERE id = $1
+alt senha atual incorreta ou nova senha curta
+ Auth --> Api : 400 {error}
+else válida
+ Auth -> Auth : bcrypt.compare(current, password_hash); bcrypt.hashSync(next, 10)
+ Auth -> DB : UPDATE users SET password_hash = $1 WHERE id = $2
+ Auth -> DB : DELETE FROM auth_sessions WHERE user_id = $1
+ Auth --> Api : 200 {success}
+ Api --> App : {success}
+ App -> App : logout()
+end
+U -> UI : onPress("Claro" | "Escuro") = onSetTheme(theme)
+UI -> App : setTheme(theme)
+App -> Api : updateUserWithApi(activeUserId, {theme})
+Api -> Users : PUT /api/users/:id (após authenticate e authorize)
+Users -> DB : UPDATE users SET theme = COALESCE($4, theme) WHERE id = $5
+Users --> Api : 200 perfil | 400 tema inválido
+Api --> App : {success, user}
+App -> Hook : syncWithRemote()
+App -> App : getThemeStyles(activeUser.theme === "DARK")
+@enduml

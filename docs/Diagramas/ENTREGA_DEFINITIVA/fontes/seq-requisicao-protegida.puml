@@ -1,0 +1,45 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 12
+skinparam ArrowColor #334155
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
+hide footbox
+autonumber
+title Pipeline de toda requisição privada (middlewares de server.js)
+actor "Usuário autenticado" as U
+participant "services/api.js" as Api
+participant "server.js" as Srv
+participant "services/security.js" as Sec
+participant "services/authorization.js" as Az
+participant "routes/*.js" as R
+database "PostgreSQL" as DB
+U -> Api : fetchWithTimeout(url, options)
+Api -> Srv : HTTP /api/... (Authorization: Bearer token)
+Srv -> Sec : authenticate(req, res, next)
+alt rota de PDF/anexo com ?download=ticket
+ Sec -> DB : SELECT ... FROM download_tickets JOIN auth_sessions JOIN users WHERE token_hash = sha256(ticket) AND path = $2
+else demais rotas
+ Sec -> DB : SELECT u.id, u.system_role FROM auth_sessions s JOIN users u WHERE s.token_hash = sha256(token) AND s.expires_at > NOW()
+end
+alt sessão ou ticket inválido
+ Sec --> Api : 401 {error}
+else válido
+ Sec -> Sec : req.auth = {id, systemRole, email}
+ Srv -> Sec : bindActor(req, res, next)
+ Sec -> Sec : req.body.actorId/createdBy/currentOwnerId = req.auth.id
+ Srv -> Az : authorize(req, res, next)
+ Az -> DB : SELECT owner_id ... (regra conforme /users, /organizations ou /commissions)
+ alt sem permissão
+  Az --> Api : 403 {error}
+ else permitido
+  Az -> R : next()
+  R -> DB : consulta ou transação da rota
+  R --> Api : 2xx | 4xx {error, fields?}
+ end
+end
+Api --> U : {success, data} | {success: false, error}
+@enduml

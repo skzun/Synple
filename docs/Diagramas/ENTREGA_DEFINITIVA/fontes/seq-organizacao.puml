@@ -1,0 +1,56 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 12
+skinparam ArrowColor #334155
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
+hide footbox
+autonumber
+title Cadastrar organização e alterar seus dados (RF01, RF28)
+actor "Usuário autenticado" as U
+actor "Proprietário da organização" as O
+participant "MyOrganizationScreen.js" as UI
+participant "App.js" as App
+participant "services/api.js" as Api
+participant "services/authorization.js" as Az
+participant "routes/organizations.js" as R
+database "PostgreSQL" as DB
+U -> UI : onPress("Enviar cadastro") = onCreateOrganization
+UI -> App : createOrganization()
+App -> App : validateOrganization(organizationForm); CNPJ repetido em data.organizations?
+App -> App : confirmAction("Confirmar cadastro", ...)
+App -> Api : createOrganizationWithApi({name, document, ownerId, status: "PENDING"})
+Api -> Az : POST /api/organizations (após security.authenticate)
+Az -> Az : req.body.ownerId = req.auth.id; req.body.status = "PENDING"
+Az -> R : next()
+R -> DB : SELECT 1 FROM organizations WHERE LOWER(TRIM(name)) = LOWER(TRIM($1)) OR dígitos(document) = $2
+alt nome ou CNPJ repetido
+ R --> Api : 409 {error}
+else CNPJ sem 14 dígitos
+ R --> Api : 400 {error}
+else válido
+ R -> DB : INSERT INTO organizations (name, document, owner_id, status) ... RETURNING
+ R --> Api : 201 organização
+end
+Api --> App : {success, organization}
+App -> App : setData(organizations + nova); Alert("Cadastro confirmado")
+O -> UI : onPress("Salvar alterações") = onUpdateOrganization(id, organizationEdit)
+UI -> App : updateOrganization(organizationId, changes)
+App -> App : validateOrganization({name, document}); confirmAction(...)
+App -> Api : updateOrganizationWithApi(organizationId, {name, document, ownerId})
+Api -> Az : PATCH /api/organizations/:id
+Az -> DB : SELECT owner_id FROM organizations WHERE id::text = $1
+alt não é o proprietário
+ Az --> Api : 403 {error}
+else proprietário
+ Az -> R : next()
+ R -> R : normalizeCNPJ(document)
+ R -> DB : UPDATE organizations SET name = $1, document = $2 WHERE id = $3 AND owner_id = $4
+ R --> Api : 200 organização | 400 | 500 (CNPJ já usado)
+end
+Api --> App : {success, organization}
+App -> App : setData(organizations atualizadas)
+@enduml

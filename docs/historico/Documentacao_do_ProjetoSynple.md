@@ -9,10 +9,10 @@ Revisão consolidada: 06/11/2026. Este é o índice da documentação; a especif
 | [Relatório do dia e plano do Incremento 3](RELATORIO_2026-10-30_E_PLANO_INCREMENTO_3.md) | Trabalho de 30/10/2026, evidências, pendências por comentário do professor e critérios propostos |
 | [Especificação do Incremento 3](INCREMENTO_3.md) | Votações independentes, relatório individual de participação, manual digital, persistência, API e rastreabilidade |
 | [Especificação principal](incremento-1-especificacao-completa.md) | Atores, arquitetura, 38 RFs, 17 RNFs, fluxos, exceções, dados, contratos e rastreabilidade |
-| [Diagramas UML e modelo relacional](Diagramas/Diagramas_Casos_de_Uso.md) | Diagramas anteriores renderizados em SVG e novas fontes PlantUML do Incremento 3 |
-| [Dicionário de classes e operações](dicionario-classes.md) | Modelos de dados e operações exportadas com parâmetros, retornos, efeitos e correspondência com o código |
-| [Dicionário físico](dicionario-banco-dados.md) | Tabelas, colunas, restrições, índices, nulabilidade, defaults e ações de exclusão |
-| [Tecnologias e versões](tecnologias-versoes.md) | Todas as dependências diretas, faixas declaradas, versões resolvidas e requisitos de SO/runtime |
+| [Diagramas UML e modelo relacional](../Diagramas/README.md) | Diagramas anteriores renderizados em SVG e novas fontes PlantUML do Incremento 3 |
+| [Dicionário de classes e operações](../dicionario-classes.md) | Modelos de dados e operações exportadas com parâmetros, retornos, efeitos e correspondência com o código |
+| [Dicionário físico](../dicionario-banco-dados.md) | Tabelas, colunas, restrições, índices, nulabilidade, defaults e ações de exclusão |
+| [Tecnologias e versões](../tecnologias-versoes.md) | Todas as dependências diretas, faixas declaradas, versões resolvidas e requisitos de SO/runtime |
 | [Verificação documental](VERIFICACAO_DOCUMENTACAO.md) | Procedimentos executados nesta revisão e atividades não comprovadas |
 | [Incremento 2](INCREMENTO_2.md) | Índice do módulo de reuniões/atas e roteiro CA01–CA20, referenciando a especificação canônica |
 
@@ -28,11 +28,11 @@ Android mínimo 7/API24; iOS16.4+; Node22.13+. Consultar a tabela de versões pa
 
 ## Operação, padrões e evidências
 
-- [README e inicialização em outro PC](../README.md).
-- [Interfaces e estados](INTERFACES.md).
-- [Padrões de programação usados no dia a dia](PADROES_DESENVOLVIMENTO.md).
-- [Análise de mercado e roteiro de avaliação manual](Analise_de_Mercado.md).
-- [Google e development build](guias/LOGIN_COM_GOOGLE.md).
+- [README e inicialização em outro PC](../../README.md).
+- [Interfaces e estados](../INTERFACES.md).
+- [Padrões de programação usados no dia a dia](../PADROES_DESENVOLVIMENTO.md).
+- [Análise de mercado e roteiro de avaliação manual](../Analise_de_Mercado.md).
+- [Google e development build](../guias/LOGIN_COM_GOOGLE.md).
 - [Correções de implementação e roteiro em aparelhos](CORRECOES_AVALIACAO.md).
 - [Resultados automatizados da revisão de código](VERIFICACAO_CORRECOES.md).
 

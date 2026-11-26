@@ -6,48 +6,53 @@ skinparam defaultFontName SansSerif
 skinparam defaultFontSize 13
 skinparam ArrowColor #334155
 skinparam packageStyle rectangle
-skinparam classAttributeIconSize 0
 skinparam roundcorner 5
 skinparam dpi 130
-left to right direction
-title Casos de uso — reuniões, presença e atas
-actor "Usuário autenticado" as U
-actor "Gestor da reunião\n(coordenador ou proprietário)" as M
-actor "Convidado da reunião" as C
-actor "Participante com entrada registrada" as P
-U <|-- M
-U <|-- C
-C <|-- P
-rectangle "Synple" {
-usecase "RF02.01\nAgendar reunião" as RF02_01
-usecase "RF02.02\nConvidar integrantes no agendamento" as RF02_02
-usecase "RF02.03\nResponder convite" as RF02_03
-usecase "RF02.04\nRegistrar entrada" as RF02_04
-usecase "RF02.05\nRegistrar saída" as RF02_05
-usecase "RF02.06\nConsultar / compartilhar presença" as RF02_06
-usecase "RF02.07\nCriar / corrigir ata" as RF02_07
-usecase "RF02.08\nSubmeter ata" as RF02_08
-usecase "RF02.09\nAprovar / rejeitar versão" as RF02_09
-usecase "RF02.10\nGerar PDF da ata" as RF02_10
+skinparam usecase {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
 }
-M -- RF02_01
-M -- RF02_02
-M -- RF02_06
-M -- RF02_07
-M -- RF02_08
-M -- RF02_10
-C -- RF02_03
-C -- RF02_04
-C -- RF02_06
-C -- RF02_10
-P -- RF02_05
-P -- RF02_09
-note bottom of RF02_02
-Seleção feita no formulário de agendamento;
-não existe envio avulso após criar a reunião.
-end note
-note bottom of RF02_09
-Somente aprovadores fixados na submissão;
-cargo de gestor não concede voto automático.
-end note
+skinparam actor {
+  BorderColor #334155
+  BackgroundColor #FFFFFF
+}
+left to right direction
+title Casos de uso — Reuniões, convites, presença e arquivos
+actor "Presidente da comissão" as a_P
+actor "Convidado da reunião" as a_C
+actor "Participante da reunião" as a_R
+actor "Serviço biométrico do aparelho" as a_B <<sistema>>
+a_C <|-- a_R
+rectangle "Synple" {
+  usecase "RF02.01\nAgendar reunião da comissão" as uc_RF02_01
+  usecase "RF02.02\nSelecionar convidados no agendamento" as uc_RF02_02
+  usecase "RF03.07\nAgendar reunião de dia todo com local e detalhes" as uc_RF03_07
+  usecase "RF03.06\nEditar reunião ainda não iniciada" as uc_RF03_06
+  usecase "RF02.03\nResponder convite de reunião" as uc_RF02_03
+  usecase "RF02.04\nRegistrar entrada na reunião" as uc_RF02_04
+  usecase "RF02.05\nRegistrar saída da reunião" as uc_RF02_05
+  usecase "RF03.09\nRegistrar presença por código temporário" as uc_RF03_09
+  usecase "RF03.10\nRegistrar presença de convidado pelo presidente" as uc_RF03_10
+  usecase "RF02.06\nConsultar e compartilhar lista de presença" as uc_RF02_06
+  usecase "RF03.11\nExportar lista de presença em PDF" as uc_RF03_11
+  usecase "RF03.08\nCompartilhar anexos da reunião" as uc_RF03_08
+}
+a_P -- uc_RF02_01
+a_P -- uc_RF02_02
+a_P -- uc_RF03_07
+a_P -- uc_RF03_06
+a_C -- uc_RF02_03
+a_C -- uc_RF02_04
+uc_RF02_04 -- a_B
+a_R -- uc_RF02_05
+uc_RF02_05 -- a_B
+a_P -- uc_RF03_09
+a_C -- uc_RF03_09
+a_P -- uc_RF03_10
+a_P -- uc_RF02_06
+a_C -- uc_RF02_06
+a_P -- uc_RF03_11
+a_C -- uc_RF03_11
+a_P -- uc_RF03_08
+a_C -- uc_RF03_08
 @enduml

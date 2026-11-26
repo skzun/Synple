@@ -79,9 +79,9 @@ Dependências adicionadas e lockfile atualizado:
 - Manual dentro do aplicativo atualizado.
 - Relatórios antigos marcados como históricos.
 - Novos documentos:
-  - [Estado da entrega](../ENTREGA_INCREMENTO_3.md)
+  - [Estado da entrega](ENTREGA_INCREMENTO_3.md)
   - [Roteiro em aparelhos](../VALIDACAO_EM_APARELHOS.md)
-  - [Inspeção anterior às correções](../REVISAO_COMENTARIOS_PROFESSOR_2026-11-06.md)
+  - [Inspeção anterior às correções](REVISAO_COMENTARIOS_PROFESSOR_2026-11-06.md)
 
 Geradores novos: `Synple/scripts/delivery-requirements.cjs` e `delivery-uml.cjs`. Eles complementam os geradores existentes; não remover.
 

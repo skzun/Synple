@@ -5,7 +5,7 @@
 
 Atualizado em 22/10/2026.
 
-Este guia explica como preparar o projeto, iniciar a API e abrir o app no celular. Para login Google, consulte também [LOGIN_COM_GOOGLE.md](LOGIN_COM_GOOGLE.md). Para configurar o envio de códigos de recuperação, consulte [backend/EMAIL_RECOVERY_SETUP.md](EMAIL_RECOVERY_SETUP.md). Os requisitos, diagramas e roteiro de avaliação do módulo de reuniões estão em [docs/INCREMENTO_2.md](../INCREMENTO_2.md).
+Este guia explica como preparar o projeto, iniciar a API e abrir o app no celular. Para login Google, consulte também [LOGIN_COM_GOOGLE.md](LOGIN_COM_GOOGLE.md). Para configurar o envio de códigos de recuperação, consulte [backend/EMAIL_RECOVERY_SETUP.md](EMAIL_RECOVERY_SETUP.md). Os requisitos, diagramas e roteiro de avaliação do módulo de reuniões estão em [docs/INCREMENTO_2.md](../historico/INCREMENTO_2.md).
 
 ## 1. O que instalar
 
@@ -142,7 +142,7 @@ Use **Atualizar reuniões e aprovações** para ver respostas de outras contas. 
 
 Quem for removido da comissão continua acessando em **Reuniões** os encontros para os quais já tinha convite. Se registrou entrada e integra os aprovadores da ata submetida, ainda precisa decidir sobre essa versão. O acesso histórico não mantém a permissão de agendar/editar atas por um cargo que a pessoa deixou de exercer.
 
-O [documento do incremento 2](../INCREMENTO_2.md) inclui o roteiro completo de demonstração, critérios de aceitação e as limitações de autenticação da API antes de uso público em produção.
+O [documento do incremento 2](../historico/INCREMENTO_2.md) inclui o roteiro completo de demonstração, critérios de aceitação e as limitações de autenticação da API antes de uso público em produção.
 
 ### Gerar ata em PDF
 

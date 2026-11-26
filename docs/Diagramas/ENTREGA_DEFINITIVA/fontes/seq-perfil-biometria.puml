@@ -1,0 +1,47 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 12
+skinparam ArrowColor #334155
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
+hide footbox
+autonumber
+title Alterar nome e telefone com confirmação biométrica (RF12)
+actor "Usuário autenticado" as U
+participant "ProfileScreen.js" as UI
+participant "App.js" as App
+participant "services/session.js" as Ses
+participant "Serviço biométrico do aparelho" as B
+participant "services/api.js" as Api
+participant "services/authorization.js" as Az
+participant "routes/users.js" as R
+participant "hooks/useSynpleData.js" as Hook
+database "PostgreSQL" as DB
+U -> UI : onPress("Salvar dados") = onUpdateProfile
+UI -> App : updateProfile()
+App -> App : validateUser(profileForm) || validatePhone(profileForm.phone)
+App -> App : normalizeEmail(form.email) === normalizeEmail(activeUser.email)
+App -> Ses : confirmBiometric()
+Ses -> B : LocalAuthentication.authenticateAsync({biometricsSecurityLevel: "strong"})
+alt cancelada ou indisponível
+ B --> Ses : {success: false}
+ App --> U : Alert("Confirmação necessária")
+else autorizada
+ B --> Ses : {success: true}
+ App -> Api : updateUserWithApi(activeUserId, {name, phone: formatPhone(phone)})
+ Api -> Az : PUT /api/users/:id (após security.authenticate)
+ alt :id diferente do usuário da sessão
+  Az --> Api : 403 {error}
+ else própria conta
+  Az -> R : next()
+  R -> R : normalizePhone(phone)
+  R -> DB : UPDATE users SET name = COALESCE($1, name), phone = COALESCE($3, phone) ... WHERE id = $5
+  R --> Api : 200 perfil | 400 {error}
+ end
+ Api --> App : {success, user}
+ App -> Hook : syncWithRemote()
+end
+@enduml

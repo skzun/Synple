@@ -1,10 +1,10 @@
 {
-  "selectionDate": "2026-11-12",
-  "diagrams": 34,
+  "selectionDate": "2026-11-26",
+  "diagrams": 47,
   "files": [
     {
       "file": "fontes/classes-cadastro.puml",
-      "sha256": "6556a2ebcdad3472185ea67b4bf26546cce84ae8e72461823ca6d4310a5bed12"
+      "sha256": "f799da0ff01e0e73a8e20bcc3fdf0d0204866a0f98bd387ecdd06506d57766ba"
     },
     {
       "file": "renderizados/classes-cadastro.svg",
@@ -12,15 +12,15 @@
     },
     {
       "file": "fontes/classes-incremento-3.puml",
-      "sha256": "8a2f232e8e3ceb56333d1830587362f20e207f9a64fb9e66b8d76edf7be1f11e"
+      "sha256": "ecc23a3e108d5da298e5410a7d4271ba2ed1dc3d47b2de4d55a84f29b7126e69"
     },
     {
       "file": "renderizados/classes-incremento-3.svg",
-      "sha256": "fb786941d268dfe850788730dfc9d8fc3f3f6aa156e3634666a134ef67e78ad0"
+      "sha256": "d626b7350be534c61081c31c9feae4a6bcda63d5802880ae78252f3877735a08"
     },
     {
       "file": "fontes/classes-reunioes.puml",
-      "sha256": "193195d467c805a660ab94ac08e81ec164ee8cf1fbd913d5d0de6acf6ac9d6c3"
+      "sha256": "cef48bbe26f27a751e5708a00f8e49a1be75cc3cc2f9111c03f5a22a4b638749"
     },
     {
       "file": "renderizados/classes-reunioes.svg",
@@ -28,7 +28,7 @@
     },
     {
       "file": "fontes/classes-servicos.puml",
-      "sha256": "93d8f693e49571a05b9a58d71d2a11914b2e7f965ab1fafff98f45c11b63cff3"
+      "sha256": "8aa5ff25694f086bc5c5d6d881d85224469670797be4630d83f248b4393b349e"
     },
     {
       "file": "renderizados/classes-servicos.svg",
@@ -36,7 +36,7 @@
     },
     {
       "file": "fontes/implantacao.puml",
-      "sha256": "cede6b80a04aae4a2dd4398073748ded9bc99250e7bd7e41a701e67b0ffe21fb"
+      "sha256": "aca4d6809aa97ee71a1ef4af2abf3407e3b21582033bcc0519f38fee888544a3"
     },
     {
       "file": "renderizados/implantacao.svg",
@@ -44,7 +44,7 @@
     },
     {
       "file": "fontes/relacional-cadastro.puml",
-      "sha256": "06df608854190982299554860b6511b9b92b18cb7e758880bf7863ba6af4f0ae"
+      "sha256": "1afdd6ff2c5e9b4bb38010410166fdc186739f490ea78809f63e94d3fb260f3a"
     },
     {
       "file": "renderizados/relacional-cadastro.svg",
@@ -52,7 +52,7 @@
     },
     {
       "file": "fontes/relacional-incremento-3.puml",
-      "sha256": "d52cb123307c15e1fb0fce0d0798e5e40960bdae1d68ca520ee49d9a55b9d2ed"
+      "sha256": "ed86cd14854480e21f0cc0f309dcbd6c0f7954aa73bfff021b21c2ae702973cf"
     },
     {
       "file": "renderizados/relacional-incremento-3.svg",
@@ -60,7 +60,7 @@
     },
     {
       "file": "fontes/relacional-reunioes.puml",
-      "sha256": "9bddcc97f4c770224596f9fca345409007a03f41f0085535073baf9c9e77756e"
+      "sha256": "1717fc2db0c5d6c17230b1ca3f462f0d2b3579fa1aad85321d8cddc7da9027c6"
     },
     {
       "file": "renderizados/relacional-reunioes.svg",
@@ -68,7 +68,7 @@
     },
     {
       "file": "fontes/relacional-seguranca.puml",
-      "sha256": "bf2551dc72111dfb9406a26941be5aeda625c9ba530cef2b0576b9758b81d75d"
+      "sha256": "bcc2da06579e1e2bdc5c13e71b642799ea725f25994c30b371afc0c390cc46e9"
     },
     {
       "file": "renderizados/relacional-seguranca.svg",
@@ -76,203 +76,307 @@
     },
     {
       "file": "fontes/seq-agendamento.puml",
-      "sha256": "344e1a0ad2378579e01b01864b11738de1f55f6e346f83d413ff92bb71c960e7"
+      "sha256": "27b474d42ad445022b01fbac68827e7e675df41941645d373dc92c1c9a73d4ff"
     },
     {
       "file": "renderizados/seq-agendamento.svg",
-      "sha256": "7786356789445044030807d23288e5f5a1447d872a6116fa9c49a5372d0e65e8"
+      "sha256": "522ebb07190734ea90f055d1fce6fa9abaf744582c3e27258e679fb217468d84"
     },
     {
       "file": "fontes/seq-anexos.puml",
-      "sha256": "0be6a09abeb87beef9c7fc929bef4f7e29c6b4ce7ec1ec670c86f3b75861d6c4"
+      "sha256": "d8ba7b677cab9b61964f185b74bd581802dfcc2843299c7f625974fe28fd530e"
     },
     {
       "file": "renderizados/seq-anexos.svg",
-      "sha256": "a3da4f1cf7675d783959ae5d4a2a6ace690e45c8857aed10f8aa233591aeb448"
+      "sha256": "da650f3dd18ab36ba65593ef73fc787dfc47a97060be6fe32a2bd27e888efd5e"
     },
     {
       "file": "fontes/seq-ata.puml",
-      "sha256": "9511e745946727596a4d0e17392aeb692c489afaa00d5b7148a9f5e76d2a0557"
+      "sha256": "12e4f2f2574bed679ff7cc4e7028fa0831c68f606a7e9bde461efef38cc9c5cb"
     },
     {
       "file": "renderizados/seq-ata.svg",
-      "sha256": "e7b6020b17d1383852862a7e0472ce7cbf1b11ef8842ff7d5f81d9a4ce83e865"
-    },
-    {
-      "file": "fontes/seq-biometria.puml",
-      "sha256": "9566efec06c08f4d9f638e9a339963f74330a449b26fb9423c421d7a44303f9c"
-    },
-    {
-      "file": "renderizados/seq-biometria.svg",
-      "sha256": "7565aecb1179f526f210f7f3830924fc2860b52c23cf39c1cfb5f36cae293592"
+      "sha256": "dfcb2ee10b3c4c8277339ea20444070da3719092039a229be021a25a185e23cb"
     },
     {
       "file": "fontes/seq-cadastro.puml",
-      "sha256": "c0f29d7dcad3586dfd8e123798c42589dd80ee72d9ab0c9abcf1f184937b81d5"
+      "sha256": "0d9806c6302213f6852da1eeb4873e64f3b63ef234737b0983d94dcdb9c811ab"
     },
     {
       "file": "renderizados/seq-cadastro.svg",
-      "sha256": "21aa5b22b625029bf08be6571f764dfa20c6bec75e03818d29940f015feb1e7b"
+      "sha256": "d39b658affc46933c75d05685679c15b98e4f0108f4c852b33f9b8a7e884c047"
     },
     {
-      "file": "fontes/seq-comando.puml",
-      "sha256": "17ad71c675f9a6f5b72c155167dba39ca7697fe599f40bb9fb8f82f4ca471e49"
+      "file": "fontes/seq-comissoes.puml",
+      "sha256": "a20d966b3178a40ed1180d7499fa4ffe7cbbcf09a6740112b8e7c6f3a3a737f8"
     },
     {
-      "file": "renderizados/seq-comando.svg",
-      "sha256": "21fb812783f1df5382057d4fb8218b1c302ab7e04723e90e10707f55010b0d2d"
+      "file": "renderizados/seq-comissoes.svg",
+      "sha256": "4268647b4076f4af685c909ea6f895fe62abf9be76cd5c5134859f584529aaea"
     },
     {
       "file": "fontes/seq-convite-org.puml",
-      "sha256": "6c0fa63225726441598bb19902e694ecb528297505a27969dd07ba66a7f1d200"
+      "sha256": "e25277a2ce6173882f89258d110c63f09586d01853e05265334f17b1e6a9c0d7"
     },
     {
       "file": "renderizados/seq-convite-org.svg",
-      "sha256": "67d42b27b3d69d46dcf38324e2402f4d492aeebf086e77764c63d88211f27489"
+      "sha256": "3893e5a517923ef85bd23f08fd65c01c7525b184c713fc9b59edd7feb8642776"
+    },
+    {
+      "file": "fontes/seq-convite-reuniao.puml",
+      "sha256": "885944c945699101155ab30d250a58cb22ee5e8127619cb90de9ecbbc23b75de"
+    },
+    {
+      "file": "renderizados/seq-convite-reuniao.svg",
+      "sha256": "fb468d25faff32375e813144a4d0b7452f2a4d17857a919c89b855de2b0be53b"
     },
     {
       "file": "fontes/seq-editar-reuniao.puml",
-      "sha256": "45c3e05942aff218f2bd9cddeda7c6f5a44dd19c73840c1b3294c25a3ad4d53b"
+      "sha256": "6e2548a5e857fc5be8a337977545db4c95141f403ffb9f85c4dc930229e76eae"
     },
     {
       "file": "renderizados/seq-editar-reuniao.svg",
-      "sha256": "75aa90ad4f23f7e99e8df52a778fa10e19f5c7232d0b758f784a4e75b2172897"
+      "sha256": "ab882d7cc1c262a2e153455fcfa45ed0004742649ee77dacb365c2c0b2d61d3f"
+    },
+    {
+      "file": "fontes/seq-gestao-admin.puml",
+      "sha256": "a4fe30c4d198a6fc7772fd3bfe5b7393056b8894ad8afaa84fe204301339a172"
+    },
+    {
+      "file": "renderizados/seq-gestao-admin.svg",
+      "sha256": "059d4338ce5e81903c814f84b5350e70ec2e4cc4d4672abfcedadbb33e84fd35"
+    },
+    {
+      "file": "fontes/seq-google.puml",
+      "sha256": "364d9b364768ccf3c832dbc9913eadb7deb0bc40970e0befbbdd23a93ca21ac6"
+    },
+    {
+      "file": "renderizados/seq-google.svg",
+      "sha256": "5d2e5595cf14592d3b89be78defaa1dd0b4c6e378588833b0ff5bd18f74dd8be"
+    },
+    {
+      "file": "fontes/seq-ingresso.puml",
+      "sha256": "15116e3e4f08ec9e921ca0b4574d269776d8eae36dbaf048d0640ae6c8529339"
+    },
+    {
+      "file": "renderizados/seq-ingresso.svg",
+      "sha256": "839e14344c00774b2cba75f3bde1e9387c6c49d8d6b277f6c3e5792424b6ce42"
+    },
+    {
+      "file": "fontes/seq-integrantes.puml",
+      "sha256": "673629df5b2fe7629d01532472d46df8f6abcc96809b44217dce3642c2f33a25"
+    },
+    {
+      "file": "renderizados/seq-integrantes.svg",
+      "sha256": "22e5a0b9cb592fb5a4e7e2f467a0ef3e11d12041dcaabc9db5e8b8bdd4ad5223"
+    },
+    {
+      "file": "fontes/seq-lista-presenca.puml",
+      "sha256": "7fb410626804f0f9736d17afbf61f014184775a99f6bdd3d9077ac49819ccfa9"
+    },
+    {
+      "file": "renderizados/seq-lista-presenca.svg",
+      "sha256": "bc463657b72a6734e606f9164fc0840e004c4d9cfe2a95ecf5bee6ca00ec2e29"
     },
     {
       "file": "fontes/seq-login.puml",
-      "sha256": "d3d48f596d66adea2c84f7b9d57ed28fbe7b11d0c91a4669f71881a9c50633cc"
+      "sha256": "fd4b8d76eeadf9a50ded30bc03d3739747513cfc28c77498ff17446c3236d130"
     },
     {
       "file": "renderizados/seq-login.svg",
-      "sha256": "168913755fe6d5507431cdc584c44bc747ab489e3631e0a40d4c92997fd00915"
+      "sha256": "312a23e54ce8344342acfa558a6aa10ac7a4318930f143e8fbbed42ea86fefd2"
     },
     {
       "file": "fontes/seq-manual-consulta.puml",
-      "sha256": "c681f20564e9004797f8ebcb352fcedead47604b1ff2e53a49cf0d715a001de9"
+      "sha256": "0d0d7b663791fffeb60bad72c2cc5cce581f9b63eee4773c4e079b5d03c4314d"
     },
     {
       "file": "renderizados/seq-manual-consulta.svg",
-      "sha256": "f8e532ff276237e53c58a40eb979bced118a48c6383df6d37e45c1937fd46e4e"
+      "sha256": "0c327ceac7306eb6f5818c905cace1e0ad1eda92758d82db9f539a222be5ee79"
+    },
+    {
+      "file": "fontes/seq-organizacao.puml",
+      "sha256": "e6d668116dde729ed40581f7406980a9feed2cd8242285a976d827ff426e365f"
+    },
+    {
+      "file": "renderizados/seq-organizacao.svg",
+      "sha256": "0508c78ffadd41a7d9bf7b43a2fa74d49de198c63c5e558bb1b10d713a6ec98a"
     },
     {
       "file": "fontes/seq-pdf.puml",
-      "sha256": "d153c110399335ecc5803339ecb7967d467cd9906f76134139c12d17051d0550"
+      "sha256": "62a0024aef16bb3269000f3ed98e5fcb7642f8a6fed53b6cf849f058ca88c5a9"
     },
     {
       "file": "renderizados/seq-pdf.svg",
-      "sha256": "8c97a108475aac109b9d9aa427b3da2ed950b5dad92c92b583097726226e4dc1"
+      "sha256": "fddce07fe4657e654f3136dd7a4b8109344f9a943ceb58fca445b9a771c30992"
+    },
+    {
+      "file": "fontes/seq-perfil-biometria.puml",
+      "sha256": "475ea8330d793ffa6a3ccb30f0287e4368d27d1da0de328824a3c90b806f5341"
+    },
+    {
+      "file": "renderizados/seq-perfil-biometria.svg",
+      "sha256": "77e64c7e4935ebb8d4bf326907ea3a682b10c23feb638a5f9314e08b93e1f7c7"
+    },
+    {
+      "file": "fontes/seq-presenca-codigo.puml",
+      "sha256": "ecce1948f80df76beef897bcb39a052a1c91b2f2f213cff2329402d009de7b8d"
+    },
+    {
+      "file": "renderizados/seq-presenca-codigo.svg",
+      "sha256": "7efba0a220b3359d60b5d13c204bf305c8a40ea370fd78629c46c2f45c2a7991"
     },
     {
       "file": "fontes/seq-presenca-pdf.puml",
-      "sha256": "e8b724bff121b03a338dbcebacd0717672383c549141297969b5072153b4955f"
+      "sha256": "e85f8130072961417258d95e342abfc4dab30201e44a370d26114f9950ab5529"
     },
     {
       "file": "renderizados/seq-presenca-pdf.svg",
-      "sha256": "59570c8dd284c84356813f22c2e7b6945667fed82ee6067d56cebaca8cb476d7"
+      "sha256": "1f1f25c6001887e7816d4a5be17bbda071829919d587dfe56a381bece0af1a7b"
+    },
+    {
+      "file": "fontes/seq-presenca-presidente.puml",
+      "sha256": "3bf74ea6148477e1c334fcc5c4955c8ce1b86268d2664044282ed8ca1b0f25d2"
+    },
+    {
+      "file": "renderizados/seq-presenca-presidente.svg",
+      "sha256": "5ff2d2d583e13fbba7e52a09b89573660ab4f1e7f27df8d54f64dc1f3e099269"
     },
     {
       "file": "fontes/seq-presenca.puml",
-      "sha256": "600be86b425d48b322842f82e3dfc3f10ef7c193b299983cb44a60b5983dd06c"
+      "sha256": "35cb895d45222027673d4bb4cda9ac55b20a7da45ab27833af18190393f7943c"
     },
     {
       "file": "renderizados/seq-presenca.svg",
-      "sha256": "a373730ff150ee3bcbf2f881075906614e2f7649f9b158f1f1a623bce8df1c50"
+      "sha256": "ff9d4e1b21697fafdca213d1b4d4f6191e188508a0563c15b07aa695dafc76c7"
+    },
+    {
+      "file": "fontes/seq-reabrir-sessao.puml",
+      "sha256": "40b7679a3946bd7f13c73baad9c8690ba2ab30b92f2212c2bc15e8a2d78da442"
+    },
+    {
+      "file": "renderizados/seq-reabrir-sessao.svg",
+      "sha256": "4ec4418c250aebd12294b568366779398ed948021d15db4b70bca6377faa43d9"
     },
     {
       "file": "fontes/seq-recuperacao.puml",
-      "sha256": "0d9eb89d60b455d47ebde825a699dd10833a6329c2af02833f8b000a0a96232d"
+      "sha256": "3b4624907b4b6a85218b3af128b3abf60aea9da3b3ae5fbbfac36c1b0d5409e4"
     },
     {
       "file": "renderizados/seq-recuperacao.svg",
-      "sha256": "2567c00c0616fd4b098fb8c5536aef58afd6f929fb0c491d0b74da940f874105"
+      "sha256": "df741a29332c50df51f4532fe9889b7077c032a5c0fcfd598142f4f6950f7e9e"
     },
     {
       "file": "fontes/seq-relatorio-participacao.puml",
-      "sha256": "a341e5773f85b784e48b9ec3564d7934e858d8443fa0aaa1098584ebed0092d4"
+      "sha256": "cb26569082a5642d4869a7b7c271933546b4752aced061197bd534669e527b3b"
     },
     {
       "file": "renderizados/seq-relatorio-participacao.svg",
-      "sha256": "171cfe3280d9c523345f6826bf6b4a7acd3011a1c810757d4f44183ec3aa08f0"
+      "sha256": "cd5bcc8acd7c4a15abd0de6d83a612277d922b87cea02e104d567bfb468c28a1"
+    },
+    {
+      "file": "fontes/seq-requisicao-protegida.puml",
+      "sha256": "36518aec2090f2a7ae6a0b45ddce3d386def8b6ac8cbd964c9e58aed73ad89a1"
+    },
+    {
+      "file": "renderizados/seq-requisicao-protegida.svg",
+      "sha256": "f95bc6441578270da87cf6cbea8ad376294c6e9d1b1dbfd372fe251c12dd37bc"
+    },
+    {
+      "file": "fontes/seq-resultados.puml",
+      "sha256": "c999b0226e77771e52a9f6a9e63e20678d9792b74d3e4f00dc61e47615467210"
+    },
+    {
+      "file": "renderizados/seq-resultados.svg",
+      "sha256": "bf404b946ae72c09e56cb8dedc915e3d64df9611a4d28fcd86a0c5b97ccd1cc0"
+    },
+    {
+      "file": "fontes/seq-saida.puml",
+      "sha256": "2db3e23284d607c301febbab20883b8aff69a1893b8d539a7496f8d34c0a400a"
+    },
+    {
+      "file": "renderizados/seq-saida.svg",
+      "sha256": "e52ba23c5f9acfb97b83f3891a72cf2a1fd5832d3913d25daee123284f12d613"
+    },
+    {
+      "file": "fontes/seq-senha-tema.puml",
+      "sha256": "08631729f1ce4a12e3037787630fd12b653b53d664879261cb4eee2a87451779"
+    },
+    {
+      "file": "renderizados/seq-senha-tema.svg",
+      "sha256": "e906ee110074afeb97411db5ed30b4e315175405f88b8546dbbecf08188a8991"
     },
     {
       "file": "fontes/seq-sincronizacao.puml",
-      "sha256": "a6578a327c83f4d4892447c629852e39adb6f2a041e5f7346b2cb9e343365ad7"
+      "sha256": "b323297b28269fe990374481d679e38ff6ad11b07d3d41060b1704454dc90bbc"
     },
     {
       "file": "renderizados/seq-sincronizacao.svg",
-      "sha256": "d4ae2d19e06106a53a6d3668a0df750fb0d19a538db03317add8ce55ea20473c"
+      "sha256": "f95dd1b53a16b16550ce554dd2f00e628162779bb8ad041ec3d3c3c8cba7a20c"
     },
     {
       "file": "fontes/seq-sistema.puml",
-      "sha256": "bd6e3440200cbb5125ff912e124f4fa352fc3470513124b70e8b698657f9eb13"
+      "sha256": "27ff80ee4c6aa2bba691edbb79974b48ebbca65dd1ca968eb4c7190435399cb2"
     },
     {
       "file": "renderizados/seq-sistema.svg",
-      "sha256": "c235dc8c9366bb791dcc0811e95a8601ab29c15dc7b94c3edc9e8b724af5a98f"
+      "sha256": "201b73825060ac8062fa8477495aa0557683b19661c3f62acd3cfc34d70e07af"
     },
     {
       "file": "fontes/seq-transferencia.puml",
-      "sha256": "f8b50410de5d2a5bf742d87f45442d30ce670563820741493b57f187d1a2d29e"
+      "sha256": "b2e2aec5c552bb67b129f9befe1ef3e3532d010bbeacd75ceb280c7c696db54c"
     },
     {
       "file": "renderizados/seq-transferencia.svg",
-      "sha256": "0e672385484723fe7949403764407fb564b06de3a90d41664d4744a62ffd5805"
+      "sha256": "d86d671f0bc3f3dde3b8dcea13d432bf451c4c3d86a1c312716dfa754e1c5c79"
     },
     {
       "file": "fontes/seq-votacoes.puml",
-      "sha256": "fefd09ddf82d349e48938c0c6710ad36b976bbdfedf8b4134f1c28b074beaed5"
+      "sha256": "ea2972050123bca084155f092863cde672095d07e47002106d0ea16cf1de6e1e"
     },
     {
       "file": "renderizados/seq-votacoes.svg",
-      "sha256": "ae9a5368273287e0fa967cde74cb3d17ff4e995411d2693939f02f5f1d536cbb"
+      "sha256": "f0e1fbfdc675d73994ab117ba280e698a10cdc047b346191baf0a8065c6f1294"
     },
     {
-      "file": "fontes/uc-autenticacao.puml",
-      "sha256": "54157441d1c84e1e7412195bcc95f9a0003b7c44fb4083a740a8f405908b2ac8"
+      "file": "fontes/uc-atas-votacoes.puml",
+      "sha256": "b41f4fb2e26b3932922e9e4de930232e352b734179d7e9ab09b2d343cc089c01"
     },
     {
-      "file": "renderizados/uc-autenticacao.svg",
-      "sha256": "92e5912e7c79c5a11f32a61bab0ecb96f4de5e970e5e230da50262739b2eacbf"
+      "file": "renderizados/uc-atas-votacoes.svg",
+      "sha256": "d1e927ab54c481dae73f506daf9a8526293603b60083da33e48646e89cf0445f"
     },
     {
-      "file": "fontes/uc-incremento-3.puml",
-      "sha256": "97e14fa77cec5a16690da3d0e0bed35a88cd4881c1c59d7413c4d2387d7c7d16"
+      "file": "fontes/uc-consultas.puml",
+      "sha256": "73f739ecb9150f16e972102454e55f151c077d142606043c02c25fea68325df3"
     },
     {
-      "file": "renderizados/uc-incremento-3.svg",
-      "sha256": "8d9eaa1d66e0c6d3be44b19c542c3ca4c744ae94010ffc5c79217eaab43c04d4"
+      "file": "renderizados/uc-consultas.svg",
+      "sha256": "8713caf221b25528a9265b82f7e083ca5c3b613113ad6626c5321a852a041f34"
     },
     {
-      "file": "fontes/uc-incremento-3-ajustes.puml",
-      "sha256": "821c42dc5f9ee71307bfa0264899f453880fe3cc8d2d30af71bed40f80c65bbd"
+      "file": "fontes/uc-contas.puml",
+      "sha256": "f2820e144cdc098f7d0cbbbcfcac7c6159a7db3d14b0375ebba05ee29e289063"
     },
     {
-      "file": "renderizados/uc-incremento-3-ajustes.svg",
-      "sha256": "d10e6f83a4750392936d74da821cea90b0a519bb37509cad648424189552afff"
-    },
-    {
-      "file": "fontes/uc-operacao.puml",
-      "sha256": "9f73d287cb83e5f7854cd027be479d0eb982e98dd755af1e1cbb3e310f0ecb74"
-    },
-    {
-      "file": "renderizados/uc-operacao.svg",
-      "sha256": "1517e8dcc22561a847844b327639f8bf483fadaa4421fb207a529045831e3103"
+      "file": "renderizados/uc-contas.svg",
+      "sha256": "b559bebdfdfc75c180783b18fb3c2841fdf7cb395c4ef0d86b3397ede5c2de6e"
     },
     {
       "file": "fontes/uc-organizacoes.puml",
-      "sha256": "8b234c8603d95e7776ad1e5e8c9e0be74d28bcd138d8f8e62f45c1d424870cf5"
+      "sha256": "30ee7a415c2342423b7a96298c6cccd020019a1f12f8850aee6aa14911d6c308"
     },
     {
       "file": "renderizados/uc-organizacoes.svg",
-      "sha256": "06b79f26dbde9f31c6074754e05d538dc3315cec22abcbe13c436b1651a187d1"
+      "sha256": "bee88cb7f17914d7a5093b974f7b9b382ab499feb9ea94e48e85676426a71e11"
     },
     {
       "file": "fontes/uc-reunioes.puml",
-      "sha256": "003daa36a2311f110f798b333501653aae7752a0f2944a90683f93a6cb62d408"
+      "sha256": "cfa10e6ce8141bc32e57271c76f7b8cea175f6f9326ac77e624617f17329b664"
     },
     {
       "file": "renderizados/uc-reunioes.svg",
-      "sha256": "93f49fbe08343e053bc4c7eb3a2eaab49feedfe27a2e2062ad457f34d8c6207f"
+      "sha256": "66a0dd089dde927a30e1290cf3d1b729ab1aadd2791ebf5395760279ccf1134a"
     }
   ]
 }

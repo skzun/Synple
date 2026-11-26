@@ -1,0 +1,47 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #334155
+skinparam packageStyle rectangle
+skinparam roundcorner 5
+skinparam dpi 130
+skinparam usecase {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+}
+skinparam actor {
+  BorderColor #334155
+  BackgroundColor #FFFFFF
+}
+left to right direction
+title Casos de uso — Atas, votações e resultados
+actor "Presidente da comissão" as a_P
+actor "Aprovador da ata" as a_Ap
+actor "Convidado da reunião" as a_C
+actor "Participante da reunião" as a_R
+a_R <|-- a_Ap
+a_C <|-- a_R
+rectangle "Synple" {
+  usecase "RF02.07\nRedigir ou corrigir a ata" as uc_RF02_07
+  usecase "RF02.08\nEnviar ata para aprovação" as uc_RF02_08
+  usecase "RF02.09\nAprovar ou reprovar a versão da ata" as uc_RF02_09
+  usecase "RF02.10\nGerar PDF da ata" as uc_RF02_10
+  usecase "RF03.01\nAbrir votação" as uc_RF03_01
+  usecase "RF03.02\nVotar ou alterar o voto" as uc_RF03_02
+  usecase "RF03.03\nEncerrar votação" as uc_RF03_03
+  usecase "RF03.12\nGerar relatório de resultados da reunião" as uc_RF03_12
+}
+a_P -- uc_RF02_07
+a_P -- uc_RF02_08
+a_Ap -- uc_RF02_09
+a_P -- uc_RF02_10
+a_C -- uc_RF02_10
+a_P -- uc_RF03_01
+a_R -- uc_RF03_02
+a_P -- uc_RF03_03
+a_P -- uc_RF03_12
+a_C -- uc_RF03_12
+@enduml

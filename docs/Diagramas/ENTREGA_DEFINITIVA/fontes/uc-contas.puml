@@ -1,0 +1,54 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #334155
+skinparam packageStyle rectangle
+skinparam roundcorner 5
+skinparam dpi 130
+skinparam usecase {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+}
+skinparam actor {
+  BorderColor #334155
+  BackgroundColor #FFFFFF
+}
+left to right direction
+title Casos de uso — Contas, acesso e perfil
+actor "Visitante" as a_V
+actor "Usuário autenticado" as a_U
+actor "Servidor SMTP" as a_S <<sistema>>
+actor "Provedor Google" as a_G <<sistema>>
+actor "Serviço biométrico do aparelho" as a_B <<sistema>>
+rectangle "Synple" {
+  usecase "RF07\nCadastrar conta local" as uc_RF07
+  usecase "RF21\nAtivar conta e reenviar código" as uc_RF21
+  usecase "RF19\nEntrar com e-mail e senha" as uc_RF19
+  usecase "RF20\nEntrar ou cadastrar com Google" as uc_RF20
+  usecase "RF11\nRecuperar senha por código enviado por e-mail" as uc_RF11
+  usecase "RF26\nReabrir sessão com biometria" as uc_RF26
+  usecase "RF10\nTrocar senha" as uc_RF10
+  usecase "RF12\nAlterar nome e telefone com confirmação biométrica" as uc_RF12
+  usecase "RF13\nEscolher tema claro ou escuro" as uc_RF13
+  usecase "RF18\nSair e limpar os dados locais" as uc_RF18
+}
+a_V -- uc_RF07
+uc_RF07 -- a_S
+a_V -- uc_RF21
+uc_RF21 -- a_S
+a_V -- uc_RF19
+a_V -- uc_RF20
+uc_RF20 -- a_G
+a_V -- uc_RF11
+uc_RF11 -- a_S
+a_V -- uc_RF26
+uc_RF26 -- a_B
+a_U -- uc_RF10
+a_U -- uc_RF12
+uc_RF12 -- a_B
+a_U -- uc_RF13
+a_U -- uc_RF18
+@enduml

@@ -14,7 +14,7 @@ Coordenador atual da comissão ou proprietário da organização gere reunião/a
 
 ## 3. Diagrama de casos de uso
 
-![Casos de uso](Diagramas/ENTREGA_DEFINITIVA/renderizados/uc-reunioes.svg)
+![Casos de uso](../Diagramas/ENTREGA_DEFINITIVA/renderizados/uc-reunioes.svg)
 
 ## 4. Requisitos funcionais no formulário de caso de uso
 
@@ -46,21 +46,21 @@ Cada ficha tem campos/ações de interface, pré-condições, entradas, fluxo, e
 
 ## 6. Diagrama de classes
 
-![Classes do domínio](Diagramas/ENTREGA_DEFINITIVA/renderizados/classes-reunioes.svg)
+![Classes do domínio](../Diagramas/ENTREGA_DEFINITIVA/renderizados/classes-reunioes.svg)
 
-![Operações dos módulos](Diagramas/ENTREGA_DEFINITIVA/renderizados/classes-servicos.svg)
+![Operações dos módulos](../Diagramas/ENTREGA_DEFINITIVA/renderizados/classes-servicos.svg)
 
 ### 6.1. Dicionário das classes
 
-[Classes, todos os atributos e operações exportadas](dicionario-classes.md). As entidades são conceitos de análise; funções reais ficam nos módulos. Não há classes ORM ou métodos de instância inventados.
+[Classes, todos os atributos e operações exportadas](../dicionario-classes.md). As entidades são conceitos de análise; funções reais ficam nos módulos. Não há classes ORM ou métodos de instância inventados.
 
 ## 7. Diagrama relacional
 
-![Tabelas de reunião](Diagramas/ENTREGA_DEFINITIVA/renderizados/relacional-reunioes.svg)
+![Tabelas de reunião](../Diagramas/ENTREGA_DEFINITIVA/renderizados/relacional-reunioes.svg)
 
 ### 7.1. Dicionário relacional
 
-[Dicionário físico completo](dicionario-banco-dados.md) e [snapshot extraído do DDL](modelo-fisico.snapshot.json). Inclui FKs compostas, ações de exclusão, UNIQUE, CHECK e índices. O conjunto UUID[] de aprovadores não tem FK individual; coerência depende das rotas. Não há CHECK SQL de ordem de presença; há validação na API.
+[Dicionário físico completo](../dicionario-banco-dados.md) e [snapshot extraído do DDL](../modelo-fisico.snapshot.json). Inclui FKs compostas, ações de exclusão, UNIQUE, CHECK e índices. O conjunto UUID[] de aprovadores não tem FK individual; coerência depende das rotas. Não há CHECK SQL de ordem de presença; há validação na API.
 
 ## 8. Contrato da API e sincronização
 
@@ -76,10 +76,10 @@ GET /sync retorna coleções autorizadas por papel/vínculo/histórico. O app su
 
 | Fluxo | Diagrama |
 | --- | --- |
-| RF02.01–02.03: agendar, convidar e responder | [SQ08](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-agendamento.svg) |
-| RF02.04–02.06: entrada, saída e consulta de presença | [SQ09](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-presenca.svg) |
-| RF02.07–02.09: rascunho, submissão e decisão | [SQ10](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-ata.svg) |
-| RF02.10: PDF, acesso, versão e ticket | [SQ11](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-pdf.svg) |
+| RF02.01–02.03: agendar, convidar e responder | [SQ08](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-agendamento.svg) |
+| RF02.04–02.06: entrada, saída e consulta de presença | [SQ09](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-presenca.svg) |
+| RF02.07–02.09: rascunho, submissão e decisão | [SQ10](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-ata.svg) |
+| RF02.10: PDF, acesso, versão e ticket | [SQ11](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-pdf.svg) |
 
 Consulta/compartilhamento de presença não é a mesma escrita de entrada/saída: ler a lista usa GET, com autorização por gestão/convite, e não altera presença. Fontes UML em ../../docs/Diagramas/ENTREGA_DEFINITIVA/fontes.
 
@@ -122,7 +122,7 @@ Estado de todos os cenários abaixo nesta revisão documental: **roteiro, não e
 
 ## 13. Preparar e demonstrar o incremento
 
-1. Atualizar checkout/dependências, preencher .env real de API/OAuth/SMTP e iniciar banco/API conforme [README](../README.md). Boot migra sem seed automático; dados fictícios são preparação explícita.
+1. Atualizar checkout/dependências, preencher .env real de API/OAuth/SMTP e iniciar banco/API conforme [README](../../README.md). Boot migra sem seed automático; dados fictícios são preparação explícita.
 2. Instalar novo development build por causa de SecureStore/biometria. Google exige assinatura/SHA-1 e Client IDs compatíveis. Não usar Expo Go para autenticação Google nativa.
 3. Preparar contas distintas e organização aprovada; confirmar vínculos e coordenador no banco. Não usar estado local antigo como prova de permissão.
 4. Em mobile, executar npm run tunnel, manter processo aberto e usar QR atual no Synple. Túnel Expo sozinho não expõe a API.

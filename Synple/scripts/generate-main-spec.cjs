@@ -1,3 +1,6 @@
+// SUBSTITUÍDO em 26/11/2026 por generate-specification.cjs (fonte única em especificacao/).
+// Mantido apenas como histórico; não executar, pois sobrescreveria a especificação atual.
+if (require.main === module) { console.error('Use: node Synple/scripts/generate-specification.cjs'); process.exit(1); }
 const fs=require('fs'); const path=require('path'); const root=path.resolve(__dirname,'../..');
 const docs=path.join(root,'docs');
 // Cada ficha descreve comportamento verificável e aponta para a implementação atual.

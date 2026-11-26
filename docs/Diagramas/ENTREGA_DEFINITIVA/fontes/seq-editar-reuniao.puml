@@ -1,24 +1,52 @@
 @startuml
-!pragma layout smetana
+skinparam backgroundColor white
 skinparam shadowing false
-skinparam defaultFontSize 13
-title Agendar/editar com validação por campo
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 12
+skinparam ArrowColor #334155
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
+hide footbox
 autonumber
-actor "Usuário autenticado" as U
-participant "App / API cliente" as App
-participant "routes/meetings.js" as API
-database PostgreSQL as DB
-U -> App: MeetingEditor(props)
-App -> App: buildMeetingPayload(form, commissionId, inviteeIds)
-alt campos inválidos
- App --> U: Field(error) em cada campo
-else dados válidos
- App -> API: POST /meetings ou PATCH /meetings/:meetingId
- API -> API: validateSchedule(req.body)
- API -> DB: query("SELECT ... FOR UPDATE", params)
- API -> API: requireManager(meeting)
- API -> DB: query("INSERT INTO meetings ... / UPDATE meetings ...", params)
- API -> DB: query("UPDATE meeting_invitations ...", params)
- API --> App: reunião ou 400 {error,fields}
+title Editar reunião ainda não iniciada (RF03.06)
+actor "Presidente da comissão" as P
+participant "MeetingsScreen.js (MeetingCard)" as UI
+participant "MeetingEditor.js" as Ed
+participant "services/meetings.js" as Mt
+participant "services/api.js" as Api
+participant "routes/meetings.js" as R
+participant "App.js" as App
+database "PostgreSQL" as DB
+P -> UI : onPress("Editar") = setEditing(true)
+UI -> Ed : <MeetingEditor meeting={meeting} />
+P -> Ed : onPress("Salvar reunião") = save()
+Ed -> Mt : buildMeetingPayload(form, commissionId, selectedIds)
+Ed -> Api : meetingRequest("/:meetingId", "PATCH", payload.meeting)
+Api -> R : PATCH /api/meetings/:meetingId (após authenticate e bindActor)
+R -> DB : BEGIN
+R -> R : getMeeting(client, meetingId, userId) (SELECT ... FOR UPDATE OF m)
+R -> R : requireManager(meeting)
+alt reunião já iniciada
+ R --> Api : 409 {error}
+else
+ R -> R : validateSchedule(req.body)
+ R -> DB : SELECT 1 FROM meeting_attendance WHERE meeting_id = $1 AND entered_at IS NOT NULL
+ R --> Api : 409 se já houver presença
+ R -> DB : UPDATE meetings SET title, agenda, starts_at, ends_at, all_day, location, details, updated_at = NOW()
+ opt inviteeIds enviado
+  R -> DB : SELECT created_by FROM meetings WHERE id = $1
+  loop cada convidado novo
+   R -> DB : SELECT 1 FROM commission_members WHERE commission_id = $1 AND user_id = $2
+  end
+  R -> DB : DELETE FROM meeting_invitations WHERE meeting_id = $1 AND NOT (user_id = ANY($2))
+  R -> DB : INSERT INTO meeting_invitations (..., 'INVITED') ON CONFLICT DO NOTHING
+ end
+ R -> DB : UPDATE meeting_invitations SET status = ACCEPTED para quem editou, INVITED para os demais
+ R -> DB : COMMIT
+ R --> Api : 200 reunião
 end
+Api --> Ed : {success} | {success: false, error, fields}
+Ed -> UI : onSaved()
+UI -> App : onRefresh() = refreshData()
 @enduml

@@ -149,20 +149,20 @@ API privada com prefixo `/api` e Bearer de sessão. Rotas: POST `/meetings/:meet
 
 ## Diagramas e dicionários
 
-- Casos de uso — ata, votação, relatório e manual: [imagem](Diagramas/ENTREGA_DEFINITIVA/renderizados/uc-incremento-3.svg) · [fonte](Diagramas/ENTREGA_DEFINITIVA/fontes/uc-incremento-3.puml)
-- Casos de uso — melhorias de agendamento, presença e arquivos: [imagem](Diagramas/ENTREGA_DEFINITIVA/renderizados/uc-incremento-3-ajustes.svg) · [fonte](Diagramas/ENTREGA_DEFINITIVA/fontes/uc-incremento-3-ajustes.puml)
-- Classes de projeto (código): [imagem](Diagramas/ENTREGA_DEFINITIVA/renderizados/classes-incremento-3.svg) · [fonte](Diagramas/ENTREGA_DEFINITIVA/fontes/classes-incremento-3.puml)
-- Modelo relacional: [imagem](Diagramas/ENTREGA_DEFINITIVA/renderizados/relacional-incremento-3.svg) · [fonte](Diagramas/ENTREGA_DEFINITIVA/fontes/relacional-incremento-3.puml)
-- Sequência — ata: [imagem](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-ata.svg) · [fonte](Diagramas/ENTREGA_DEFINITIVA/fontes/seq-ata.puml)
-- Sequência — PDF da ata: [imagem](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-pdf.svg) · [fonte](Diagramas/ENTREGA_DEFINITIVA/fontes/seq-pdf.puml)
-- Sequência — votação: [imagem](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-votacoes.svg) · [fonte](Diagramas/ENTREGA_DEFINITIVA/fontes/seq-votacoes.puml)
-- Sequência — relatório individual: [imagem](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-relatorio-participacao.svg) · [fonte](Diagramas/ENTREGA_DEFINITIVA/fontes/seq-relatorio-participacao.puml)
-- Sequência — manual: [imagem](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-manual-consulta.svg) · [fonte](Diagramas/ENTREGA_DEFINITIVA/fontes/seq-manual-consulta.puml)
-- Sequência — editar reunião: [imagem](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-editar-reuniao.svg) · [fonte](Diagramas/ENTREGA_DEFINITIVA/fontes/seq-editar-reuniao.puml)
-- Sequência — anexos: [imagem](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-anexos.svg) · [fonte](Diagramas/ENTREGA_DEFINITIVA/fontes/seq-anexos.puml)
-- Sequência — presença (código e presidente): [imagem](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-presenca.svg) · [fonte](Diagramas/ENTREGA_DEFINITIVA/fontes/seq-presenca.puml)
-- Sequência — PDF da lista de presença: [imagem](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-presenca-pdf.svg) · [fonte](Diagramas/ENTREGA_DEFINITIVA/fontes/seq-presenca-pdf.puml)
-- [Dicionário de classes](dicionario-classes.md#classes-de-projeto-do-incremento-3) e [dicionário físico](dicionario-banco-dados.md#tabela-meeting_minutes).
+- Casos de uso — ata, votação, relatório e manual: [imagem](../Diagramas/VERSOES_ANTERIORES/renderizados/uc-incremento-3-2026-11-13.svg) · [fonte](../Diagramas/VERSOES_ANTERIORES/fontes/uc-incremento-3-2026-11-13.puml)
+- Casos de uso — melhorias de agendamento, presença e arquivos: [imagem](../Diagramas/VERSOES_ANTERIORES/renderizados/uc-incremento-3-ajustes-2026-11-13.svg) · [fonte](../Diagramas/VERSOES_ANTERIORES/fontes/uc-incremento-3-ajustes-2026-11-13.puml)
+- Classes de projeto (código): [imagem](../Diagramas/ENTREGA_DEFINITIVA/renderizados/classes-incremento-3.svg) · [fonte](../Diagramas/ENTREGA_DEFINITIVA/fontes/classes-incremento-3.puml)
+- Modelo relacional: [imagem](../Diagramas/ENTREGA_DEFINITIVA/renderizados/relacional-incremento-3.svg) · [fonte](../Diagramas/ENTREGA_DEFINITIVA/fontes/relacional-incremento-3.puml)
+- Sequência — ata: [imagem](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-ata.svg) · [fonte](../Diagramas/ENTREGA_DEFINITIVA/fontes/seq-ata.puml)
+- Sequência — PDF da ata: [imagem](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-pdf.svg) · [fonte](../Diagramas/ENTREGA_DEFINITIVA/fontes/seq-pdf.puml)
+- Sequência — votação: [imagem](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-votacoes.svg) · [fonte](../Diagramas/ENTREGA_DEFINITIVA/fontes/seq-votacoes.puml)
+- Sequência — relatório individual: [imagem](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-relatorio-participacao.svg) · [fonte](../Diagramas/ENTREGA_DEFINITIVA/fontes/seq-relatorio-participacao.puml)
+- Sequência — manual: [imagem](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-manual-consulta.svg) · [fonte](../Diagramas/ENTREGA_DEFINITIVA/fontes/seq-manual-consulta.puml)
+- Sequência — editar reunião: [imagem](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-editar-reuniao.svg) · [fonte](../Diagramas/ENTREGA_DEFINITIVA/fontes/seq-editar-reuniao.puml)
+- Sequência — anexos: [imagem](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-anexos.svg) · [fonte](../Diagramas/ENTREGA_DEFINITIVA/fontes/seq-anexos.puml)
+- Sequência — presença (código e presidente): [imagem](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-presenca.svg) · [fonte](../Diagramas/ENTREGA_DEFINITIVA/fontes/seq-presenca.puml)
+- Sequência — PDF da lista de presença: [imagem](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-presenca-pdf.svg) · [fonte](../Diagramas/ENTREGA_DEFINITIVA/fontes/seq-presenca-pdf.puml)
+- [Dicionário de classes](../dicionario-classes.md#classes-de-projeto-do-incremento-3) e [dicionário físico](../dicionario-banco-dados.md#tabela-meeting_minutes).
 
 ## Rastreabilidade e aceite
 
@@ -182,4 +182,4 @@ A verificação atual e os limites de entrega estão em [ENTREGA_INCREMENTO_3.md
 
 ## Complementos de entrega
 
-Os requisitos RF03.06–RF03.11 acrescentam edição de reunião futura, dia todo/local/detalhes, anexos privados, código temporário de presença, registro pelo presidente e PDF da lista de presença. Consulte as fichas completas na [especificação principal](incremento-1-especificacao-completa.md#requisitos-funcionais-declarativos) e o [índice de diagramas](Diagramas/Diagramas_Casos_de_Uso.md). As regras temporais são aplicadas no backend. As instruções atualizadas estão no manual dentro do aplicativo.
+Os requisitos RF03.06–RF03.11 acrescentam edição de reunião futura, dia todo/local/detalhes, anexos privados, código temporário de presença, registro pelo presidente e PDF da lista de presença. Consulte as fichas completas na [especificação principal](incremento-1-especificacao-completa.md#requisitos-funcionais-declarativos) e o [índice de diagramas](../Diagramas/README.md). As regras temporais são aplicadas no backend. As instruções atualizadas estão no manual dentro do aplicativo.

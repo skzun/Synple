@@ -1,24 +1,53 @@
 @startuml
-!pragma layout smetana
+skinparam backgroundColor white
 skinparam shadowing false
-skinparam defaultFontSize 13
-title Anexar e baixar arquivo privado
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 12
+skinparam ArrowColor #334155
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
+hide footbox
 autonumber
-actor "Usuário autenticado" as U
-participant "App / API cliente" as App
-participant "routes/meetings.js" as API
-database PostgreSQL as DB
-U -> App: getDocumentAsync(options)
-App -> App: new File(uri).base64()
-App -> API: POST /meetings/:meetingId/attachments
-API -> API: requireManager(meeting)
-API -> DB: query("INSERT INTO meeting_attachments ...", params)
-API --> App: 201 metadados
-U -> App: authorizePdfDownload(url)
-App -> API: POST /auth/download-ticket
-API --> App: ticket restrito
-App -> API: GET /meetings/:meetingId/attachments/:attachmentId?download=ticket
-API -> API: requireMeetingAccess(client, meetingId, userId)
-API -> DB: query("SELECT name,content FROM meeting_attachments ...", params)
-API --> App: application/octet-stream
+title Anexar e baixar arquivos da reunião (RF03.08)
+actor "Presidente da comissão" as P
+actor "Convidado da reunião" as C
+participant "MeetingResources.js" as UI
+participant "expo-document-picker / expo-file-system" as FS
+participant "services/api.js" as Api
+participant "routes/meetings.js" as R
+participant "Navegador (Linking)" as Nav
+database "PostgreSQL" as DB
+UI -> Api : load() = meetingRequest("/:id/attachments")
+Api -> R : GET /api/meetings/:id/attachments
+R -> R : requireMeetingAccess(client, meetingId, userId)
+R -> DB : SELECT id, name, mime_type, octet_length(content) FROM meeting_attachments WHERE meeting_id = $1
+R --> Api : 200 lista
+P -> UI : onPress("Anexar PDF, imagem ou texto") = upload()
+UI -> FS : getDocumentAsync({type: [pdf, png, jpeg, txt]})
+FS --> UI : asset {name, mimeType, size, uri}
+UI -> FS : new File(uri).base64() (web: file.arrayBuffer())
+UI -> UI : recusa tamanho > 5 MB
+UI -> Api : meetingRequest("/:id/attachments", "POST", {name, mimeType, base64})
+Api -> R : POST /api/meetings/:id/attachments
+R -> R : getMeeting(); requireManager()
+R -> R : valida nome, tipo, base64, tamanho (1 B a 5 MB) e assinatura (%PDF-, PNG, JPEG)
+R -> DB : SELECT COUNT(*) FROM meeting_attachments WHERE meeting_id = $1
+alt inválido
+ R --> Api : 400 {error}
+else 10 anexos já existentes
+ R --> Api : 409 {error}
+else válido
+ R -> DB : INSERT INTO meeting_attachments (meeting_id, name, mime_type, content, created_by)
+ R --> Api : 201 metadados
+end
+UI -> UI : load()
+C -> UI : onPress(arquivo) = open("/attachments/:attachmentId")
+UI -> Api : authorizePdfDownload(url) → POST /api/auth/download-ticket
+Api --> UI : url?download=ticket
+UI -> Nav : Linking.openURL(url)
+Nav -> R : GET /api/meetings/:id/attachments/:attachmentId?download=ticket (ticket validado por security.authenticate)
+R -> R : requireMeetingAccess(client, meetingId, userId)
+R -> DB : SELECT name, content FROM meeting_attachments WHERE id = $1 AND meeting_id = $2
+R --> Nav : 200 application/octet-stream (attachment, no-store) | 404
 @enduml

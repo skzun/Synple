@@ -26,7 +26,7 @@ As correções resolveram parte das avaliações anteriores. Ainda faltam as reg
 | Criar inicializador portátil | iniciar.ps1 usa a pasta do próprio script, verifica Node/Docker, inicia serviços, espera /health, prepara exemplos .env quando ausentes e inicia os dois túneis. |
 | Atualizar atalhos .bat | Passam a chamar o inicializador, sem parar automaticamente serviços PostgreSQL de outros projetos. |
 
-**Arquivos principais:** [iniciar.ps1](../iniciar.ps1), [README](../README.md), [dev-tunnel.js](../Synple/scripts/dev-tunnel.js), [guia Google](guias/LOGIN_COM_GOOGLE.md).
+**Arquivos principais:** [iniciar.ps1](../../iniciar.ps1), [README](../../README.md), [dev-tunnel.js](../../Synple/scripts/dev-tunnel.js), [guia Google](../guias/LOGIN_COM_GOOGLE.md).
 
 Não foi comprovada uma inicialização completa, com envio real de e-mail e login Google em outro computador/celular. Para isso é necessário transportar a versão atualizada do código, configurar ambientes e instalar o build compatível.
 
@@ -45,7 +45,7 @@ Não foi comprovada uma inicialização completa, com envio real de e-mail e log
 | Reduzir exposição de informação operacional | /health público é mínimo; detalhes ficam em /system. Logs HTTP não incluem a query inteira com ticket de download. |
 | Proteger download de PDF | HEAD com sessão; navegador usa ticket restrito à rota, ligado à sessão e válido por 60 segundos. Não é ticket de uso único. |
 
-**Fontes:** [security.js](../Synple/backend/src/services/security.js), [authorization.js](../Synple/backend/src/services/authorization.js), [auth.js](../Synple/backend/src/routes/auth.js), [server.js](../Synple/backend/src/server.js).
+**Fontes:** [security.js](../../Synple/backend/src/services/security.js), [authorization.js](../../Synple/backend/src/services/authorization.js), [auth.js](../../Synple/backend/src/routes/auth.js), [server.js](../../Synple/backend/src/server.js).
 
 Não foi certificada segurança de produção. Os testes não substituem revisão de implantação HTTPS, retenção, dependências e consistência de todas as regras.
 
@@ -61,7 +61,7 @@ Não foi certificada segurança de produção. Os testes não substituem revisã
 
 **Limite importante para o Incremento 3:** a biometria existente é de sessão/perfil. Ela **não foi aplicada à entrada ou saída de reunião**. Confirmação biométrica local também não é uma prova biométrica enviada e validada pelo backend.
 
-**Fontes:** [session.js](../Synple/mobile/src/services/session.js), [cacheSafety.js](../Synple/mobile/src/services/cacheSafety.js), [storage.js](../Synple/mobile/src/services/storage.js), [useSynpleData.js](../Synple/mobile/src/hooks/useSynpleData.js), [App.js](../Synple/mobile/App.js).
+**Fontes:** [session.js](../../Synple/mobile/src/services/session.js), [cacheSafety.js](../../Synple/mobile/src/services/cacheSafety.js), [storage.js](../../Synple/mobile/src/services/storage.js), [useSynpleData.js](../../Synple/mobile/src/hooks/useSynpleData.js), [App.js](../../Synple/mobile/App.js).
 
 ### 2.4 Organizações, comissões e operação
 
@@ -76,7 +76,7 @@ Não foi certificada segurança de produção. Os testes não substituem revisã
 | Reinício simulado | Removido o comportamento que apenas mudava estado local e marcava online após temporizador. A interface agora verifica disponibilidade real. |
 | Limpeza/restauração | Ação passa a ser Limpar cache e sair. Não promete restauração de backup nem reset do PostgreSQL. |
 
-**Fontes:** [organizations.js](../Synple/backend/src/routes/organizations.js), [commissions.js](../Synple/backend/src/routes/commissions.js), [system.js](../Synple/backend/src/routes/system.js), [DDL](../Synple/backend/src/db/schema.sql).
+**Fontes:** [organizations.js](../../Synple/backend/src/routes/organizations.js), [commissions.js](../../Synple/backend/src/routes/commissions.js), [system.js](../../Synple/backend/src/routes/system.js), [DDL](../../Synple/backend/src/db/schema.sql).
 
 ### 2.5 Infraestrutura, dependências e compatibilidade
 
@@ -284,11 +284,11 @@ Esses totais são um retrato do checkout e mudam com novas alterações. O Git j
 ## 10. Arquivos e evidências para consultar
 
 - [Índice principal](Documentacao_do_ProjetoSynple.md).
-- [Especificação principal](incremento-1-especificacao-completa.md), [tecnologias/versões](tecnologias-versoes.md).
-- [UML/modelo relacional e fontes](Diagramas/Diagramas_Casos_de_Uso.md).
-- [Dicionário físico](dicionario-banco-dados.md) e [classes/operações](dicionario-classes.md).
+- [Especificação principal](incremento-1-especificacao-completa.md), [tecnologias/versões](../tecnologias-versoes.md).
+- [UML/modelo relacional e fontes](../Diagramas/README.md).
+- [Dicionário físico](../dicionario-banco-dados.md) e [classes/operações](../dicionario-classes.md).
 - [Correções implementadas e limites](CORRECOES_AVALIACAO.md).
 - [Testes da revisão de código](VERIFICACAO_CORRECOES.md) e [verificação documental](VERIFICACAO_DOCUMENTACAO.md).
-- [Interfaces](INTERFACES.md), [padrões de programação](PADROES_DESENVOLVIMENTO.md), [incremento2](INCREMENTO_2.md).
+- [Interfaces](../INTERFACES.md), [padrões de programação](../PADROES_DESENVOLVIMENTO.md), [incremento2](INCREMENTO_2.md).
 
 **Situação final registrada:** há uma base de segurança, gestão e documentação melhorada e verificada nos limites indicados. O Incremento3 ainda precisa de implementação, adequação ao padrão documental específico, decisões de regra e evidências de execução antes de ser apresentado como concluído.

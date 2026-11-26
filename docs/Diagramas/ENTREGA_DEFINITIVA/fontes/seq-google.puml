@@ -1,0 +1,49 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 12
+skinparam ArrowColor #334155
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
+hide footbox
+autonumber
+title Entrar ou cadastrar com Google (RF20)
+actor Visitante as V
+participant "LoginScreen.js" as UI
+participant "Provedor Google" as G
+participant "App.js" as App
+participant "services/api.js" as Api
+participant "services/session.js" as Ses
+participant "routes/auth.js" as Auth
+participant "services/security.js" as Sec
+database "PostgreSQL" as DB
+V -> UI : onPress("Entrar com Google") = startGoogleLogin()
+alt Android / iOS
+ UI -> G : GoogleSignin.configure({webClientId}); GoogleSignin.signIn()
+else web
+ UI -> G : promptGoogleLogin() (expo-auth-session)
+end
+G --> UI : idToken
+UI -> App : onGoogleLogin(idToken) = loginWithGoogle(idToken)
+App -> Api : loginWithGoogleApi(idToken)
+Api -> Auth : POST /api/auth/google
+Auth -> Auth : getGoogleClientIds()
+Auth -> G : googleOAuthClient.verifyIdToken({idToken, audience: clientIds})
+G --> Auth : payload {sub, email, email_verified, name}
+Auth -> DB : SELECT id, ..., google_id FROM users WHERE LOWER(email) = $1
+alt conta existe com outro google_id
+ Auth --> Api : 409 {error}
+else conta existe
+ Auth -> DB : UPDATE users SET google_id = COALESCE(google_id, $1), email_verified = TRUE
+else conta nova
+ Auth -> DB : INSERT INTO users (name, email, password_hash aleatório, google_id, email_verified = TRUE)
+end
+Auth -> Sec : issueSession(user.id)
+Sec -> DB : INSERT INTO auth_sessions (token_hash, user_id, expires_at)
+Auth --> Api : 200/201 {token, perfil, isNewUser}
+Api -> Ses : rememberSession(token)
+Api --> App : {success, user}
+App -> App : finishLogin(user)
+@enduml

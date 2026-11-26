@@ -1,6 +1,6 @@
 # Synple — documentação do projeto
 
-Aplicativo de gestão de organizações, comissões e reuniões, com presença, atas, votações e relatório individual. Versão configurada do mobile: **2.0.0**. Revisão documental: **13/11/2026**.
+Aplicativo de gestão de organizações, comissões e reuniões, com presença, atas, votações e relatório individual. Versão configurada do mobile: **2.0.0**. Revisão documental: **26/11/2026**.
 
 O aplicativo utiliza uma API Node.js e PostgreSQL. Login, consultas e alterações precisam desses serviços em execução. A versão configurada não comprova que o APK instalado seja dessa versão.
 
@@ -14,14 +14,12 @@ O aplicativo utiliza uma API Node.js e PostgreSQL. Login, consultas e alteraçõ
 
 ## Documentação técnica
 
-- [Especificação (Incremento 1): requisitos, casos de uso e RNFs](Especificacao)
-- [Reuniões, presença e atas (Incremento 2)](Reunioes-e-Atas)
-- [Votações, relatório e manual (Incremento 3)](Votacoes-Relatorio-e-Manual)
-- [Matriz dos 49 requisitos](Rastreabilidade)
+- [Especificação de requisitos: atores, casos de uso, requisitos funcionais e não funcionais, sequências](Especificacao)
+- [Matriz de rastreabilidade dos 50 requisitos](Rastreabilidade)
 - [Diagramas](Diagramas), [classes](Dicionario-de-Classes) e [banco de dados](Dicionario-do-Banco)
-- [Interfaces](Interface-e-UX), [arquitetura](Arquitetura-e-Tecnologias), [padrões de código](Padroes-de-Codigo) e [análise de mercado](Analise-de-Mercado)
+- [Interfaces](Interface-e-UX), [arquitetura](Arquitetura-e-Tecnologias), [padrões de código](Padroes-de-Codigo), [softwares e licenças](Softwares-e-Licencas) e [análise de mercado](Analise-de-Mercado)
 - [Testes](Testes) e [validação em aparelhos](Validacao-em-Aparelhos)
-- [Estado atual e pendências](Estado-atual-e-pendencias)
+- [Estado atual e pendências](Estado-atual-e-pendencias) e [histórico da documentação](Historico-da-Documentacao)
 
 ## Como contribuir
 
@@ -29,6 +27,6 @@ Abra uma issue descrevendo o problema ou a proposta, crie um branch a partir de 
 
 ## Manutenção
 
-Os documentos técnicos ficam em `BRTPDS2/docs`; o código em `BRTPDS2/Synple`. A Wiki é uma publicação dessas fontes, com orientações operacionais e uma revisão do estado atual. Consulte o [mapa de pastas](Organizacao-do-Projeto).
+Os documentos técnicos ficam em `docs/` (índice em `docs/README.md`); o código em `Synple/`. A Wiki é uma publicação dessas fontes, com orientações operacionais e uma revisão do estado atual. Consulte o [mapa de pastas](Organizacao-do-Projeto).
 
 Referência do código revisado: [{{REVISION}}]({{SOURCE}}). Resultados de verificações anteriores têm suas próprias datas e não substituem validação da versão instalada. Testes físicos em aparelhos e entrevistas com usuários ainda não foram registrados.

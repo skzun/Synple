@@ -1,62 +1,64 @@
 @startuml
-!pragma layout smetana
 skinparam backgroundColor white
 skinparam shadowing false
 skinparam defaultFontName SansSerif
-skinparam defaultFontSize 13
+skinparam defaultFontSize 12
 skinparam ArrowColor #334155
-skinparam roundcorner 5
-skinparam dpi 130
 skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
 hide footbox
 autonumber
-title Abrir votação, votar e encerrar (RF03.01–RF03.03)
-actor "Presidente" as G
-actor "Participante" as P
-participant "MeetingCard\n(MeetingsScreen.js)" as UI
+title Abrir votação, votar e encerrar (RF03.01, RF03.02, RF03.03)
+actor "Presidente da comissão" as P
+actor "Participante da reunião" as Pa
+participant "MeetingsScreen.js (MeetingCard)" as UI
 participant "App.js" as App
 participant "services/api.js" as Api
 participant "routes/meetings.js" as R
+participant "hooks/useSynpleData.js" as Hook
 database "PostgreSQL" as DB
-G -> UI : openVote()
-UI -> UI : voteOptionsText.split(EOL).map(trim).filter(Boolean)
-UI -> App : createMeetingVote(meetingId, question, options)
-App -> Api : createMeetingVoteWithApi(meetingId, userId, question, options)
+P -> UI : informa pergunta, opções (uma por linha), identificação (PUBLIC/SECRET) e exibição dos resultados
+P -> UI : onPress("Abrir votação") = openVote()
+UI -> UI : voteOptionsText.split("\n").map(trim).filter(Boolean)
+UI -> App : onCreateVote(meetingId, question, options, {visibility, hideResults}) = createMeetingVote(...)
+App -> Api : createMeetingVoteWithApi(meetingId, activeUserId, question, options, settings)
 Api -> R : POST /api/meetings/:meetingId/votes
-R -> DB : query("BEGIN")
-R -> R : getMeeting(client, meetingId, userId)
-R -> R : requireManager(meeting)
-R -> DB : query("SELECT 1 FROM meeting_attendance WHERE entered_at IS NOT NULL LIMIT 1")
-R -> DB : query("INSERT INTO meeting_votes (meeting_id, question, created_by)")
-loop para cada opção (2 a 8)
- R -> DB : query("INSERT INTO meeting_vote_options (vote_id, label, position)")
+R -> R : valida visibility, hideResults, "Em branco"/"Nulo", pergunta e 2 a 8 opções distintas
+R --> Api : 400 se inválido
+R -> DB : BEGIN
+R -> R : getMeeting() (FOR UPDATE OF m); requireManager(meeting)
+R -> DB : SELECT 1 FROM meeting_attendance WHERE meeting_id = $1 AND entered_at IS NOT NULL LIMIT 1
+R --> Api : 409 se ninguém registrou entrada
+R -> DB : INSERT INTO meeting_votes (meeting_id, question, created_by, visibility, hide_results)
+loop propostas + "Em branco" (BLANK) + "Nulo" (NULL)
+ R -> DB : INSERT INTO meeting_vote_options (vote_id, label, position, kind)
 end
-R -> DB : query("COMMIT")
-R --> Api : 201 {vote, options}
-Api --> App : {success}
-App -> App : syncWithRemote()
-P -> UI : onPress(opção)
-UI -> App : castMeetingVote(meetingId, voteId, optionId)
-App -> Api : castMeetingVoteWithApi(meetingId, voteId, userId, optionId)
+R -> DB : COMMIT
+R --> Api : 201 {votação, opções}
+App -> Hook : syncWithRemote()
+Pa -> UI : onPress(opção) = perform("ballot-voteId", ...)
+UI -> App : onCastVote(meetingId, voteId, optionId) = castMeetingVote(...)
+App -> Api : castMeetingVoteWithApi(meetingId, voteId, activeUserId, optionId)
 Api -> R : POST /api/meetings/:meetingId/votes/:voteId/ballot
-R -> DB : query("SELECT id, status FROM meeting_votes ... FOR UPDATE")
-alt status != OPEN
- R --> Api : 409 RequestError
+R -> R : getMeeting() (FOR UPDATE OF m)
+R -> DB : SELECT id, status FROM meeting_votes WHERE id = $1 AND meeting_id = $2 FOR UPDATE
+alt votação encerrada
+ R --> Api : 409 {error}
 else sem entrada registrada
- R --> Api : 403 RequestError
+ R --> Api : 403 {error}
 else válido
- R -> DB : query("INSERT INTO meeting_vote_ballots ... ON CONFLICT (vote_id, user_id) DO UPDATE")
- R --> Api : 200 ballot
+ R -> DB : INSERT INTO meeting_vote_ballots ... SELECT opção da mesma votação ON CONFLICT (vote_id, user_id) DO UPDATE SET option_id, cast_at
+ R --> Api : 200 voto | 400 opção de outra votação
 end
-Api --> App : {success}
-App -> App : syncWithRemote()
-G -> UI : onPress("Encerrar votação")
-UI -> App : closeMeetingVote(meetingId, voteId)
-App -> Api : closeMeetingVoteWithApi(meetingId, voteId, userId)
+App -> Hook : syncWithRemote()
+note right of Hook : services/voteResults.loadVoteResults() oculta contagens e votos públicos se hide_results e votação aberta
+P -> UI : onPress("Encerrar votação") → Alert("Encerrar")
+UI -> App : onCloseVote(meetingId, voteId) = closeMeetingVote(...)
+App -> Api : closeMeetingVoteWithApi(meetingId, voteId, activeUserId)
 Api -> R : PATCH /api/meetings/:meetingId/votes/:voteId/close
-R -> R : requireManager(getMeeting(client, meetingId, userId))
-R -> DB : query("UPDATE meeting_votes SET status = CLOSED, closed_at = NOW() WHERE status = OPEN")
-R --> Api : 200 vote | 409
-Api --> App : {success}
-App -> App : syncWithRemote()
+R -> R : getMeeting(); requireManager(meeting)
+R -> DB : UPDATE meeting_votes SET status = 'CLOSED', closed_at = NOW() WHERE id = $1 AND status = 'OPEN'
+R --> Api : 200 votação | 409 já encerrada
+App -> Hook : syncWithRemote()
 @enduml

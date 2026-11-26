@@ -1,0 +1,50 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 12
+skinparam ArrowColor #334155
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
+hide footbox
+autonumber
+title Gerenciar integrantes e coordenador da comissão (RF06)
+actor "Proprietário da organização" as O
+participant "CommissionsScreen.js" as UI
+participant "App.js" as App
+participant "services/api.js" as Api
+participant "services/authorization.js" as Az
+participant "routes/commissions.js" as R
+participant "hooks/useSynpleData.js" as Hook
+database "PostgreSQL" as DB
+O -> UI : onAddCommissionMember(userId) | onToggleCommissionMemberRole(userId) | onRemoveCommissionMember(userId)
+UI -> App : addCommissionMember() | toggleCommissionMemberRole() | removeCommissionMember()
+App -> App : changeCommissionMember(userId, "ADD" | "ROLE" | "REMOVE", role)
+App -> Api : addCommissionMemberWithApi | updateCommissionMemberRoleWithApi | removeCommissionMemberWithApi
+Api -> Api : commissionMemberRequest(path, method, {actorId, userId, role})
+Api -> Az : POST /commissions/:id/members | PATCH ou DELETE /commissions/:id/members/:userId
+Az -> DB : SELECT o.owner_id FROM commissions c JOIN organizations o WHERE c.id::text = $1
+Az -> R : next() (somente o proprietário)
+R -> R : memberTransaction(handler)
+R -> DB : BEGIN; SELECT c.id, o.owner_id FROM commissions c JOIN organizations o ... FOR UPDATE OF c
+R -> DB : SELECT 1 FROM access_requests WHERE organization_id = $1 AND user_id = $2 AND status = 'APPROVED'
+R -> DB : SELECT user_id FROM commission_members WHERE commission_id = $1 AND role = 'COORDINATOR'
+alt remover ou rebaixar o coordenador atual
+ R -> DB : ROLLBACK
+ R --> Api : 409 {error}
+else sem acesso aprovado
+ R -> DB : ROLLBACK
+ R --> Api : 400 {error}
+else válido
+ opt promoção a COORDINATOR
+  R -> DB : UPDATE commission_members SET role = 'MEMBER' WHERE commission_id = $1 AND role = 'COORDINATOR' AND user_id <> $2
+ end
+ R -> DB : INSERT | UPDATE | DELETE commission_members
+ R -> DB : COMMIT
+ R --> Api : 201 | 200 integrante | 409 já integra
+end
+Api --> App : {success, member}
+App -> App : setData(commissionMembers)
+App -> Hook : syncWithRemote()
+@enduml

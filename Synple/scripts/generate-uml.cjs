@@ -541,19 +541,13 @@ const MANUAL = new Set(['uc-incremento-3', 'uc-incremento-3-ajustes', 'classes-i
   'seq-recuperacao', 'seq-convite-org', 'seq-transferencia', 'seq-sincronizacao', 'seq-comando', 'seq-votacoes', 'seq-relatorio-participacao', 'seq-manual-consulta']);
 for (const name of MANUAL) if (!diagrams[name]) diagrams[name] = '';
 for(const [name,raw] of Object.entries(diagrams)) {
- if (MANUAL.has(name)) continue;
+ // Casos de uso: generate-specification.cjs. Sequências: fontes mantidas à mão a partir do código.
+ if (MANUAL.has(name) || /^(uc|seq)-/.test(name)) continue;
  const text = raw.replace(/"[^"]*"/g, m => m.replace(/\n/g, '\\n'))
    .replace(/class (\w+) \{ ([^{}\n]+) \}/g, 'class $1 {\n $2\n}')
    .replace(/enum (\w+) \{ ([^{}\n]+) \}/g, (_,name,values) => `enum ${name} {\n ${values.split(';').map(s=>s.trim()).join('\n ')}\n}`)
    .replace(/: String\[(\d+)\]/g, ': String {maxLength=$1}');
  fs.writeFileSync(path.join(src,name+'.puml'),text);
 }
-let md='# Diagramas do Synple — revisão de 06/11/2026\n\nNotação UML para casos de uso, classes, sequências e implantação. O modelo físico é relacional, com entidades/tabelas, e não é apresentado como UML. Fontes PlantUML versionadas em `fontes/`; SVGs renderizados localmente em `renderizados/`. Não dependem de servidor externo para abrir.\n\nAtores estão fora da fronteira Synple. As associações ator/caso de uso são linhas; especializações usam triângulo vazio voltado ao ator geral. Autenticação é pré-condição de operações privadas; não foi inserido `include` de login em todos os casos. Os papéis de proprietário/coordenador são contextuais. Campos que não aparecem nos recortes de classes constam no dicionário físico completo.\n\n[Especificação principal](../incremento-1-especificacao-completa.md) · [Dicionário físico](../dicionario-banco-dados.md) · [Dicionário de classes e operações](../dicionario-classes.md).\n\n';
-for(const name of Object.keys(diagrams)) {
- md+=`## ${name}\n\n![${name}](renderizados/${name}.svg)\n\n[Fonte editável](fontes/${name}.puml) · [SVG](renderizados/${name}.svg)\n\n`;
-}
-md+='## Reprodução\n\nGerar fontes: `node Synple/scripts/generate-uml.cjs` após gerar o snapshot do DDL. Renderizar com Java e o PlantUML oficial: `java -jar plantuml.jar -tsvg -o ../renderizados docs/Diagramas/fontes/*.puml`. O JAR não é dependência do app nem foi incluído no repositório. Referências: [UML 2.5.1 — OMG](https://www.omg.org/spec/UML/2.5.1/About-UML), [casos de uso PlantUML](https://plantuml.com/use-case-diagram), [classes PlantUML](https://plantuml.com/class-diagram). Renderização sem erro comprova sintaxe; a conferência de atores, multiplicidades e comportamento exige confrontar o modelo com o código.\n';
-md=md.replaceAll('(renderizados/','(ENTREGA_DEFINITIVA/renderizados/').replaceAll('(fontes/','(ENTREGA_DEFINITIVA/fontes/').replaceAll('docs/Diagramas/fontes/','docs/Diagramas/ENTREGA_DEFINITIVA/fontes/');
-md=md.replaceAll('`fontes/`','`ENTREGA_DEFINITIVA/fontes/`').replaceAll('`renderizados/`','`ENTREGA_DEFINITIVA/renderizados/`');
-fs.writeFileSync(path.join(dir,'Diagramas_Casos_de_Uso.md'),md);
-console.log(`${Object.keys(diagrams).length} fontes PlantUML geradas.`);
+// O catálogo de diagramas é docs/Diagramas/README.md (index-diagrams.cjs).
+console.log('Fontes de classes, relacional e implantação atualizadas; casos de uso e sequências não são gerados aqui.');

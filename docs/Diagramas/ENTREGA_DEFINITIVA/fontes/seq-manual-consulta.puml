@@ -1,23 +1,28 @@
 @startuml
-!pragma layout smetana
 skinparam backgroundColor white
 skinparam shadowing false
 skinparam defaultFontName SansSerif
-skinparam defaultFontSize 13
+skinparam defaultFontSize 12
 skinparam ArrowColor #334155
-skinparam roundcorner 5
-skinparam dpi 130
 skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
 hide footbox
 autonumber
-title Consultar manual digital (RF03.05)
+title Consultar manual do usuário (RF03.05)
 actor "Usuário autenticado" as U
 participant "NavigationTabs.js" as Nav
 participant "App.js" as App
 participant "ManualScreen.js" as M
-U -> Nav : onOpenManual()
+participant "constants/userManual.js" as Data
+U -> Nav : onPress("Manual") = onOpenManual
 Nav -> App : setScreen("manual")
-App -> M : ManualScreen()
-M -> M : TOPICS.map(([title, content]) => card)
-M --> U : tópicos do manual (sem chamada à API)
+App -> M : <ManualScreen />
+M -> Data : USER_MANUAL (title, revision, introduction, roles, chapters, faq, glossary)
+M --> U : introdução, perfis e lista de capítulos
+U -> M : onPress(capítulo) = toggle(chapter.id)
+M -> M : setOpen(id) (abre um item por vez)
+M --> U : passos do capítulo
+note right of M : conteúdo local; não consulta a API
+note right of Data : npm run manual (scripts/export-manual.js) gera docs/guias/MANUAL_DO_USUARIO.md
 @enduml

@@ -1,0 +1,56 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 12
+skinparam ArrowColor #334155
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
+hide footbox
+autonumber
+title Criar, editar, ativar/inativar e excluir comissão (RF04, RF05)
+actor "Proprietário da organização" as O
+participant "CommissionsScreen.js" as UI
+participant "App.js" as App
+participant "services/api.js" as Api
+participant "services/authorization.js" as Az
+participant "routes/commissions.js" as R
+participant "hooks/useSynpleData.js" as Hook
+database "PostgreSQL" as DB
+O -> UI : onPress("Cadastrar comissão") = onCreateCommission
+UI -> App : createCommission()
+App -> App : validateCommission(commissionForm); nome repetido na organização?
+App -> Api : createCommissionWithApi({organizationId, name, type, description, memberIds: [activeUserId]})
+Api -> Az : POST /api/commissions
+Az -> DB : SELECT owner_id FROM organizations WHERE id::text = $1 AND status = 'APPROVED'
+alt não é proprietário de organização aprovada
+ Az --> Api : 403 {error}
+else autorizado
+ Az -> R : next()
+ R -> DB : BEGIN; SELECT id FROM organizations WHERE id = $1 AND owner_id = $2 FOR UPDATE
+ R -> DB : INSERT INTO commissions (organization_id, name, type, description, status = 'ACTIVE')
+ R -> DB : SELECT 1 FROM organizations o WHERE o.owner_id = $2 OR acesso APPROVED
+ R -> DB : INSERT INTO commission_members (commission_id, user_id, role = 'COORDINATOR')
+ R -> DB : COMMIT
+ R --> Api : 201 comissão
+end
+App -> Hook : syncWithRemote()
+O -> UI : onPress("Salvar") = onSaveEditCommission | onToggleCommissionStatus(id)
+UI -> App : saveEditCommission() | toggleCommissionStatus(commissionId)
+App -> Api : commissionRequest(commissionId, "PATCH", {name, type, description, status})
+Api -> Az : PATCH /api/commissions/:commissionId
+Az -> DB : SELECT o.owner_id FROM commissions c JOIN organizations o WHERE c.id::text = $1
+Az -> R : next() (somente o proprietário)
+R -> DB : UPDATE commissions SET name = $1, type = $2, description = $3, status = COALESCE($4, status)
+R --> Api : 200 {success} | 400 | 404
+App -> Hook : syncWithRemote()
+O -> UI : onPress("Excluir") = onDeleteCommission(id)
+UI -> App : deleteCommission(commissionId) → confirmAction(...)
+App -> Api : commissionRequest(commissionId, "DELETE")
+Api -> Az : DELETE /api/commissions/:commissionId
+Az -> R : next() (somente o proprietário)
+R -> DB : DELETE FROM commissions WHERE id = $1 AND NOT EXISTS (SELECT 1 FROM meetings WHERE commission_id = commissions.id)
+R --> Api : 200 {success} | 409 possui reuniões
+App -> Hook : syncWithRemote()
+@enduml

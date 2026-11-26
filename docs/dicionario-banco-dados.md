@@ -1,6 +1,6 @@
 # Dicionário físico do PostgreSQL — Synple
 
-Revisão: 13/11/2026 (seções de chaves e relacionamentos derivadas do snapshot de 30/10/2026). Extraído de um schema temporário criado pelo DDL atual, incluindo ALTER TABLE e índices. Não consulta dados pessoais. Reproduzir: `node Synple/scripts/generate-data-dictionary.cjs`. Requer PostgreSQL configurado e permissão de criar/remover schema temporário.
+Revisão: 26/11/2026 (tabelas regeneradas do DDL atual, incluindo sigilo da votação e opções Em branco/Nulo; seções de chaves e relacionamentos conferidas com o snapshot atual). Extraído de um schema temporário criado pelo DDL atual, incluindo ALTER TABLE e índices. Não consulta dados pessoais. Reproduzir: `node Synple/scripts/generate-data-dictionary.cjs`. Requer PostgreSQL configurado e permissão de criar/remover schema temporário.
 
 ## Convenções
 
@@ -84,6 +84,8 @@ Votação de escolha única independente da aprovação da ata.
 | `created_by` | `uuid` | Não | — | Autor autenticado; FK para users. |
 | `created_at` | `timestamp with time zone` | Não | `now()` | Instante de criação no banco; TIMESTAMPTZ representa um instante, exibido no fuso escolhido pelo cliente. |
 | `closed_at` | `timestamp with time zone` | Sim | — | Instante de encerramento; nulo enquanto aberta. |
+| `visibility` | `character varying(10)` | Não | `'SECRET'::character varying` | PUBLIC (nomes dos votantes exibidos com a escolha) ou SECRET (somente contagem); CHECK SQL, padrão SECRET e definida na abertura. |
+| `hide_results` | `boolean` | Não | `false` | TRUE oculta contagem e votos públicos até o encerramento; FALSE exibe a apuração parcial. |
 
 ### Restrições de meeting_votes
 
@@ -92,6 +94,7 @@ Votação de escolha única independente da aprovação da ata.
 - `meeting_votes_pkey`: `PRIMARY KEY (id)`.
 - `meeting_votes_question_check`: `CHECK ((length(TRIM(BOTH FROM question)) > 0))`.
 - `meeting_votes_status_check`: `CHECK (((status)::text = ANY ((ARRAY['OPEN'::character varying, 'CLOSED'::character varying])::text[])))`.
+- `meeting_votes_visibility_check`: `CHECK (((visibility)::text = ANY ((ARRAY['PUBLIC'::character varying, 'SECRET'::character varying])::text[])))`.
 - `uq_meeting_votes_id_meeting`: `UNIQUE (id, meeting_id)`.
 
 ### Índices de meeting_votes
@@ -109,10 +112,12 @@ Alternativas ordenadas de uma votação.
 | `id` | `uuid` | Não | `gen_random_uuid()` | Identificador do registro; UUID gerado pelo PostgreSQL, exceto onde o tipo é textual. |
 | `vote_id` | `uuid` | Não | — | Votação à qual pertence; FK com cascata. |
 | `label` | `character varying(160)` | Não | — | Alternativa não vazia, até 160 caracteres. |
-| `position` | `smallint` | Não | — | Ordem positiva e única por votação; rota aceita de duas a oito opções. |
+| `position` | `smallint` | Não | — | Ordem positiva e única por votação; rota aceita de duas a oito propostas e acrescenta Em branco e Nulo ao final. |
+| `kind` | `character varying(10)` | Não | `'OPTION'::character varying` | OPTION para proposta informada pelo presidente; BLANK (Em branco) ou NULL (Nulo) para as escolhas automáticas. CHECK SQL e índice único parcial: no máximo uma BLANK e uma NULL por votação. |
 
 ### Restrições de meeting_vote_options
 
+- `meeting_vote_options_kind_check`: `CHECK (((kind)::text = ANY ((ARRAY['OPTION'::character varying, 'BLANK'::character varying, 'NULL'::character varying])::text[])))`.
 - `meeting_vote_options_label_check`: `CHECK ((length(TRIM(BOTH FROM label)) > 0))`.
 - `meeting_vote_options_pkey`: `PRIMARY KEY (id)`.
 - `meeting_vote_options_position_check`: `CHECK (("position" > 0))`.
@@ -125,6 +130,7 @@ Alternativas ordenadas de uma votação.
 - `meeting_vote_options_pkey`: `CREATE UNIQUE INDEX meeting_vote_options_pkey ON meeting_vote_options USING btree (id)`.
 - `uq_meeting_vote_option_id_vote`: `CREATE UNIQUE INDEX uq_meeting_vote_option_id_vote ON meeting_vote_options USING btree (id, vote_id)`.
 - `uq_meeting_vote_option_position`: `CREATE UNIQUE INDEX uq_meeting_vote_option_position ON meeting_vote_options USING btree (vote_id, "position")`.
+- `uq_vote_special_kind`: `CREATE UNIQUE INDEX uq_vote_special_kind ON meeting_vote_options USING btree (vote_id, kind) WHERE ((kind)::text <> 'OPTION'::text)`.
 
 ## Tabela `meeting_vote_ballots`
 
@@ -543,7 +549,7 @@ Contadores persistentes de limitação por endpoint/IP e, quando fornecido, e-ma
 | --- | --- | --- | --- | --- |
 | `key` | `text` | Não | — | SHA-256 da chave de limitação; PK. |
 | `attempts` | `integer` | Não | — | Quantidade de tentativas na janela; incrementada por UPSERT atômico. |
-| `expires_at` | `timestamp with time zone` | Não | — | Fim da janela de 900 segundos; a primeira tentativa posterior reinicia o contador. |
+| `expires_at` | `timestamp with time zone` | Não | — | Fim da janela configurada por rota: login/Google/troca de senha 120 s; envio/reenvio de código, ativação e redefinição 300 s; código de presença 900 s. A primeira tentativa posterior reinicia o contador. |
 
 ### Restrições de auth_rate_limits
 

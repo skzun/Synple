@@ -1,49 +1,54 @@
 @startuml
-!pragma layout smetana
 skinparam backgroundColor white
 skinparam shadowing false
 skinparam defaultFontName SansSerif
-skinparam defaultFontSize 13
+skinparam defaultFontSize 12
 skinparam ArrowColor #334155
-skinparam roundcorner 5
-skinparam dpi 130
 skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
 hide footbox
 autonumber
-title SQ04 — recuperar senha por código (RF11)
+title Recuperar senha por código (RF11)
 actor Visitante as V
 participant "LoginScreen.js" as UI
 participant "App.js" as App
 participant "services/api.js" as Api
 participant "routes/auth.js" as Auth
-participant "services/security.js" as Sec
 participant "services/mailer.js" as Mail
+participant "Servidor SMTP" as SMTP
 database "PostgreSQL" as DB
 V -> UI : onPress("Enviar código por e-mail")
-UI -> App : recoverAccountFromLogin(email)
+UI -> App : onRecoverAccount(email) = recoverAccountFromLogin(email)
 App -> Api : requestPasswordResetWithApi(email)
 Api -> Auth : POST /api/auth/forgot-password
-Auth -> Sec : rateLimit(3, 300)(req, res, next)
-Sec -> DB : query("INSERT INTO auth_rate_limits ... ON CONFLICT DO UPDATE")
-Auth -> DB : query("SELECT id, name, email FROM users WHERE LOWER(email) = $1")
+Auth -> Auth : rateLimit(3, 300); confere SMTP_USER/SMTP_PASS
+Auth -> DB : SELECT id, name, email FROM users WHERE LOWER(email) = $1
 alt conta existe
- Auth -> Auth : crypto.randomInt(100000, 1000000)
- Auth -> DB : query("UPDATE users SET reset_token = sha256(code), reset_token_expires = NOW() + 15 min")
+ Auth -> DB : UPDATE users SET reset_token = sha256(code), reset_token_expires = NOW() + 15 min
  Auth -> Mail : sendPasswordResetEmail(email, code)
-else conta não existe
- note right of Auth : mesma resposta genérica
+ Mail -> SMTP : transporter.sendMail({to, subject, text, html})
+ alt envio falhou
+  Auth -> DB : UPDATE users SET reset_token = NULL WHERE id = $1 AND reset_token = $2
+  Auth --> Api : 502 {error}
+ end
 end
-Auth --> Api : 200 {success, message}
+Auth --> Api : 200 {success, mensagem genérica}
 Api --> App : {success}
 V -> UI : onPress("Salvar nova senha")
-UI -> App : resetPasswordFromLogin(email, code, newPassword, confirmPassword)
+UI -> App : onResetPassword(email, code, newPassword, confirm) = resetPasswordFromLogin(...)
 App -> App : next.length >= 8 && next === confirm
 App -> Api : resetPasswordWithApi({email, code, newPassword})
 Api -> Auth : POST /api/auth/reset-password
-Auth -> DB : query("SELECT id, reset_token, reset_token_expires FROM users ...")
-Auth -> Auth : bcrypt.hashSync(newPassword, 10)
-Auth -> DB : query("UPDATE users SET password_hash=$1, reset_token=NULL WHERE reset_token=$3 AND reset_token_expires > NOW()")
-Auth -> DB : query("DELETE FROM auth_sessions WHERE user_id = $1")
-Auth --> Api : 200 {success} | 400 {error}
-Api --> App : {success}
+Auth -> Auth : rateLimit(5, 300)
+Auth -> DB : SELECT id, reset_token, reset_token_expires FROM users WHERE LOWER(email) = $1
+alt código incorreto ou expirado
+ Auth --> Api : 400 {error}
+else código válido
+ Auth -> Auth : bcrypt.hashSync(newPassword, 10)
+ Auth -> DB : UPDATE users SET password_hash = $1, reset_token = NULL WHERE id = $2 AND reset_token = $3 AND reset_token_expires > NOW()
+ Auth -> DB : DELETE FROM auth_sessions WHERE user_id = $1
+ Auth --> Api : 200 {success}
+end
+Api --> App : {success} | {success: false, error}
 @enduml

@@ -1,0 +1,44 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 12
+skinparam ArrowColor #334155
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
+hide footbox
+autonumber
+title Presença por código temporário (RF03.09)
+actor "Presidente da comissão" as P
+actor "Convidado da reunião" as C
+participant "MeetingResources.js" as UI
+participant "services/api.js" as Api
+participant "services/security.js" as Sec
+participant "routes/meetings.js" as R
+database "PostgreSQL" as DB
+P -> UI : onPress("Gerar código válido por até 10 minutos")
+UI -> Api : meetingRequest("/:meetingId/attendance-code", "POST", {})
+Api -> R : POST /api/meetings/:meetingId/attendance-code (após authenticate)
+R -> R : getMeeting(); requireManager(); requireOngoing()
+R -> R : crypto.randomInt(100000, 1000000); expiresAt = min(agora + 10 min, ends_at)
+R -> DB : INSERT INTO meeting_attendance_codes (meeting_id, code_hash = sha256(code), expires_at, created_by) ON CONFLICT (meeting_id) DO UPDATE
+R --> Api : 200 {code, expiresAt}
+UI --> P : exibe "Código: 123456 · até hh:mm"
+C -> UI : digita o código e toca "Entrada com código" | "Saída com código"
+UI -> UI : useCode(action)
+UI -> Api : meetingRequest("/:meetingId/attendance", "PATCH", {action, code})
+Api -> R : PATCH /api/meetings/:meetingId/attendance
+R -> Sec : codeLimit = rateLimit(5, 900)
+Sec -> DB : INSERT INTO auth_rate_limits ... ON CONFLICT DO UPDATE
+Sec --> Api : 429 se excedido
+R -> R : getMeeting(); requireOngoing()
+R -> DB : SELECT 1 FROM meeting_attendance_codes WHERE meeting_id = $1 AND code_hash = $2 AND expires_at > $3
+alt código inválido ou expirado
+ R --> Api : 403 {error}
+else válido
+ R -> DB : mesmas verificações e gravação de seq-presenca, com method = 'CODE'
+ R --> Api : 200 presença
+end
+Api --> UI : {success} → onRefresh()
+@enduml

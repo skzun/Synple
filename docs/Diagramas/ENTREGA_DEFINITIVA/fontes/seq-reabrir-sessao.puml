@@ -1,0 +1,47 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 12
+skinparam ArrowColor #334155
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
+hide footbox
+autonumber
+title Reabrir sessão guardada com biometria (RF26)
+actor Visitante as V
+participant "App.js" as App
+participant "services/session.js" as Ses
+participant "Serviço biométrico do aparelho" as B
+participant "services/api.js" as Api
+participant "services/security.js" as Sec
+participant "routes/auth.js" as Auth
+participant "hooks/useSynpleData.js" as Hook
+database "PostgreSQL" as DB
+V -> App : abre o aplicativo (useEffect após isReady)
+App -> Ses : restoreSession()
+Ses -> B : SecureStore.getItemAsync("synple.session.v1", {requireAuthentication})
+B -> V : solicita biometria
+alt biometria cancelada ou indisponível
+ B --> Ses : erro
+ Ses --> App : null
+ App --> V : exibe LoginScreen
+else autorizada
+ B --> Ses : token
+ Ses --> App : token
+ App -> Api : authRequest("me", null, "GET")
+ Api -> Sec : GET /api/auth/me (Bearer)
+ Sec -> DB : SELECT ... FROM auth_sessions JOIN users WHERE token_hash = $1 AND expires_at > NOW()
+ alt sessão expirada ou revogada
+  Sec --> Api : 401 {error}
+  App -> Ses : clearSession()
+ else válida
+  Sec -> Auth : next()
+  Auth -> DB : SELECT id, name, email, phone, system_role, theme FROM users WHERE id = $1
+  Auth --> Api : 200 perfil
+  App -> App : finishLogin(user)
+  App -> Hook : syncWithRemote()
+ end
+end
+@enduml

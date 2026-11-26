@@ -42,7 +42,7 @@ Dependências: backend sem alertas conhecidos na instalação executada; mobile 
 | Relatório individual | RF03.04; filtro da sessão com teste de tentativa de outra identidade |
 | Manual digital | RF03.05; tela local com instruções atualizadas |
 | Expo SDK 58 | package.json/lockfile, validação Expo e exportação multiplataforma |
-| Casos de uso, classes/métodos, relacional e dicionários | [Índice de diagramas](Diagramas/Diagramas_Casos_de_Uso.md), [classes](dicionario-classes.md), [banco](dicionario-banco-dados.md) |
+| Casos de uso, classes/métodos, relacional e dicionários | [Índice de diagramas](../Diagramas/README.md), [classes](../dicionario-classes.md), [banco](../dicionario-banco-dados.md) |
 | RFs e RNFs | [Especificação consolidada](incremento-1-especificacao-completa.md), tabela declarativa, fichas e critérios |
 | Melhorias das avaliações anteriores | RF03.06–RF03.11; fluxo de reuniões/presença/arquivos e regressões correspondentes |
 
@@ -67,7 +67,7 @@ Esses comandos exigem acesso às contas/credenciais correspondentes; não foram 
 
 ## Aceite em aparelhos e evidências externas
 
-Preencher [VALIDACAO_EM_APARELHOS.md](VALIDACAO_EM_APARELHOS.md) com aparelho, versão do build, passos, resultado e evidência.
+Preencher [VALIDACAO_EM_APARELHOS.md](../VALIDACAO_EM_APARELHOS.md) com aparelho, versão do build, passos, resultado e evidência.
 
 Ainda requerem execução/evidência real: Android/iOS físicos, ícone após instalação/atualização, teclado e seletores nativos, claro/escuro/fonte ampliada, biometria cancelada e disponível, seleção/abertura de arquivos, login Google com assinatura correta, recebimento de ativação/recuperação por SMTP, avaliação manual de concorrentes, entrevistas e validação com a comunidade.
 

@@ -1,0 +1,60 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 12
+skinparam ArrowColor #334155
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
+hide footbox
+autonumber
+title Solicitar e decidir ingresso; cargo e remoção de membro (RF08, RF09)
+actor "Usuário autenticado" as U
+actor "Proprietário da organização" as O
+participant "OrganizationsScreen.js" as UI1
+participant "MyOrganizationScreen.js" as UI2
+participant "App.js" as App
+participant "services/api.js" as Api
+participant "services/authorization.js" as Az
+participant "routes/organizations.js" as R
+participant "hooks/useSynpleData.js" as Hook
+database "PostgreSQL" as DB
+U -> UI1 : onPress("Solicitar acesso") = onRequestAccess(organizationId)
+UI1 -> App : requestAccess(organizationId)
+App -> Api : requestAccessWithApi(organizationId, activeUserId)
+Api -> Az : POST /api/organizations/:id/access-requests
+Az -> Az : req.body.userId = req.auth.id
+Az -> R : next()
+R -> DB : SELECT ... FROM access_requests WHERE organization_id = $1 AND user_id = $2
+alt já existe
+ R --> Api : 200 solicitação existente
+else nova
+ R -> DB : INSERT INTO access_requests (organization_id, user_id, status = 'PENDING', organization_role = 'MEMBER')
+ R --> Api : 201 solicitação
+end
+App -> Hook : syncWithRemote()
+O -> UI2 : onPress("Aprovar" | "Recusar") = onChangeAccessStatus(requestId, status)
+UI2 -> App : changeAccessStatus(requestId, status)
+App -> Api : updateAccessRequestStatusWithApi(requestId, status, "MEMBER")
+Api -> Az : PATCH /api/organizations/access-requests/:requestId
+Az -> DB : SELECT r.user_id, o.owner_id FROM access_requests r JOIN organizations o WHERE r.id::text = $1
+alt não é proprietário nem administrador
+ Az --> Api : 403 {error}
+else autorizado
+ Az -> R : next()
+ opt status = REVOKED (RF09, removeOrganizationMember)
+  R -> DB : SELECT 1 FROM commission_members cm JOIN commissions c ... WHERE r.id = $1 AND cm.role = 'COORDINATOR'
+  R --> Api : 409 se coordena comissão
+ end
+ R -> DB : SELECT id FROM access_requests WHERE id = $1 AND invited_by IS NOT NULL AND invitation_accepted = FALSE
+ R --> Api : 409 se convite ainda não respondido (exceto REJECTED)
+ R -> DB : UPDATE access_requests SET status = COALESCE($1, status), organization_role = COALESCE($2, organization_role)
+ R --> Api : 200 {id, status, organizationRole}
+end
+App -> Hook : syncWithRemote()
+O -> UI2 : onPress("Membro" | "Coordenador") = onUpdateOrganizationRole(requestId, role)
+UI2 -> App : updateOrganizationRole(requestId, role)
+App -> Api : updateAccessRequestStatusWithApi(requestId, null, role)
+note right of Api : mesma rota PATCH acima, alterando organization_role
+@enduml

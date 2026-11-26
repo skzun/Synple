@@ -1,6 +1,6 @@
 {
   "generatedFrom": "Synple/backend/src/db/schema.sql",
-  "schemaSha256": "fcd55da4a3f01273af8506b410d92ea3ac2ea707e624275307c54a21517da477",
+  "schemaSha256": "a32ec2073fd2ef3f297ae30244989a30cdc66dc09f4fa75955a0554c049d5459",
   "columns": [
     {
       "table_name": "access_requests",
@@ -591,6 +591,13 @@
       "default_value": null
     },
     {
+      "table_name": "meeting_vote_options",
+      "column_name": "kind",
+      "type": "character varying(10)",
+      "not_null": true,
+      "default_value": "'OPTION'::character varying"
+    },
+    {
       "table_name": "meeting_votes",
       "column_name": "id",
       "type": "uuid",
@@ -638,6 +645,20 @@
       "type": "timestamp with time zone",
       "not_null": false,
       "default_value": null
+    },
+    {
+      "table_name": "meeting_votes",
+      "column_name": "visibility",
+      "type": "character varying(10)",
+      "not_null": true,
+      "default_value": "'SECRET'::character varying"
+    },
+    {
+      "table_name": "meeting_votes",
+      "column_name": "hide_results",
+      "type": "boolean",
+      "not_null": true,
+      "default_value": "false"
     },
     {
       "table_name": "meetings",
@@ -1241,6 +1262,12 @@
     },
     {
       "table_name": "meeting_vote_options",
+      "name": "meeting_vote_options_kind_check",
+      "kind": "c",
+      "definition": "CHECK (((kind)::text = ANY ((ARRAY['OPTION'::character varying, 'BLANK'::character varying, 'NULL'::character varying])::text[])))"
+    },
+    {
+      "table_name": "meeting_vote_options",
       "name": "meeting_vote_options_label_check",
       "kind": "c",
       "definition": "CHECK ((length(TRIM(BOTH FROM label)) > 0))"
@@ -1304,6 +1331,12 @@
       "name": "meeting_votes_status_check",
       "kind": "c",
       "definition": "CHECK (((status)::text = ANY ((ARRAY['OPEN'::character varying, 'CLOSED'::character varying])::text[])))"
+    },
+    {
+      "table_name": "meeting_votes",
+      "name": "meeting_votes_visibility_check",
+      "kind": "c",
+      "definition": "CHECK (((visibility)::text = ANY ((ARRAY['PUBLIC'::character varying, 'SECRET'::character varying])::text[])))"
     },
     {
       "table_name": "meeting_votes",
@@ -1560,6 +1593,11 @@
       "table_name": "meeting_vote_options",
       "name": "uq_meeting_vote_option_position",
       "definition": "CREATE UNIQUE INDEX uq_meeting_vote_option_position ON meeting_vote_options USING btree (vote_id, \"position\")"
+    },
+    {
+      "table_name": "meeting_vote_options",
+      "name": "uq_vote_special_kind",
+      "definition": "CREATE UNIQUE INDEX uq_vote_special_kind ON meeting_vote_options USING btree (vote_id, kind) WHERE ((kind)::text <> 'OPTION'::text)"
     },
     {
       "table_name": "meeting_votes",

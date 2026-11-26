@@ -1,6 +1,6 @@
 # Estado atual e pendências
 
-Revisão do código `{{REVISION}}`, em 13/11/2026. Esta página prevalece sobre descrições anteriores das áreas alteradas recentemente. As pendências abaixo foram identificadas por leitura do código; não foram corrigidas nesta atualização documental.
+Revisão do código `{{REVISION}}`. Desde 26/11/2026, as limitações conhecidas e confirmadas no código estão na seção 10 da [especificação](Especificacao). As notas abaixo são da conferência de 13/11/2026 e algumas já foram corrigidas (por exemplo, a reunião de dia todo agora usa o fuso do aparelho); confira a especificação antes de tratá-las como pendências.
 
 ## Conferência de 13/11/2026
 

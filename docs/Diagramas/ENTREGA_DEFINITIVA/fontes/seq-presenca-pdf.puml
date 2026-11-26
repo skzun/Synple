@@ -1,20 +1,42 @@
 @startuml
-!pragma layout smetana
+skinparam backgroundColor white
 skinparam shadowing false
-skinparam defaultFontSize 13
-title Exportar lista de presença
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 12
+skinparam ArrowColor #334155
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
+hide footbox
 autonumber
-actor "Usuário autenticado" as U
-participant "App / API cliente" as App
-participant "routes/meetings.js" as API
-database PostgreSQL as DB
-U -> App: authorizePdfDownload(url)
-App -> API: POST /auth/download-ticket
-API --> App: ticket
-App -> API: GET /meetings/:meetingId/attendance/pdf?download=ticket
-API -> API: requireMeetingAccess(client, meetingId, userId)
-API -> DB: query("SELECT ... FROM meeting_invitations ... LEFT JOIN meeting_attendance ...", params)
-DB --> API: snapshot de convidados e presenças
-API -> API: generateAttendancePdf(snapshot)
-API --> App: application/pdf
+title Exportar lista de presença em PDF (RF03.11)
+actor "Convidado da reunião" as C
+participant "MeetingResources.js" as UI
+participant "services/api.js" as Api
+participant "routes/auth.js" as Auth
+participant "Navegador (Linking)" as Nav
+participant "services/security.js" as Sec
+participant "routes/meetings.js" as R
+participant "services/attendancePdf.js" as Pdf
+database "PostgreSQL" as DB
+C -> UI : onPress("Baixar lista de presença em PDF") = open("/attendance/pdf")
+UI -> Api : authorizePdfDownload(getApiBaseUrl() + "/meetings/:id/attendance/pdf")
+Api -> Auth : POST /api/auth/download-ticket {path}
+Auth -> DB : DELETE FROM download_tickets WHERE expires_at < NOW()
+Auth -> DB : INSERT INTO download_tickets (token_hash, session_hash, path, expires_at = NOW() + 60 s)
+Auth --> Api : {ticket}
+Api --> UI : url?download=ticket
+UI -> Nav : Linking.openURL(url)
+Nav -> Sec : GET /api/meetings/:id/attendance/pdf?download=ticket
+Sec -> DB : SELECT u.id FROM download_tickets t JOIN auth_sessions s JOIN users u WHERE t.token_hash = $1 AND t.path = $2 AND não expirados
+alt ticket inválido ou expirado
+ Sec --> Nav : 401 {error}
+else válido
+ Sec -> R : next()
+ R -> R : requireMeetingAccess(client, meetingId, userId)
+ R -> DB : SELECT título, horários, organização, comissão; SELECT convidados, situação, entrada e saída
+ R -> Pdf : generateAttendancePdf({meeting, attendance})
+ Pdf --> R : buffer
+ R --> Nav : 200 application/pdf (Cache-Control: private, no-store)
+end
 @enduml

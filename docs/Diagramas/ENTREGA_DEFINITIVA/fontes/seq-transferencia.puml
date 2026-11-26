@@ -1,42 +1,49 @@
 @startuml
-!pragma layout smetana
 skinparam backgroundColor white
 skinparam shadowing false
 skinparam defaultFontName SansSerif
-skinparam defaultFontSize 13
+skinparam defaultFontSize 12
 skinparam ArrowColor #334155
-skinparam roundcorner 5
-skinparam dpi 130
 skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
 hide footbox
 autonumber
-title SQ07 — transferir propriedade da organização (RF22)
-actor "Proprietário atual" as O
+title Transferir propriedade da organização (RF22)
+actor "Proprietário da organização" as O
 participant "MyOrganizationScreen.js" as UI
 participant "App.js" as App
 participant "services/api.js" as Api
+participant "services/security.js" as Sec
+participant "services/authorization.js" as Az
 participant "routes/organizations.js" as R
+participant "hooks/useSynpleData.js" as Hook
 database "PostgreSQL" as DB
-O -> UI : onPress("Transferir cargo de dono")
+O -> UI : onPress("Transferir cargo de dono") = onTransferOrganizationOwnership(userId)
 UI -> App : transferOrganizationOwnership(userId)
-App -> App : confirmAction(title, message, action)
-App -> Api : transferOrganizationOwnershipWithApi(organizationId, currentOwnerId, newOwnerId)
-Api -> R : PATCH /api/organizations/:id/owner
-R -> DB : query("BEGIN")
-R -> DB : query("SELECT id FROM organizations WHERE id=$1 AND owner_id=$2 FOR UPDATE")
-alt não é o proprietário
- R -> DB : query("ROLLBACK")
+App -> App : confirmAction("Transferir propriedade", ...)
+App -> Api : transferOrganizationOwnershipWithApi(organizationId, activeUserId, userId)
+Api -> Sec : PATCH /api/organizations/:id/owner
+Sec -> Sec : authenticate(); bindActor(): currentOwnerId = req.auth.id
+Sec -> Az : authorize()
+Az -> DB : SELECT owner_id FROM organizations WHERE id::text = $1
+Az -> R : next() (somente o proprietário)
+R -> DB : BEGIN
+R -> DB : SELECT id FROM organizations WHERE id = $1 AND owner_id = $2 FOR UPDATE
+alt não é o proprietário atual
+ R -> DB : ROLLBACK
  R --> Api : 403 {error}
 else novo dono sem vínculo APPROVED
- R -> DB : query("ROLLBACK")
+ R -> DB : SELECT id FROM access_requests WHERE ... status = 'APPROVED' FOR UPDATE
+ R -> DB : ROLLBACK
  R --> Api : 400 {error}
 else válido
- R -> DB : query("INSERT INTO access_requests ... (antigo dono como MEMBER) ON CONFLICT DO UPDATE")
- R -> DB : query("UPDATE organizations SET owner_id = $1 WHERE id = $2")
- R -> DB : query("COMMIT")
+ R -> DB : INSERT INTO access_requests (antigo dono, 'APPROVED', 'MEMBER') ON CONFLICT DO UPDATE
+ R -> DB : UPDATE organizations SET owner_id = $1 WHERE id = $2
+ R -> DB : COMMIT
  R --> Api : 200 organização
 end
-Api --> App : {success}
+Api --> App : {success, organization}
 App -> App : setData(organizations, accessRequests)
-App -> App : syncWithRemote()
+App -> Hook : syncWithRemote()
 @enduml

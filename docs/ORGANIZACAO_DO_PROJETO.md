@@ -9,9 +9,11 @@ BRTPDS2/
 ├── iniciar_docker.bat           atalho CMD para iniciar.ps1
 ├── docker-compose.yml          configuração Docker usada pelo inicializador
 ├── docs/                       documentação central
-│   ├── README.md                índice por assunto
+│   ├── README.md                índice da documentação
+│   ├── ESPECIFICACAO.md         requisitos, casos de uso e rastreabilidade
 │   ├── guias/                  operação, uso, OAuth e e-mail
-│   ├── historico/               documentos antigos preservados
+│   ├── historico/               especificações e verificações anteriores
+│   ├── Diagramas/README.md     catálogo dos diagramas
 │   ├── Diagramas/ENTREGA_DEFINITIVA/fontes/        PlantUML editável
 │   └── Diagramas/ENTREGA_DEFINITIVA/renderizados/  SVGs para consulta
 └── Synple/
@@ -90,4 +92,4 @@ O [inventário](INVENTARIO_ARQUIVOS.md) lista os arquivos próprios um a um; o [
 
 ## Pacote dos diagramas para entrega
 
-Use [ENTREGA_DEFINITIVA](Diagramas/ENTREGA_DEFINITIVA/README.md), com 33 fontes e 33 imagens. Os cinco modelos antigos estão em [VERSOES_ANTERIORES](Diagramas/VERSOES_ANTERIORES/README.md). O comando `node Synple/scripts/index-diagrams.cjs` atualiza o índice e o manifesto depois da revisão dos modelos. As realocações estão registradas em `Synple/scripts/diagram-locations.json`.
+Use o [catálogo](Diagramas/README.md) para ver as imagens e [ENTREGA_DEFINITIVA](Diagramas/ENTREGA_DEFINITIVA/README.md) para o pacote com fontes, imagens e manifesto. Modelos substituídos estão em [VERSOES_ANTERIORES](Diagramas/VERSOES_ANTERIORES/README.md). Requisitos e casos de uso vêm de `Synple/scripts/especificacao/` (`generate-specification.cjs`); `index-diagrams.cjs` atualiza o catálogo e o manifesto.

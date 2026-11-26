@@ -1,827 +1,1320 @@
 [
   {
-    "id": "RF01",
-    "name": "Cadastrar organização",
-    "actor": "Usuário autenticado",
-    "trigger": "Minha organização → formulário Nome da organização/CNPJ → botão Enviar cadastro",
-    "pre": "Sessão válida.",
-    "steps": [
-      "Preencher nome e CNPJ; a interface aplica máscara e verifica 14 dígitos.",
-      "Confirmar o cadastro no diálogo. A interface bloqueia envio repetido durante a operação.",
-      "A API usa o proprietário da sessão, remove a pontuação do CNPJ e verifica nome/CNPJ duplicados.",
-      "Inserir com status PENDING e retornar a organização; atualizar a lista somente após confirmação."
-    ],
-    "exceptions": "Campos ausentes/incompletos bloqueiam o envio; conflito de nome/CNPJ retorna 409. Falha/timeout não cria organização local. A validação é de quantidade de dígitos, não de dígitos verificadores do CNPJ.",
-    "data": "organizations: name, document, owner_id, status=PENDING. Índices normalizados protegem concorrência.",
-    "api": "POST /organizations",
-    "sequence": "seq-comando"
-  },
-  {
-    "id": "RF02",
-    "name": "Decidir situação da organização",
-    "actor": "Administrador do sistema",
-    "trigger": "Gestão → organização → Aprovar/Recusar ou comando de situação",
-    "pre": "Sessão SYSTEM_ADMIN e organização existente.",
-    "steps": [
-      "Selecionar organização e situação.",
-      "Confirmar o diálogo.",
-      "A API autoriza SYSTEM_ADMIN e aceita APPROVED, PENDING ou REJECTED.",
-      "Atualizar status e sincronizar após resposta positiva."
-    ],
-    "exceptions": "Usuário comum recebe 403; situação inválida recebe 400; organização ausente recebe 404. As permissões de proprietário na interface dependem de organização aprovada; nem toda rota interna repete essa verificação de situação.",
-    "data": "organizations.status e updated_at.",
-    "api": "PATCH /organizations/:id/status",
-    "sequence": "seq-comando"
-  },
-  {
-    "id": "RF03",
-    "name": "Listar e remover organizações",
-    "actor": "Administrador do sistema",
-    "trigger": "Gestão → organização → Remover → confirmação",
-    "pre": "Sessão administrativa; organização existente.",
-    "steps": [
-      "Consultar organizações pelo snapshot autorizado ou listagem.",
-      "Acionar Remover e confirmar a exclusão.",
-      "A API exclui a organização, obedecendo às FKs do DDL.",
-      "Confirmar exclusão somente após sucesso e atualizar os dados."
-    ],
-    "exceptions": "Cancelamento não envia escrita. Existem cascatas para comissões/vínculos e, por consequência, reuniões. FKs sem cascata podem impedir exclusões. Não existe proteção geral de histórico nessa rota; a documentação não promete preservação automática de todas as atas.",
-    "data": "DELETE organizations; efeitos das FKs listados no dicionário físico.",
-    "api": "GET /organizations; DELETE /organizations/:id",
-    "sequence": "seq-comando"
-  },
-  {
-    "id": "RF04",
-    "name": "Criar comissão",
-    "actor": "Proprietário da organização",
-    "trigger": "Comissões → Nome da comissão ou grupo/Tipo/Descrição / Objetivo → botão Cadastrar comissão",
-    "pre": "Organização aprovada; proprietário autenticado.",
-    "steps": [
-      "Preencher nome, tipo e descrição opcional.",
-      "A interface verifica nome vazio e repetição na organização.",
-      "A API abre transação, verifica propriedade, cria comissão e valida elegibilidade dos integrantes.",
-      "Incluir coordenador: primeiro integrante enviado; na ausência de lista, o próprio ator.",
-      "Confirmar transação e sincronizar; selecionar a comissão criada."
-    ],
-    "exceptions": "Integrante inexistente/sem acesso aprovado aborta a transação. O nome não tem UNIQUE SQL por organização; verificação local não garante concorrência. Erro da API não vira comissão offline.",
-    "data": "commissions e commission_members na mesma transação.",
-    "api": "POST /commissions",
-    "sequence": "seq-comando"
-  },
-  {
-    "id": "RF05",
-    "name": "Editar, ativar/inativar e excluir comissão",
-    "actor": "Proprietário da organização",
-    "trigger": "Comissões → editar dados, alterar situação ou excluir",
-    "pre": "Sessão do proprietário; comissão existente.",
-    "steps": [
-      "Editar nome/tipo/descrição/situação no formulário ou selecionar alteração de estado.",
-      "Enviar PATCH e aguardar confirmação antes de sincronizar.",
-      "Para excluir, confirmar o diálogo e enviar DELETE.",
-      "A exclusão só ocorre quando não há reunião vinculada; caso contrário usar inativação."
-    ],
-    "exceptions": "Nome vazio/situação inválida retorna 400; falta de propriedade, 403; exclusão com reuniões retorna 409. Não há alteração local confirmada em caso de erro.",
-    "data": "commissions; exclusão remove vínculos por FK, mas a rota bloqueia comissão com reunião.",
-    "api": "PATCH /commissions/:commissionId; DELETE /commissions/:commissionId",
-    "sequence": "seq-comando"
-  },
-  {
-    "id": "RF06",
-    "name": "Gerenciar integrantes e transferir coordenação",
-    "actor": "Proprietário da organização",
-    "trigger": "Comissões → integrantes → + Adicionar/Tornar coord./Tornar membro/Remover",
-    "pre": "Integrante elegível: proprietário ou membro APPROVED da organização.",
-    "steps": [
-      "Selecionar a comissão e pessoa alvo.",
-      "Enviar inclusão, mudança de papel ou remoção; a API obtém actorId da sessão.",
-      "A API bloqueia a comissão em transação. Ao promover, rebaixa o coordenador anterior e promove o novo.",
-      "Confirmar no servidor e sincronizar a equipe."
-    ],
-    "exceptions": "Papel deve ser MEMBER/COORDINATOR. Não se remove nem rebaixa o único coordenador antes de escolher sucessor: 409. Inserção duplicada recebe 409. SQL protege no máximo um; mínimo de um depende das rotas/migração. Regra deve ser validada com a comunidade.",
-    "data": "commission_members; PK (commission_id,user_id) e índice parcial único de COORDINATOR.",
-    "api": "POST /commissions/:commissionId/members; PATCH/DELETE /commissions/:commissionId/members/:userId",
-    "sequence": "seq-comando"
-  },
-  {
     "id": "RF07",
-    "name": "Cadastrar conta local pendente de ativação",
+    "name": "Cadastrar conta local",
     "actor": "Visitante",
-    "trigger": "Login → Criar conta → Nome completo/E-mail/Telefone/Senha/Confirmar senha → Criar conta",
-    "pre": "API e SMTP configurados; e-mail ainda não cadastrado.",
-    "steps": [
-      "Digitar os campos; telefone é opcional.",
-      "A interface valida nome, e-mail, telefone preenchido, senha de oito caracteres e confirmação igual.",
-      "A API valida os campos, normaliza e-mail e consulta duplicidade.",
-      "Gerar código numérico de seis dígitos e enviar por SMTP.",
-      "Após envio aceito, persistir bcrypt e hash de ativação com prazo de 15 minutos; retornar requiresActivation=true.",
-      "Abrir a etapa Ativar conta; limpar as senhas do formulário. O cadastro não autentica automaticamente."
+    "actors": [
+      "Visitante",
+      "Servidor SMTP"
     ],
-    "exceptions": "E-mail duplicado: 409. Validação inválida: 400. SMTP indisponível: 503 e nenhuma conta criada. SMTP aceitar mensagem não comprova entrega à caixa de entrada. O envio precede o INSERT: falha de banco posterior pode deixar uma mensagem sem cadastro concluído.",
-    "data": "users: email_verified=FALSE, activation_hash=SHA-256(código), activation_expires; password_hash=bcrypt fator 10.",
+    "useCaseDiagram": "uc-contas",
+    "requirement": "O sistema deve permitir que o visitante crie uma conta informando nome completo (obrigatório, até 120 caracteres), e-mail (obrigatório, formato nome@dominio, até 150 caracteres, gravado em minúsculas e sem espaços), telefone opcional (DDD + 8 ou 9 dígitos, gravado no formato (00) 00000-0000) e senha com no mínimo 8 caracteres repetida no campo de confirmação. O sistema deve recusar e-mail já cadastrado, gerar um código de ativação aleatório de 6 dígitos válido por 15 minutos, enviá-lo ao e-mail informado e somente então gravar a conta com a senha protegida por hash bcrypt e a situação \"e-mail não verificado\". Se o envio do e-mail falhar, nenhuma conta deve ser criada.",
+    "trigger": "Tela de entrada → aba Criar conta → botão Criar conta",
+    "pre": "Nenhuma sessão aberta. Servidor SMTP configurado no backend.",
+    "steps": [
+      "O visitante preenche nome, e-mail, telefone (opcional), senha e confirmação.",
+      "A tela valida os campos e exibe a mensagem ao lado do campo com erro; App.registerUser() repete a validação (validateRegistration).",
+      "services/api.js envia POST /api/auth/register.",
+      "A API normaliza o e-mail, verifica duplicidade, valida senha e telefone (normalizePhone) e gera o código.",
+      "A API envia o código por services/mailer.js (sendActivationEmail) e, com o envio aceito, insere o usuário com email_verified = FALSE e o hash SHA-256 do código.",
+      "O aplicativo abre a etapa Ativar conta já com o e-mail preenchido (continua em RF21)."
+    ],
+    "exceptions": [
+      "E-mail já cadastrado: HTTP 409 \"Este e-mail já está cadastrado.\"",
+      "Nome vazio, e-mail inválido ou senha com menos de 8 caracteres: HTTP 400; telefone com quantidade de dígitos diferente de 10 ou 11: HTTP 400 com o formato esperado.",
+      "Falha no envio do e-mail: HTTP 503 e a conta não é criada."
+    ],
+    "data": "users: name, email, phone, password_hash, system_role = USER, theme = LIGHT, email_verified = FALSE, activation_hash, activation_expires = agora + 15 min.",
     "api": "POST /auth/register",
     "sequence": "seq-cadastro"
   },
   {
-    "id": "RF08",
-    "name": "Solicitar e decidir ingresso na organização",
-    "actor": "Usuário autenticado / proprietário; administrador autorizado na API",
-    "trigger": "Organizações → Solicitar entrada; Minha organização → solicitações → Aprovar/Recusar",
-    "pre": "Na interface, organização APPROVED e usuário sem vínculo PENDING/APPROVED.",
-    "steps": [
-      "Usuário solicita entrada na organização escolhida.",
-      "A API fixa userId como a pessoa da sessão; devolve vínculo existente ou cria PENDING/MEMBER.",
-      "Proprietário consulta as solicitações e decide a situação.",
-      "A API verifica proprietário/administrador e atualiza; a interface sincroniza após sucesso."
-    ],
-    "exceptions": "A rota de solicitação não repete todos os filtros de situação da interface. Convite criado pelo proprietário não pode ser aprovado por esse fluxo sem aceite do destinatário. Um vínculo existente não é recriado nem reaberto automaticamente.",
-    "data": "access_requests, UNIQUE(organization_id,user_id).",
-    "api": "POST /organizations/:id/access-requests; PATCH /organizations/access-requests/:requestId",
-    "sequence": "seq-comando"
-  },
-  {
-    "id": "RF09",
-    "name": "Alterar cargo e revogar vínculo organizacional",
-    "actor": "Proprietário da organização",
-    "trigger": "Minha organização → membro aprovado → cargo ou Remover membro",
-    "pre": "Membro e organização selecionados; interface exige proprietário e organização aprovada.",
-    "steps": [
-      "Escolher cargo MEMBER/COORDINATOR ou confirmar remoção.",
-      "Enviar PATCH de vínculo; a API verifica proprietário/administrador.",
-      "Na revogação, negar se a pessoa coordena alguma comissão dessa organização.",
-      "Persistir novo papel/status e sincronizar."
-    ],
-    "exceptions": "Papel de organização não substitui papel em commission_members. Revogação grava REVOKED, mas a rota atual não apaga automaticamente todos os vínculos de comissão; não prometer remoção em cascata da equipe. Resolver coordenação antes da revogação.",
-    "data": "access_requests.organization_role/status/updated_at.",
-    "api": "PATCH /organizations/access-requests/:requestId",
-    "sequence": "seq-comando"
-  },
-  {
-    "id": "RF10",
-    "name": "Trocar senha autenticada",
-    "actor": "Usuário autenticado",
-    "trigger": "Perfil → Trocar senha → Senha atual/Nova senha/Confirmar nova senha → Atualizar senha",
-    "pre": "Sessão válida; senha atual conhecida.",
-    "steps": [
-      "Preencher os três campos.",
-      "A interface exige atual, nova com oito caracteres e confirmação igual.",
-      "A API compara a senha atual com bcrypt e exige nova com pelo menos oito caracteres.",
-      "Atualizar hash, revogar todas as sessões da conta e pedir novo login."
-    ],
-    "exceptions": "Senha atual incorreta: 400; sessão inválida: 401; excesso de tentativas: 429. Conta exclusivamente Google não conhece a senha aleatória inicialmente criada: pode definir uma senha local pelo fluxo de recuperação.",
-    "data": "users.password_hash/updated_at; DELETE auth_sessions por user_id.",
-    "api": "POST /auth/change-password",
-    "sequence": "seq-comando"
-  },
-  {
-    "id": "RF11",
-    "name": "Recuperar senha com código por e-mail",
+    "id": "RF21",
+    "name": "Ativar conta e reenviar código",
     "actor": "Visitante",
-    "trigger": "Login → Esqueci minha senha → E-mail cadastrado → botão Enviar código por e-mail",
-    "pre": "SMTP e API disponíveis; não exige sessão.",
-    "steps": [
-      "Preencher E-mail cadastrado e acionar o botão textual Enviar código por e-mail.",
-      "O app remove espaços externos e exige campo preenchido; essa etapa não executa validação completa de formato.",
-      "A API normaliza, aplica limites e consulta conta. Para conta existente, grava hash de código de seis dígitos e validade de 15 minutos, enviando por SMTP.",
-      "Exibir mensagem genérica, sem confirmar existência da conta; abrir etapa com Código, Nova senha e confirmação.",
-      "Enviar e-mail/código/nova senha; a API exige oito caracteres, confere hash/prazo e consome o código com UPDATE condicionado.",
-      "Revogar sessões da conta e retornar ao login."
+    "actors": [
+      "Visitante",
+      "Servidor SMTP"
     ],
-    "exceptions": "Sem SMTP: 503; falha de envio: 502 e código invalidado; código inválido/expirado/usado: 400; limite: 429. Há divergência local remanescente: resetPasswordFromLogin ainda usa mínimo seis, mas servidor exige oito. Não existe link simulado nem envio de link no fluxo atual.",
-    "data": "users.reset_token=SHA-256(código), reset_token_expires; novo password_hash; remoção de auth_sessions. O vínculo google_id permanece.",
-    "api": "POST /auth/forgot-password; POST /auth/reset-password",
-    "sequence": "seq-recuperacao"
-  },
-  {
-    "id": "RF12",
-    "name": "Alterar nome e telefone com confirmação biométrica local",
-    "actor": "Usuário autenticado",
-    "trigger": "Perfil → Dados pessoais → Nome/Telefone → Salvar dados",
-    "pre": "Celular com biometria forte disponível e cadastrada; sessão válida.",
+    "useCaseDiagram": "uc-contas",
+    "requirement": "O sistema deve ativar a conta local quando o visitante informar o e-mail cadastrado e o código de 6 dígitos recebido, desde que o código corresponda ao último código emitido e ainda esteja dentro dos 15 minutos de validade; após a ativação o código deve ser apagado e não pode ser reutilizado. O sistema deve permitir solicitar o reenvio de um novo código para contas ainda não ativadas, respondendo sempre com a mesma mensagem genérica, exista ou não uma conta pendente para o e-mail, e deve limitar as tentativas de ativação a 5 e os reenvios a 3 por janela de 300 segundos.",
+    "trigger": "Tela de entrada → Ativar conta → botões Ativar conta / Reenviar código",
+    "pre": "Conta criada por RF07 e ainda não ativada.",
     "steps": [
-      "Abrir Perfil; o formulário recebe nome/e-mail/telefone da conta ativa.",
-      "Editar nome e/ou telefone. E-mail verificado permanece somente leitura.",
-      "Acionar Salvar dados; validar nome/e-mail do perfil e confirmar que e-mail não mudou.",
-      "Solicitar biometria com fallback para senha do aparelho desabilitado.",
-      "Se autorizada, enviar PUT do próprio usuário; sincronizar e mostrar sucesso somente após confirmação."
+      "O visitante informa e-mail e código e toca Ativar conta.",
+      "LoginScreen chama authRequest(\"verify-email\") em services/api.js → POST /api/auth/verify-email.",
+      "A API compara o SHA-256 do código com activation_hash e confere activation_expires.",
+      "A API marca email_verified = TRUE e apaga activation_hash e activation_expires.",
+      "Para reenviar, a tela chama authRequest(\"resend-activation\"); a API gera outro código, envia por e-mail e substitui o hash e a validade."
     ],
-    "exceptions": "Biometria cancelada/ausente, inclusive web, impede envio nesse formulário. A biometria é verificação local; não há prova biométrica transmitida/validada pelo backend. A API protege a conta pela sessão. Trocar e-mail não é implementado.",
-    "data": "users.name/phone/updated_at; não altera email, system_role ou password_hash.",
-    "api": "PUT /users/:id",
-    "sequence": "seq-biometria"
-  },
-  {
-    "id": "RF13",
-    "name": "Definir tema do perfil",
-    "actor": "Usuário autenticado",
-    "trigger": "Perfil → Tema preferido → botões Claro/Escuro",
-    "pre": "Sessão válida.",
-    "steps": [
-      "Acionar Claro ou Escuro.",
-      "Enviar theme=LIGHT ou theme=DARK ao servidor.",
-      "A API valida o domínio e atualiza users.theme.",
-      "Após sucesso, sincronizar e recalcular getThemeStyles pelo ThemeContext.",
-      "Cachear o snapshot sanitizado em AsyncStorage; no login sem sessão a aparência acompanha o SO."
+    "exceptions": [
+      "Código incorreto, expirado ou já usado: HTTP 400 \"Código inválido ou expirado.\"",
+      "E-mail sem conta pendente no reenvio: mesma resposta de sucesso genérica, sem envio (não revela se a conta existe).",
+      "Falha de envio no reenvio: HTTP 503 e o código anterior permanece.",
+      "Limites excedidos: HTTP 429."
     ],
-    "exceptions": "Falha de rede não confirma preferência salva. Não são usados L/D. Tema selecionável é requisito funcional; contraste e legibilidade são RNFs separados.",
-    "data": "users.theme; cache JSON na chave @synple:incremento-1, coleção users, atributo theme. Token não fica nesse JSON.",
-    "api": "PUT /users/:id com {theme}; GET /sync",
-    "sequence": "seq-comando"
-  },
-  {
-    "id": "RF14",
-    "name": "Consultar informação operacional real",
-    "actor": "Administrador do sistema",
-    "trigger": "Sistema → Status do sistema",
-    "pre": "Sessão SYSTEM_ADMIN; API alcançável.",
-    "steps": [
-      "Abrir Sistema.",
-      "Consultar GET /system com sessão.",
-      "A API consulta relógio/versão do PostgreSQL e marco de instalação, calculando uptime e latência.",
-      "Exibir versão da API/Node, versão do banco, horário e disponibilidade; se falhar, exibir falha da consulta."
-    ],
-    "exceptions": "Usuário comum recebe 403; erro de banco não deve ser apresentado como disponibilidade comprovada. /health é público e mínimo, sem os detalhes administrativos.",
-    "data": "Consulta system_metadata e funções SQL; uptime não é persistido. system_subsystems é tabela legada, não monitor real.",
-    "api": "GET /system; GET /health público",
-    "sequence": "seq-sistema"
-  },
-  {
-    "id": "RF15",
-    "name": "Consultar contadores administrativos",
-    "actor": "Administrador do sistema",
-    "trigger": "Sistema → Relatório resumido",
-    "pre": "Snapshot autorizado já carregado.",
-    "steps": [
-      "Abrir o relatório.",
-      "Calcular totais de usuários, organizações, comissões e acessos pendentes a partir das coleções do snapshot.",
-      "Atualizar dados para obter nova contagem."
-    ],
-    "exceptions": "Contadores representam o último snapshot; não há push nem atualização em tempo real garantida. Snapshot de usuário comum é filtrado e não equivale aos totais administrativos.",
-    "data": "Sem tabela própria de relatório; coleções de GET /sync.",
-    "api": "GET /sync",
-    "sequence": "seq-sincronizacao"
-  },
-  {
-    "id": "RF16",
-    "name": "Verificar disponibilidade atual",
-    "actor": "Administrador do sistema",
-    "trigger": "Sistema → botão Verificar de um subsistema",
-    "pre": "Sessão administrativa.",
-    "steps": [
-      "Acionar Verificar.",
-      "Consultar estado real da API/banco por GET /system.",
-      "Apresentar uptime/estado e atualizar snapshot."
-    ],
-    "exceptions": "Apesar do nome interno restartSubsystem, a função atual consulta disponibilidade. Não envia comando Docker, não reinicia serviço e não usa temporizador para fingir sucesso. Reinício operacional não é funcionalidade implementada no app.",
-    "data": "Nenhuma mudança de estado de serviço; consultas.",
-    "api": "GET /system; GET /sync",
-    "sequence": "seq-sistema"
-  },
-  {
-    "id": "RF17",
-    "name": "Consultar marcos de inicialização",
-    "actor": "Administrador do sistema",
-    "trigger": "Sistema → Inicializado em / Servidor iniciado em / Consultar disponibilidade real",
-    "pre": "Instalação migrada.",
-    "steps": [
-      "Abrir Sistema e consultar o snapshot e os detalhes.",
-      "Exibir initializedAt persistido e startedAt do processo como informações distintas.",
-      "Repetir consulta sem substituir a data persistida pela hora da sincronização."
-    ],
-    "exceptions": "Em instalação antiga, initialized_at representa a primeira aplicação da migração, não uma data histórica recuperada. O botão não executa setup de banco pelo celular. Inicialização/migração é operação externa do servidor.",
-    "data": "system_metadata.initialized_at; startedAt derivado de process.uptime().",
-    "api": "GET /sync; GET /system",
-    "sequence": "seq-sistema"
-  },
-  {
-    "id": "RF18",
-    "name": "Sair e limpar o cache local",
-    "actor": "Usuário autenticado",
-    "trigger": "Cabeçalho → Sair; administrador também tem Limpar cache e sair com confirmação",
-    "pre": "Sessão local aberta; serviço remoto pode estar indisponível.",
-    "steps": [
-      "Acionar Sair ou confirmar Limpar cache e sair.",
-      "Solicitar revogação da sessão atual no servidor.",
-      "Apagar token da memória/SecureStore e substituir snapshot local por estrutura vazia.",
-      "Retornar ao login; registros do PostgreSQL permanecem."
-    ],
-    "exceptions": "Cancelar a confirmação preserva sessão/cache. Se a API não for alcançada, a limpeza local ainda ocorre; revogação remota não é garantida e token expira no prazo original. Não se trata de restauração de backup nem reset do banco.",
-    "data": "DELETE auth_sessions quando alcançável; remoção de synple.session.v1 do SecureStore; JSON local vazio.",
-    "api": "POST /auth/logout",
-    "sequence": "seq-sistema"
+    "data": "users.email_verified = TRUE; activation_hash e activation_expires nulos. No reenvio, novos activation_hash/activation_expires.",
+    "api": "POST /auth/verify-email; POST /auth/resend-activation",
+    "sequence": "seq-cadastro"
   },
   {
     "id": "RF19",
     "name": "Entrar com e-mail e senha",
     "actor": "Visitante",
-    "trigger": "Login → E-mail/Senha → botão Entrar; perfil identificado pelo servidor",
-    "pre": "Conta existente, ativa e API disponível.",
-    "steps": [
-      "Preencher e-mail/senha; validar formato do e-mail e presença da senha no app.",
-      "Enviar e-mail e senha ao servidor; o perfil da conta define o papel administrativo.",
-      "A API normaliza dados, compara bcrypt, verifica ativação e aplica limites.",
-      "Emitir sessão opaca de sete dias; devolver perfil sem hash de senha.",
-      "Guardar token em memória e tentar armazenamento biométrico protegido; consultar snapshot e abrir área conforme systemRole real."
+    "actors": [
+      "Visitante"
     ],
-    "exceptions": "Conta ausente/senha inválida: 401; conta pendente: 403; limite: 429. Não há autenticação por senha local nem senhas alternativas de demonstração.",
-    "data": "auth_sessions.token_hash/user_id/expires_at. Token bruto não é guardado no banco ou AsyncStorage.",
+    "useCaseDiagram": "uc-contas",
+    "requirement": "O sistema deve autenticar o visitante que informar e-mail válido e senha, comparando a senha com o hash bcrypt gravado, e somente para contas com e-mail verificado. Em caso de sucesso deve emitir um token de sessão aleatório de 32 bytes (64 caracteres hexadecimais), válido por 7 dias, guardar no banco apenas o hash SHA-256 desse token, devolver o perfil sem a senha e carregar os dados autorizados da pessoa. O sistema deve informar separadamente usuário inexistente, senha incorreta e conta não ativada, e limitar as tentativas a 10 por janela de 120 segundos por IP e por e-mail.",
+    "trigger": "Tela de entrada → aba Entrar → botão Entrar",
+    "pre": "Conta ativada (RF21) ou criada pelo Google.",
+    "steps": [
+      "O visitante informa e-mail e senha; App.login() valida o formato (validateLogin).",
+      "loginWithApi() envia POST /api/auth/login.",
+      "A API busca o usuário pelo e-mail normalizado, executa bcrypt.compare e confere email_verified.",
+      "security.issueSession() grava o hash do token em auth_sessions com validade de 7 dias.",
+      "O aplicativo guarda o token (session.rememberSession: memória e, havendo biometria cadastrada, SecureStore protegido).",
+      "App.finishLogin() abre a tela inicial do perfil e useSynpleData.syncWithRemote() busca GET /api/sync (RF25)."
+    ],
+    "exceptions": [
+      "E-mail ou senha ausentes: HTTP 400.",
+      "Usuário não encontrado ou senha incorreta: HTTP 401 com a mensagem correspondente.",
+      "Conta não ativada: HTTP 403 com código EMAIL_NOT_VERIFIED.",
+      "Mais de 10 tentativas na janela: HTTP 429 com Retry-After.",
+      "Servidor indisponível: o aplicativo informa falha de comunicação; não há login offline."
+    ],
+    "data": "auth_sessions: token_hash, user_id, expires_at = agora + 7 dias.",
     "api": "POST /auth/login; GET /sync",
     "sequence": "seq-login"
   },
   {
     "id": "RF20",
-    "name": "Entrar/cadastrar com Google",
+    "name": "Entrar ou cadastrar com Google",
     "actor": "Visitante",
-    "trigger": "Login ou Criar conta → Continuar com Google",
-    "pre": "Client IDs Web/plataforma e backend configurados; development build compatível no celular.",
-    "steps": [
-      "Acionar Continuar com Google e selecionar conta no provedor.",
-      "SDK nativo retorna ID token; app envia ao backend.",
-      "Backend verifica assinatura/audience e exige sub e e-mail verificado.",
-      "Vincular conta de mesmo e-mail quando compatível ou criar conta Google verificada.",
-      "Emitir sessão do Synple e consultar snapshot autorizado."
+    "actors": [
+      "Visitante",
+      "Provedor Google"
     ],
-    "exceptions": "Expo Go não contém o módulo nativo necessário. Credencial ausente: indisponibilidade/hint; Google incompatível: 401; vínculo Google conflitante: 409. Login web usa expo-auth-session. Alteração do PC não cria credenciais OAuth automaticamente.",
-    "data": "users.google_id/email_verified; senha aleatória com hash para nova conta Google; auth_sessions.",
+    "useCaseDiagram": "uc-contas",
+    "requirement": "O sistema deve permitir que o visitante entre com uma conta Google: o aplicativo obtém um ID token do Google e o servidor deve validá-lo contra os Client IDs configurados em GOOGLE_OAUTH_CLIENT_IDS, exigindo identificador (sub) e e-mail verificado. Se já existir conta com o mesmo e-mail, o sistema deve vinculá-la ao identificador Google e marcá-la como verificada; se não existir, deve criar uma conta nova com o nome do Google (até 120 caracteres), senha aleatória inutilizável e e-mail verificado. Em ambos os casos deve emitir sessão de 7 dias como em RF19. O sistema deve recusar e-mail já vinculado a outra conta Google.",
+    "trigger": "Tela de entrada → botão Entrar com Google",
+    "pre": "Client IDs do Google configurados no aplicativo e no servidor; build de desenvolvimento ou produção (o Expo Go não suporta o login nativo).",
+    "steps": [
+      "O visitante toca Entrar com Google; LoginScreen.startGoogleLogin() abre GoogleSignin.signIn() (Android/iOS) ou promptGoogleLogin() (web).",
+      "O Google devolve o ID token; App.loginWithGoogle(idToken) chama loginWithGoogleApi().",
+      "A API valida o token com googleOAuthClient.verifyIdToken() e lê e-mail e sub.",
+      "A API vincula a conta existente (UPDATE users SET google_id) ou cria a conta (INSERT users).",
+      "security.issueSession() emite a sessão; o aplicativo segue como em RF19 (finishLogin e sincronização)."
+    ],
+    "exceptions": [
+      "Google não configurado no servidor: HTTP 503.",
+      "Token inválido, expirado ou de outro Client ID: HTTP 401.",
+      "Conta Google sem e-mail verificado: HTTP 401.",
+      "E-mail já associado a outra conta Google: HTTP 409.",
+      "Pessoa cancela a janela do Google: nada é enviado ao servidor."
+    ],
+    "data": "users.google_id e email_verified = TRUE (vínculo) ou novo registro users; auth_sessions com a nova sessão.",
     "api": "POST /auth/google",
-    "sequence": "seq-login"
+    "sequence": "seq-google"
   },
   {
-    "id": "RF21",
-    "name": "Ativar conta local e reenviar código",
+    "id": "RF11",
+    "name": "Recuperar senha por código enviado por e-mail",
     "actor": "Visitante",
-    "trigger": "Etapa Ativar conta; também Login → Já tenho um código de ativação",
-    "pre": "Cadastro local pendente; e-mail de ativação emitido.",
-    "steps": [
-      "Informar E-mail e Código recebido por e-mail; campo do código limita digitação a seis caracteres.",
-      "Acionar Confirmar código.",
-      "API valida hash/prazo e, em uma atualização, marca email_verified=TRUE e apaga desafio.",
-      "Retornar ao login. Se necessário, Reenviar código emite novo desafio, invalidando o anterior após atualização."
+    "actors": [
+      "Visitante",
+      "Servidor SMTP"
     ],
-    "exceptions": "Código inválido, expirado ou consumido: 400; excesso: 429; reenvio sem SMTP: 503. Reenvio usa mensagem genérica para não confirmar cadastro. Não autentica automaticamente.",
-    "data": "users.email_verified/activation_hash/activation_expires.",
-    "api": "POST /auth/verify-email; POST /auth/resend-activation",
-    "sequence": "seq-cadastro"
+    "useCaseDiagram": "uc-contas",
+    "requirement": "O sistema deve permitir que o visitante redefina a senha em duas etapas. Na primeira, informa o e-mail cadastrado; se houver conta, o sistema deve gerar um código aleatório de 6 dígitos válido por 15 minutos, gravar somente o hash SHA-256 do código e enviá-lo por e-mail, respondendo com a mesma mensagem genérica exista ou não a conta. Na segunda, o visitante informa o código, a nova senha (mínimo de 8 caracteres) e a confirmação; o sistema deve aceitar o código uma única vez, gravar o novo hash bcrypt, apagar o código e encerrar todas as sessões abertas da conta. O sistema deve limitar a 3 os pedidos de código e a 5 as tentativas de redefinição por janela de 300 segundos.",
+    "trigger": "Tela de entrada → Esqueci minha senha → Enviar código por e-mail → Salvar nova senha",
+    "pre": "Servidor SMTP configurado.",
+    "steps": [
+      "O visitante informa o e-mail; App.recoverAccountFromLogin() valida o formato e chama requestPasswordResetWithApi() → POST /api/auth/forgot-password.",
+      "A API confere a configuração SMTP, busca a conta, grava reset_token (hash) e reset_token_expires e chama mailer.sendPasswordResetEmail().",
+      "O visitante informa código, nova senha e confirmação; App.resetPasswordFromLogin() confere tamanho e igualdade.",
+      "resetPasswordWithApi() envia POST /api/auth/reset-password; a API compara o hash, confere a validade e atualiza a senha de forma condicional (só se o código ainda for o mesmo e válido).",
+      "A API remove todas as linhas de auth_sessions da conta; o aplicativo pede novo login."
+    ],
+    "exceptions": [
+      "E-mail em formato inválido: HTTP 400. SMTP não configurado: HTTP 503.",
+      "Falha no envio do e-mail: o código gravado é desfeito e a API responde HTTP 502.",
+      "Código incorreto, expirado ou já usado: HTTP 400; senha nova com menos de 8 caracteres: HTTP 400.",
+      "Limites excedidos: HTTP 429."
+    ],
+    "data": "users.password_hash atualizado; reset_token e reset_token_expires nulos; auth_sessions da conta removidas.",
+    "api": "POST /auth/forgot-password; POST /auth/reset-password",
+    "sequence": "seq-recuperacao"
   },
   {
-    "id": "RF22",
-    "name": "Transferir propriedade da organização",
-    "actor": "Proprietário atual",
-    "trigger": "Minha organização → membro aprovado → comando de transferência → confirmação",
-    "pre": "Novo proprietário distinto do atual e com acesso APPROVED.",
-    "steps": [
-      "Escolher membro e confirmar.",
-      "Enviar novo proprietário; API obtém proprietário atual pela sessão.",
-      "Abrir transação e bloquear organização; verificar proprietário e elegibilidade do sucessor.",
-      "Manter antigo proprietário como MEMBER aprovado e atualizar owner_id.",
-      "Confirmar transação e sincronizar permissões."
+    "id": "RF26",
+    "name": "Reabrir sessão com biometria",
+    "actor": "Visitante",
+    "actors": [
+      "Visitante",
+      "Serviço biométrico do aparelho"
     ],
-    "exceptions": "Pessoa não aprovada/igual ao dono: 400; ator não proprietário: 403. Erro causa rollback. O novo proprietário não recebe automaticamente o papel global SYSTEM_ADMIN.",
-    "data": "organizations.owner_id e access_requests do antigo dono.",
-    "api": "PATCH /organizations/:id/owner",
-    "sequence": "seq-transferencia"
+    "useCaseDiagram": "uc-contas",
+    "requirement": "O sistema deve pedir, ao abrir o aplicativo em um aparelho onde uma sessão foi guardada no armazenamento protegido (SecureStore com autenticação obrigatória), a biometria do aparelho para liberar o token e então confirmar a sessão no servidor consultando o perfil da pessoa. Se a sessão ainda for válida, deve abrir o aplicativo diretamente com os dados autorizados; se a biometria for cancelada ou indisponível, ou se o servidor recusar a sessão, deve apagar o token guardado e mostrar a tela de entrada. A biometria não é enviada ao servidor.",
+    "trigger": "Abertura do aplicativo (efeito executado quando o cache local termina de carregar)",
+    "pre": "Login anterior feito em aparelho com biometria cadastrada e build com os módulos nativos de SecureStore e LocalAuthentication.",
+    "steps": [
+      "App.js chama session.restoreSession(); o SecureStore solicita a biometria ao sistema operacional.",
+      "Com o token liberado, App.js chama authRequest(\"me\", null, \"GET\") → GET /api/auth/me.",
+      "security.authenticate() confere o hash do token e a validade em auth_sessions; a rota devolve o perfil.",
+      "App.finishLogin() abre o aplicativo e sincroniza os dados (RF25)."
+    ],
+    "exceptions": [
+      "Biometria cancelada, aparelho sem biometria ou módulo nativo ausente: não há token; a tela de entrada é exibida.",
+      "Sessão expirada ou revogada: HTTP 401; App.js chama clearSession() e mostra a tela de entrada.",
+      "Na versão web não há armazenamento protegido: a sessão vive apenas em memória."
+    ],
+    "data": "Sem alteração no banco; token mantido em memória enquanto o aplicativo estiver aberto.",
+    "api": "GET /auth/me",
+    "sequence": "seq-reabrir-sessao"
+  },
+  {
+    "id": "RF10",
+    "name": "Trocar senha",
+    "actor": "Usuário autenticado",
+    "actors": [
+      "Usuário autenticado"
+    ],
+    "useCaseDiagram": "uc-contas",
+    "requirement": "O sistema deve permitir que o usuário autenticado altere a própria senha informando a senha atual, a nova senha (mínimo de 8 caracteres) e a confirmação igual à nova senha. O sistema deve conferir a senha atual com o hash gravado, gravar o novo hash bcrypt, encerrar todas as sessões da conta (inclusive a atual) e exigir novo login. As tentativas devem ser limitadas a 10 por janela de 120 segundos.",
+    "trigger": "Perfil → Alterar senha → botão Salvar nova senha",
+    "pre": "Sessão válida. Conta com senha local (contas criadas pelo Google recebem senha aleatória e devem usar RF11 para definir uma).",
+    "steps": [
+      "O usuário informa senha atual, nova e confirmação; App.updatePassword() valida com validatePassword().",
+      "changePasswordWithApi() envia POST /api/auth/change-password com o token Bearer.",
+      "A API identifica o usuário pela sessão (req.auth.id), executa bcrypt.compare com a senha atual e grava o novo hash.",
+      "A API remove todas as sessões do usuário; o aplicativo executa App.logout() e informa que é preciso entrar novamente."
+    ],
+    "exceptions": [
+      "Nova senha com menos de 8 caracteres ou campos ausentes: HTTP 400.",
+      "Senha atual incorreta: HTTP 400 \"Senha atual informada está incorreta.\"",
+      "Confirmação diferente: bloqueado na tela, nada é enviado.",
+      "Limite excedido: HTTP 429."
+    ],
+    "data": "users.password_hash e updated_at; auth_sessions do usuário removidas.",
+    "api": "POST /auth/change-password",
+    "sequence": "seq-senha-tema"
+  },
+  {
+    "id": "RF12",
+    "name": "Alterar nome e telefone com confirmação biométrica",
+    "actor": "Usuário autenticado",
+    "actors": [
+      "Usuário autenticado",
+      "Serviço biométrico do aparelho"
+    ],
+    "useCaseDiagram": "uc-contas",
+    "requirement": "O sistema deve permitir que o usuário autenticado altere o próprio nome (obrigatório) e telefone (opcional; DDD + 8 ou 9 dígitos, gravado como (00) 00000-0000), mediante confirmação por biometria forte do aparelho antes do envio. O e-mail de acesso não pode ser alterado por este formulário. O servidor deve aceitar a alteração somente para a conta da própria sessão e devolver o perfil atualizado, que passa a ser exibido após a sincronização.",
+    "trigger": "Perfil → Dados pessoais → botão Salvar dados",
+    "pre": "Sessão válida; aparelho com biometria cadastrada e build com expo-local-authentication.",
+    "steps": [
+      "O usuário altera nome e/ou telefone; App.updateProfile() valida (validateUser e validatePhone) e confere que o e-mail não mudou.",
+      "session.confirmBiometric() solicita a biometria forte ao sistema operacional.",
+      "updateUserWithApi() envia PUT /api/users/:id com { name, phone }.",
+      "authorization.authorize() só permite quando :id é o usuário da sessão; routes/users.js normaliza o telefone (normalizePhone) e atualiza o registro.",
+      "App.js sincroniza (syncWithRemote) e confirma a alteração."
+    ],
+    "exceptions": [
+      "Biometria cancelada, ausente ou não cadastrada: nada é enviado e a tela informa o motivo.",
+      "E-mail diferente do atual: bloqueado na tela; na API, HTTP 400.",
+      "Telefone inválido: HTTP 400. Alterar outra conta: HTTP 403."
+    ],
+    "data": "users.name, users.phone e updated_at.",
+    "api": "PUT /users/:id",
+    "sequence": "seq-perfil-biometria"
+  },
+  {
+    "id": "RF13",
+    "name": "Escolher tema claro ou escuro",
+    "actor": "Usuário autenticado",
+    "actors": [
+      "Usuário autenticado"
+    ],
+    "useCaseDiagram": "uc-contas",
+    "requirement": "O sistema deve permitir que o usuário autenticado escolha o tema Claro (LIGHT) ou Escuro (DARK), gravar a preferência na própria conta no servidor e aplicá-la ao aplicativo somente depois da confirmação da API, mantendo-a nas próximas sessões e em outros aparelhos. Antes do login, o aplicativo deve seguir o tema do sistema operacional.",
+    "trigger": "Perfil → Tema → botões Claro / Escuro",
+    "pre": "Sessão válida.",
+    "steps": [
+      "O usuário toca Claro ou Escuro; App.setTheme(theme) chama updateUserWithApi(userId, { theme }).",
+      "routes/users.js valida o valor e grava users.theme.",
+      "App.js sincroniza os dados; o tema da conta passa a definir os estilos (getThemeStyles)."
+    ],
+    "exceptions": [
+      "Valor diferente de LIGHT/DARK: HTTP 400.",
+      "Servidor indisponível: o tema não muda e a tela informa que a preferência não foi salva."
+    ],
+    "data": "users.theme = LIGHT | DARK.",
+    "api": "PUT /users/:id com { theme }",
+    "sequence": "seq-senha-tema"
+  },
+  {
+    "id": "RF18",
+    "name": "Sair e limpar os dados locais",
+    "actor": "Usuário autenticado",
+    "actors": [
+      "Usuário autenticado"
+    ],
+    "useCaseDiagram": "uc-contas",
+    "requirement": "O sistema deve permitir que o usuário autenticado encerre a sessão: a API deve apagar a sessão atual do banco e o aplicativo deve descartar o token em memória e no armazenamento protegido, substituir o cache local por dados vazios e voltar à tela de entrada. Os dados do servidor não devem ser alterados.",
+    "trigger": "Menu → Sair; ou Sistema → Limpar cache e sair (com confirmação)",
+    "pre": "Sessão aberta no aplicativo.",
+    "steps": [
+      "O usuário toca Sair (ou confirma Limpar cache e sair); App.logout() chama authRequest(\"logout\") → POST /api/auth/logout.",
+      "routes/auth.js remove a linha de auth_sessions correspondente ao token.",
+      "App.js executa session.clearSession(), redefine os dados para EMPTY_DATA (gravados no cache sanitizado) e mostra a tela de entrada."
+    ],
+    "exceptions": [
+      "Sem conexão: o aparelho é limpo mesmo assim, mas a sessão no servidor só expira no prazo de 7 dias."
+    ],
+    "data": "auth_sessions: linha da sessão removida. Cache AsyncStorage @synple:incremento-1 sem dados da pessoa.",
+    "api": "POST /auth/logout",
+    "sequence": "seq-saida"
+  },
+  {
+    "id": "RF01",
+    "name": "Cadastrar organização",
+    "actor": "Usuário autenticado",
+    "actors": [
+      "Usuário autenticado"
+    ],
+    "useCaseDiagram": "uc-organizacoes",
+    "requirement": "O sistema deve permitir que o usuário autenticado cadastre uma organização informando nome (obrigatório) e CNPJ (obrigatório, exatamente 14 dígitos, digitado com máscara 00.000.000/0000-00 e gravado somente com os dígitos), após confirmar os dados em uma caixa de diálogo. O sistema deve definir o usuário da sessão como proprietário, gravar a organização na situação Pendente (PENDING) até a decisão do administrador (RF02) e recusar nome igual (sem diferenciar maiúsculas/minúsculas e espaços nas pontas) ou CNPJ já cadastrado.",
+    "trigger": "Minha organização → formulário Nome da organização / CNPJ → botão Enviar cadastro → Confirmar",
+    "pre": "Sessão válida.",
+    "steps": [
+      "O usuário preenche nome e CNPJ; App.createOrganization() valida (validateOrganization) e confere CNPJ repetido nos dados carregados.",
+      "confirmAction() pede confirmação; o botão fica bloqueado enquanto a operação está em andamento.",
+      "createOrganizationWithApi() envia POST /api/organizations.",
+      "authorization.authorize() substitui ownerId pelo usuário da sessão e força status = PENDING.",
+      "routes/organizations.js verifica duplicidade de nome/CNPJ e insere a organização.",
+      "O aplicativo adiciona a organização à lista e informa que ela aguarda aprovação."
+    ],
+    "exceptions": [
+      "Nome ou CNPJ ausente, ou CNPJ com quantidade de dígitos diferente de 14: bloqueado na tela; na API, HTTP 400.",
+      "Nome ou CNPJ já cadastrado: HTTP 409.",
+      "Falha de comunicação: nada é criado e a tela informa que o cadastro não foi confirmado.",
+      "A validação confere a quantidade de dígitos do CNPJ, não os dígitos verificadores."
+    ],
+    "data": "organizations: name, document (14 dígitos), owner_id = usuário da sessão, status = PENDING.",
+    "api": "POST /organizations",
+    "sequence": "seq-organizacao"
+  },
+  {
+    "id": "RF28",
+    "name": "Alterar nome e CNPJ da organização",
+    "actor": "Proprietário da organização",
+    "actors": [
+      "Proprietário da organização"
+    ],
+    "useCaseDiagram": "uc-organizacoes",
+    "requirement": "O sistema deve permitir que o proprietário altere o nome e o CNPJ da própria organização, com as mesmas regras de preenchimento do cadastro (nome obrigatório; CNPJ com 14 dígitos gravado sem pontuação), após confirmação. Somente o proprietário atual pode alterar; a situação e o proprietário não mudam nesta operação.",
+    "trigger": "Minha organização → Dados da organização → botão Salvar alterações → Confirmar",
+    "pre": "Sessão válida; usuário é o proprietário da organização selecionada.",
+    "steps": [
+      "O proprietário edita os campos; App.updateOrganization() valida e pede confirmação.",
+      "updateOrganizationWithApi() envia PATCH /api/organizations/:id.",
+      "authorization.authorize() confere organizations.owner_id; routes/organizations.js valida o CNPJ (normalizeCNPJ) e atualiza com a condição owner_id = usuário.",
+      "O aplicativo substitui os dados exibidos pelos devolvidos pela API."
+    ],
+    "exceptions": [
+      "Campos ausentes ou CNPJ sem 14 dígitos: HTTP 400.",
+      "Usuário que não é o proprietário: HTTP 403.",
+      "CNPJ ou nome já usado por outra organização: a gravação é recusada pelo índice único e a API devolve HTTP 500 com orientação para conferir o CNPJ (limitação: não há HTTP 409 específico)."
+    ],
+    "data": "organizations.name, organizations.document e updated_at.",
+    "api": "PATCH /organizations/:id",
+    "sequence": "seq-organizacao"
+  },
+  {
+    "id": "RF02",
+    "name": "Aprovar ou recusar organização",
+    "actor": "Administrador do sistema",
+    "actors": [
+      "Administrador do sistema"
+    ],
+    "useCaseDiagram": "uc-organizacoes",
+    "requirement": "O sistema deve permitir que o administrador do sistema altere a situação de qualquer organização para Aprovada (APPROVED), Recusada (REJECTED) ou Pendente (PENDING), após confirmação. Somente organizações aprovadas aparecem no diretório para solicitação de ingresso e liberam ao proprietário as funções de gestão (comissões, membros e reuniões) no aplicativo. Usuários que não são administradores devem ser impedidos.",
+    "trigger": "Gestão (administrador) → organização → botões Aprovar / Recusar → Confirmar",
+    "pre": "Sessão de usuário com system_role = SYSTEM_ADMIN; organização existente.",
+    "steps": [
+      "O administrador toca Aprovar ou Recusar; App.changeOrganizationStatus() pede confirmação e bloqueia toques repetidos na mesma organização.",
+      "updateOrganizationStatusWithApi() envia PATCH /api/organizations/:id/status.",
+      "authorization.authorize() exige SYSTEM_ADMIN; routes/organizations.js valida o valor e atualiza a situação.",
+      "O aplicativo atualiza a organização exibida e sincroniza os dados."
+    ],
+    "exceptions": [
+      "Usuário sem papel de administrador: HTTP 403.",
+      "Situação fora de APPROVED, PENDING ou REJECTED: HTTP 400.",
+      "Organização inexistente: HTTP 404."
+    ],
+    "data": "organizations.status e updated_at.",
+    "api": "PATCH /organizations/:id/status",
+    "sequence": "seq-gestao-admin"
+  },
+  {
+    "id": "RF03",
+    "name": "Listar e excluir organizações",
+    "actor": "Administrador do sistema",
+    "actors": [
+      "Administrador do sistema"
+    ],
+    "useCaseDiagram": "uc-organizacoes",
+    "requirement": "O sistema deve exibir ao administrador do sistema todas as organizações, com nome, CNPJ e situação, e permitir excluir uma organização após confirmação. A exclusão deve remover em cascata, conforme as chaves estrangeiras do banco, as comissões, vínculos, reuniões e registros dependentes. Usuários comuns devem ver somente as organizações aprovadas e as que possuem, e não podem excluir organizações.",
+    "trigger": "Gestão (administrador) → organização → botão Remover → Confirmar",
+    "pre": "Sessão SYSTEM_ADMIN.",
+    "steps": [
+      "A lista é carregada pela sincronização (GET /api/sync, sem filtro para o administrador) ou por GET /api/organizations.",
+      "O administrador toca Remover; App.removeOrganization() pede confirmação destrutiva.",
+      "deleteOrganizationWithApi() envia DELETE /api/organizations/:id; authorization.authorize() permite DELETE ao administrador.",
+      "routes/organizations.js exclui a organização; o banco aplica as cascatas.",
+      "O aplicativo sincroniza os dados."
+    ],
+    "exceptions": [
+      "Cancelar a confirmação: nada é enviado.",
+      "Organização inexistente: HTTP 404.",
+      "Usuário sem permissão: HTTP 403.",
+      "Não há proteção de histórico nesta rota: atas e votações da organização são removidas em cascata."
+    ],
+    "data": "Linha de organizations removida e dependentes excluídos por ON DELETE CASCADE.",
+    "api": "GET /organizations; DELETE /organizations/:id",
+    "sequence": "seq-gestao-admin"
+  },
+  {
+    "id": "RF27",
+    "name": "Excluir conta de usuário",
+    "actor": "Administrador do sistema",
+    "actors": [
+      "Administrador do sistema"
+    ],
+    "useCaseDiagram": "uc-organizacoes",
+    "requirement": "O sistema deve permitir que o administrador do sistema exclua a conta de outro usuário, após confirmação, desde que a exclusão não apague histórico protegido. O sistema deve recusar a exclusão da própria conta, de contas de outros administradores (bloqueado na tela), de quem coordena alguma comissão, de quem tem votos registrados, de quem é aprovador de ata em aprovação ou aprovada e de quem é responsável por reuniões ou atas referenciadas.",
+    "trigger": "Gestão (administrador) → Usuários → botão Remover → Remover",
+    "pre": "Sessão SYSTEM_ADMIN; conta alvo diferente da própria e não administradora.",
+    "steps": [
+      "O administrador toca Remover; App.removeUser() pede confirmação destrutiva.",
+      "deleteUserWithApi() envia DELETE /api/users/:id; authorization.authorize() exige SYSTEM_ADMIN.",
+      "routes/users.js abre transação, bloqueia as reuniões relacionadas e o usuário (FOR UPDATE) e confere coordenação, votos e aprovações.",
+      "Sem impedimentos, exclui o usuário e confirma a transação; o aplicativo remove a pessoa e as organizações dela dos dados locais."
+    ],
+    "exceptions": [
+      "Própria conta: HTTP 409. Coordenador de comissão: HTTP 409 (transferir a coordenação antes).",
+      "Conta com votos registrados ou aprovador de ata em aprovação/aprovada: HTTP 409 para preservar o histórico.",
+      "Conta referenciada por reunião ou ata (chave estrangeira): HTTP 409.",
+      "Conta inexistente: HTTP 404. Usuário sem papel de administrador: HTTP 403."
+    ],
+    "data": "Linha de users removida; dependentes com cascata (sessões, vínculos e organizações próprias) removidos.",
+    "api": "DELETE /users/:id",
+    "sequence": "seq-gestao-admin"
+  },
+  {
+    "id": "RF08",
+    "name": "Solicitar e decidir ingresso na organização",
+    "actor": "Usuário autenticado",
+    "actors": [
+      "Usuário autenticado",
+      "Proprietário da organização"
+    ],
+    "useCaseDiagram": "uc-organizacoes",
+    "requirement": "O sistema deve permitir que o usuário autenticado pesquise as organizações aprovadas por nome ou CNPJ e solicite ingresso em uma delas, criando uma solicitação Pendente com cargo Membro; uma segunda solicitação para a mesma organização deve devolver a solicitação existente em vez de duplicar. O sistema deve permitir que o proprietário da organização (ou o administrador do sistema) aprove ou recuse a solicitação; somente após a aprovação a pessoa passa a ver os dados da organização e pode ser incluída em comissões. Convites enviados pelo proprietário (RF23) só podem ser recusados por ele enquanto o destinatário não responder.",
+    "trigger": "Organizações → pesquisar → Solicitar acesso; Minha organização → Solicitações pendentes → Aprovar / Recusar",
+    "pre": "Sessão válida; organização aprovada; para decidir, ser o proprietário ou SYSTEM_ADMIN.",
+    "steps": [
+      "O usuário toca Solicitar acesso; App.requestAccess() chama requestAccessWithApi() → POST /api/organizations/:id/access-requests.",
+      "authorization.authorize() substitui userId pelo usuário da sessão; a rota devolve a solicitação existente ou insere uma nova PENDING/MEMBER.",
+      "O proprietário toca Aprovar ou Recusar; App.changeAccessStatus() chama updateAccessRequestStatusWithApi() → PATCH /api/organizations/access-requests/:requestId.",
+      "authorization.authorize() confere se o usuário é o proprietário da organização da solicitação ou administrador; a rota atualiza a situação.",
+      "O aplicativo atualiza a solicitação e sincroniza os dados."
+    ],
+    "exceptions": [
+      "Organização ou usuário inexistente: HTTP 400. Solicitação inexistente: HTTP 404.",
+      "Quem não é proprietário nem administrador tenta decidir: HTTP 403.",
+      "Tentar aprovar um convite ainda não respondido pelo destinatário: HTTP 409.",
+      "Situação fora de APPROVED, PENDING, REJECTED ou REVOKED: HTTP 400."
+    ],
+    "data": "access_requests: organization_id, user_id, status (PENDING → APPROVED | REJECTED), organization_role = MEMBER.",
+    "api": "POST /organizations/:id/access-requests; PATCH /organizations/access-requests/:requestId",
+    "sequence": "seq-ingresso"
+  },
+  {
+    "id": "RF09",
+    "name": "Alterar cargo e remover membro da organização",
+    "actor": "Proprietário da organização",
+    "actors": [
+      "Proprietário da organização"
+    ],
+    "useCaseDiagram": "uc-organizacoes",
+    "requirement": "O sistema deve permitir que o proprietário altere o cargo organizacional de um membro aprovado entre Membro (MEMBER) e Coordenador (COORDINATOR) e remova um membro, mudando o vínculo para Revogado (REVOKED) após confirmação. O sistema deve impedir a remoção de quem ainda coordena alguma comissão da organização, exigindo primeiro a transferência da coordenação (RF06).",
+    "trigger": "Minha organização → Membros → Membro / Coordenador / Remover",
+    "pre": "Sessão válida do proprietário; vínculo aprovado.",
+    "steps": [
+      "O proprietário escolhe o cargo; App.updateOrganizationRole() chama updateAccessRequestStatusWithApi(requestId, null, cargo).",
+      "Para remover, App.removeOrganizationMember() pede confirmação e chama changeAccessStatus(requestId, \"REVOKED\").",
+      "A rota PATCH /api/organizations/access-requests/:requestId valida cargo/situação e, para REVOKED, verifica se a pessoa coordena alguma comissão.",
+      "O aplicativo sincroniza os dados."
+    ],
+    "exceptions": [
+      "Cargo fora de MEMBER/COORDINATOR: HTTP 400.",
+      "Membro coordenador de comissão: HTTP 409 \"Transfira a coordenação das comissões antes de remover o membro.\"",
+      "Usuário que não é o proprietário: HTTP 403.",
+      "A revogação não remove automaticamente os vínculos de comissão (limitação registrada)."
+    ],
+    "data": "access_requests.organization_role ou access_requests.status = REVOKED; updated_at.",
+    "api": "PATCH /organizations/access-requests/:requestId",
+    "sequence": "seq-ingresso"
   },
   {
     "id": "RF23",
-    "name": "Convidar conta existente para organização",
+    "name": "Convidar conta existente para a organização",
     "actor": "Proprietário da organização",
-    "trigger": "Minha organização → campo de e-mail → Enviar convite",
-    "pre": "Destinatário existente, verificado e diferente do proprietário.",
-    "steps": [
-      "Preencher e-mail da conta e enviar.",
-      "API verifica propriedade e procura conta verificada.",
-      "Criar vínculo PENDING/MEMBER com invited_by e invitation_accepted=FALSE.",
-      "Destinatário recebe o convite ao atualizar a lista de organizações no app."
+    "actors": [
+      "Proprietário da organização"
     ],
-    "exceptions": "Não há e-mail de convite nessa funcionalidade. Conta não encontrada: 404; vínculo existente de qualquer situação: 409. Não existe reabertura/reconvite automático para vínculo rejeitado.",
-    "data": "access_requests; uma linha por organização/pessoa.",
+    "useCaseDiagram": "uc-organizacoes",
+    "requirement": "O sistema deve permitir que o proprietário convide para a organização uma pessoa que já possui conta ativada, informando o e-mail dela. O sistema deve criar um convite pendente (vínculo PENDING, cargo Membro, com o autor do convite registrado) que aparece para o destinatário no aplicativo; o convite é interno e não envia e-mail. Deve recusar e-mail sem conta ativa, o próprio proprietário e pessoa que já tenha vínculo ou convite na organização.",
+    "trigger": "Minha organização → Convidar por e-mail → Enviar convite",
+    "pre": "Sessão do proprietário da organização.",
+    "steps": [
+      "O proprietário informa o e-mail; App.inviteOrganizationMember() chama organizationInvitation(organizationId, { email }) → POST /api/organizations/:id/invitations.",
+      "authorization.authorize() confere organizations.owner_id.",
+      "A rota busca conta ativa pelo e-mail e insere access_requests com invited_by e invitation_accepted = FALSE.",
+      "O aplicativo sincroniza e informa que o destinatário precisa aceitar."
+    ],
+    "exceptions": [
+      "Nenhuma conta ativa com o e-mail: HTTP 404.",
+      "E-mail do próprio proprietário: HTTP 400.",
+      "Pessoa já com vínculo ou convite: HTTP 409. Usuário que não é o proprietário: HTTP 403."
+    ],
+    "data": "access_requests: status = PENDING, organization_role = MEMBER, invited_by = proprietário, invitation_accepted = FALSE.",
     "api": "POST /organizations/:id/invitations",
     "sequence": "seq-convite-org"
   },
   {
     "id": "RF24",
-    "name": "Aceitar/recusar convite de organização",
-    "actor": "Destinatário autenticado",
-    "trigger": "Organizações → convite recebido → Aceitar convite ou Recusar",
-    "pre": "Convite PENDING recebido pela própria conta.",
-    "steps": [
-      "Atualizar a lista e localizar o convite.",
-      "Selecionar aceitar ou recusar.",
-      "API limita UPDATE ao user_id da sessão e à organização/solicitação informadas.",
-      "Aceite grava APPROVED/TRUE; recusa grava REJECTED/FALSE; sincronizar."
+    "name": "Aceitar ou recusar convite de organização",
+    "actor": "Usuário autenticado",
+    "actors": [
+      "Usuário autenticado"
     ],
-    "exceptions": "Outro usuário ou convite não pendente não consegue responder: 404. Proprietário não pode aprovar o próprio convite em nome do destinatário pelo fluxo de solicitações.",
-    "data": "access_requests.status/invitation_accepted/updated_at.",
+    "useCaseDiagram": "uc-organizacoes",
+    "requirement": "O sistema deve exibir ao usuário autenticado os convites de organização pendentes endereçados a ele e permitir aceitá-los ou recusá-los. Ao aceitar, o vínculo deve passar a Aprovado (APPROVED) com o convite marcado como aceito; ao recusar, deve passar a Recusado (REJECTED). Somente o próprio destinatário pode responder, e apenas convites ainda pendentes.",
+    "trigger": "Organizações → Convites recebidos → Aceitar / Recusar",
+    "pre": "Sessão válida; convite pendente criado por RF23.",
+    "steps": [
+      "O usuário toca Aceitar ou Recusar; App.respondOrganizationInvitation() chama organizationInvitation(organizationId, { decision }, requestId) → PATCH /api/organizations/:id/invitations/:requestId.",
+      "A rota atualiza o vínculo somente se user_id for o usuário da sessão, houver invited_by e a situação for PENDING.",
+      "O aplicativo sincroniza; ao aceitar, a organização passa a aparecer como vínculo aprovado."
+    ],
+    "exceptions": [
+      "Decisão diferente de ACCEPTED/DECLINED: HTTP 400.",
+      "Convite inexistente, já respondido ou de outra pessoa: HTTP 404."
+    ],
+    "data": "access_requests.status = APPROVED e invitation_accepted = TRUE, ou status = REJECTED.",
     "api": "PATCH /organizations/:id/invitations/:requestId",
     "sequence": "seq-convite-org"
   },
   {
-    "id": "RF25",
-    "name": "Sincronizar snapshot autorizado e manter cache sanitizado",
-    "actor": "Usuário autenticado",
-    "trigger": "Acesso após login ou ação Atualizar",
-    "pre": "Sessão válida.",
-    "steps": [
-      "Enviar GET /sync com Bearer.",
-      "API consulta coleções e filtra por identidade/papel/vínculo/histórico.",
-      "Substituir snapshot anterior pela resposta; não mesclar novamente registros locais removidos no servidor.",
-      "Sanitizar campos de credenciais e serializar o snapshot no cache local."
-    ],
-    "exceptions": "Sem API, manter leitura do último estado em memória durante a sessão aberta, sem confirmar novas escritas. A reabertura exige validar a sessão online. Cache antigo é sanitizado, mas não é usado como senha nem prova de acesso. O snapshot é formado por múltiplas consultas, sem transação de leitura única.",
-    "data": "AsyncStorage @synple:incremento-1; não armazena senha/token. Sem fila automática de cadastros offline.",
-    "api": "GET /sync",
-    "sequence": "seq-sincronizacao"
-  },
-  {
-    "id": "RF26",
-    "name": "Reabrir sessão com biometria",
-    "actor": "Pessoa com sessão previamente guardada",
-    "trigger": "Reabertura do aplicativo após autenticação anterior",
-    "pre": "Celular com SecureStore/biometria disponíveis e token salvo.",
-    "steps": [
-      "Solicitar leitura de synple.session.v1 com requireAuthentication.",
-      "SO solicita confirmação para liberar o token; usuário pode cancelar.",
-      "Se token disponível, consultar /auth/me e validar sessão no servidor.",
-      "Abrir área autenticada somente após validação e atualizar dados."
-    ],
-    "exceptions": "Token expirado/revogado ou falha de validação exige login; no fluxo atual também limpa a sessão local após falha. Sem hardware/enrollment, web ou falha ao gravar SecureStore, token fica só em memória. Não há garantia de entrada offline nem teste físico comprovado nesta revisão.",
-    "data": "SecureStore synple.session.v1 protegido; memória do app; auth_sessions no servidor.",
-    "api": "GET /auth/me",
-    "sequence": "seq-biometria"
-  },
-  {
-    "id": "RF27",
-    "name": "Excluir conta administrativamente",
-    "actor": "Administrador do sistema",
-    "trigger": "Gestão → usuário → Remover → confirmação",
-    "pre": "Conta alvo existente e diferente do administrador ativo; interface também restringe remoção de outro administrador.",
-    "steps": [
-      "Selecionar usuário e confirmar a exclusão.",
-      "API verifica SYSTEM_ADMIN e inicia transação.",
-      "Bloquear remoção do próprio administrador, de coordenador atual, de aprovador fixado em ata em revisão/aprovada e de usuário com voto registrado em votação.",
-      "Executar DELETE conforme FKs; em sucesso confirmar e remover dados locais correspondentes."
-    ],
-    "exceptions": "É necessário transferir coordenação antes de remover coordenador. Referências históricas sem cascata podem impedir exclusão; conflitos retornam 409. A proteção contra excluir qualquer outro SYSTEM_ADMIN está na interface, não como regra equivalente em todas as ramificações do backend.",
-    "data": "users e cascatas/restrições reais das FKs; sessões são removidas por cascata.",
-    "api": "DELETE /users/:id",
-    "sequence": "seq-comando"
-  },
-  {
-    "id": "RF28",
-    "name": "Alterar nome/CNPJ da organização",
+    "id": "RF22",
+    "name": "Transferir propriedade da organização",
     "actor": "Proprietário da organização",
-    "trigger": "Minha organização → Dados da organização → campos Nome/CNPJ → Salvar organização → confirmação",
-    "pre": "Organização selecionada; sessão do proprietário.",
-    "steps": [
-      "Editar nome e CNPJ no formulário.",
-      "Validar preenchimento no app e confirmar diálogo.",
-      "API confere proprietário, remove pontuação do documento e atualiza a linha.",
-      "Exibir alteração somente após resposta positiva e atualizar lista."
+    "actors": [
+      "Proprietário da organização"
     ],
-    "exceptions": "Nome/CNPJ duplicados são impedidos pelos índices, mas a rota de edição transforma alguns conflitos SQL em HTTP 500 genérico. A validação explícita de 14 dígitos feita no cadastro não é repetida integralmente nessa rota de edição. Não documentar um tratamento 409 uniforme inexistente.",
-    "data": "organizations.name/document/updated_at; owner_id não muda nessa operação.",
-    "api": "PATCH /organizations/:id",
-    "sequence": "seq-comando"
+    "useCaseDiagram": "uc-organizacoes",
+    "requirement": "O sistema deve permitir que o proprietário transfira a propriedade da organização a um membro com vínculo aprovado, após confirmação. A transferência deve ocorrer em uma única transação: o novo membro passa a ser o proprietário e o antigo proprietário permanece na organização como membro aprovado. Somente o proprietário atual pode transferir e o destino não pode ser ele mesmo.",
+    "trigger": "Minha organização → Membros → Transferir cargo de dono → Confirmar",
+    "pre": "Sessão do proprietário atual; destinatário com vínculo APPROVED.",
+    "steps": [
+      "O proprietário escolhe o membro; App.transferOrganizationOwnership() pede confirmação.",
+      "transferOrganizationOwnershipWithApi() envia PATCH /api/organizations/:id/owner; security.bindActor() define currentOwnerId pela sessão.",
+      "A rota abre transação, bloqueia a organização (FOR UPDATE) conferindo o proprietário, confere o vínculo aprovado do novo dono, grava o antigo dono como MEMBER aprovado e altera owner_id.",
+      "O aplicativo atualiza a organização e sincroniza."
+    ],
+    "exceptions": [
+      "Quem não é o proprietário atual: HTTP 403.",
+      "Novo proprietário sem vínculo aprovado ou igual ao atual: HTTP 400.",
+      "Qualquer falha desfaz a transação inteira."
+    ],
+    "data": "organizations.owner_id = novo proprietário; access_requests do antigo proprietário com status APPROVED e organization_role MEMBER.",
+    "api": "PATCH /organizations/:id/owner",
+    "sequence": "seq-transferencia"
+  },
+  {
+    "id": "RF04",
+    "name": "Criar comissão",
+    "actor": "Proprietário da organização",
+    "actors": [
+      "Proprietário da organização"
+    ],
+    "useCaseDiagram": "uc-organizacoes",
+    "requirement": "O sistema deve permitir que o proprietário de uma organização aprovada crie uma comissão ou grupo de trabalho informando nome (obrigatório e diferente dos nomes já existentes na organização), tipo (Comissão ou Grupo de trabalho; padrão Comissão) e descrição opcional. A comissão deve ser criada ativa e o proprietário deve ser incluído automaticamente como coordenador. A criação deve ser transacional: se a inclusão do coordenador falhar, a comissão não é criada.",
+    "trigger": "Comissões → Nova comissão → botão Cadastrar comissão",
+    "pre": "Sessão do proprietário; organização com situação APPROVED.",
+    "steps": [
+      "O proprietário preenche o formulário; App.createCommission() valida (validateCommission) e confere nome repetido na organização.",
+      "createCommissionWithApi() envia POST /api/commissions com memberIds = [proprietário].",
+      "authorization.authorize() exige que a organização seja do usuário e esteja APPROVED.",
+      "routes/commissions.js abre transação, insere a comissão ACTIVE e o primeiro integrante como COORDINATOR, conferindo que ele tem acesso à organização.",
+      "O aplicativo sincroniza e seleciona a nova comissão."
+    ],
+    "exceptions": [
+      "Nome vazio: bloqueado na tela; na API, HTTP 400.",
+      "Nome repetido na organização: bloqueado na tela (o banco não possui índice único para esse nome).",
+      "Organização não aprovada ou de outra pessoa: HTTP 403."
+    ],
+    "data": "commissions: organization_id, name, type, description, status = ACTIVE; commission_members: proprietário com role = COORDINATOR.",
+    "api": "POST /commissions",
+    "sequence": "seq-comissoes"
+  },
+  {
+    "id": "RF05",
+    "name": "Editar, ativar/inativar e excluir comissão",
+    "actor": "Proprietário da organização",
+    "actors": [
+      "Proprietário da organização"
+    ],
+    "useCaseDiagram": "uc-organizacoes",
+    "requirement": "O sistema deve permitir que o proprietário edite nome (obrigatório), tipo, descrição e situação (Ativa ou Inativa) de uma comissão da sua organização, alterne a situação diretamente pela lista e exclua a comissão após confirmação. O sistema deve impedir a exclusão de comissão que já tenha reuniões, orientando a marcá-la como inativa para preservar o histórico.",
+    "trigger": "Comissões → comissão → Editar / Ativar-Inativar / Excluir",
+    "pre": "Sessão do proprietário da organização da comissão.",
+    "steps": [
+      "Editar: App.startEditCommission() abre o formulário; App.saveEditCommission() valida e chama commissionRequest(id, \"PATCH\", formulário).",
+      "Ativar/inativar: App.toggleCommissionStatus() envia PATCH com a situação invertida.",
+      "Excluir: App.deleteCommission() pede confirmação e chama commissionRequest(id, \"DELETE\").",
+      "authorization.authorize() confere que o usuário é o proprietário da organização da comissão; routes/commissions.js atualiza ou exclui.",
+      "O aplicativo sincroniza os dados."
+    ],
+    "exceptions": [
+      "Nome vazio ou situação fora de ACTIVE/INACTIVE: HTTP 400. Comissão inexistente: HTTP 404.",
+      "Comissão com reuniões: HTTP 409 \"Comissão com reuniões históricas não pode ser excluída. Marque-a como inativa.\"",
+      "Usuário que não é o proprietário: HTTP 403."
+    ],
+    "data": "commissions.name, type, description, status e updated_at; ou exclusão da comissão e dos integrantes (cascata).",
+    "api": "PATCH /commissions/:commissionId; DELETE /commissions/:commissionId",
+    "sequence": "seq-comissoes"
+  },
+  {
+    "id": "RF06",
+    "name": "Gerenciar integrantes e coordenador da comissão",
+    "actor": "Proprietário da organização",
+    "actors": [
+      "Proprietário da organização"
+    ],
+    "useCaseDiagram": "uc-organizacoes",
+    "requirement": "O sistema deve permitir que o proprietário adicione à comissão membros aprovados da organização (ou ele próprio), remova integrantes e defina o coordenador. Cada comissão deve ter no máximo um coordenador: ao promover um integrante, o coordenador anterior deve passar automaticamente a membro na mesma transação. O sistema deve impedir remover ou rebaixar o coordenador atual sem antes escolher outro e impedir adicionar quem não tem acesso aprovado à organização ou já integra a comissão.",
+    "trigger": "Comissões → comissão selecionada → Equipe → Adicionar / Tornar coordenador / Remover",
+    "pre": "Sessão do proprietário; organização APPROVED.",
+    "steps": [
+      "O proprietário escolhe a ação; App.addCommissionMember(), toggleCommissionMemberRole() ou removeCommissionMember() chamam App.changeCommissionMember(), que bloqueia operações repetidas sobre a mesma pessoa.",
+      "services/api.js envia POST /commissions/:id/members, PATCH /commissions/:id/members/:userId ou DELETE /commissions/:id/members/:userId.",
+      "routes/commissions.js (memberTransaction) abre transação, bloqueia a comissão, confere o proprietário, a elegibilidade e a regra do coordenador, e grava a alteração.",
+      "O aplicativo atualiza a equipe exibida e sincroniza."
+    ],
+    "exceptions": [
+      "Papel fora de MEMBER/COORDINATOR: HTTP 400. Pessoa sem acesso aprovado: HTTP 400.",
+      "Pessoa já integrante: HTTP 409. Remover ou rebaixar o coordenador atual: HTTP 409.",
+      "Usuário que não é o proprietário: HTTP 403. Comissão inexistente: HTTP 404."
+    ],
+    "data": "commission_members (commission_id, user_id, role); índice parcial garante no máximo um COORDINATOR por comissão.",
+    "api": "POST /commissions/:commissionId/members; PATCH e DELETE /commissions/:commissionId/members/:userId",
+    "sequence": "seq-integrantes"
   },
   {
     "id": "RF02.01",
     "name": "Agendar reunião da comissão",
-    "actor": "Coordenador atual ou proprietário",
-    "trigger": "Reuniões → Nova reunião → Salvar reunião",
-    "pre": "Comissão existente; gestor com sessão válida.",
-    "steps": [
-      "Preencher título até 160 caracteres, datas DD/MM/AAAA HH:mm e pauta.",
-      "Validar campos e converter datas para ISO com fuso.",
-      "API valida período, gestor e comissão em transação com lock.",
-      "Criar reunião e convites; organizador entra como ACCEPTED.",
-      "Confirmar reunião após commit."
+    "actor": "Presidente da comissão",
+    "actors": [
+      "Presidente da comissão"
     ],
-    "exceptions": "Início não futuro, término inválido e campos vazios: 400 com fields; não gestor: 403. Edição de reunião futura está em RF03.06.",
-    "data": "meetings e meeting_invitations na mesma transação.",
+    "useCaseDiagram": "uc-reunioes",
+    "requirement": "O sistema deve permitir que o presidente da comissão agende uma reunião informando título (obrigatório, até 160 caracteres), pauta (obrigatória, até 10.000 caracteres), início e término (data e hora no fuso do aparelho, início no futuro e término posterior ao início), local opcional (até 300 caracteres) e detalhes opcionais (até 4.000 caracteres). Cada erro de preenchimento deve ser exibido junto ao campo correspondente. A reunião e todos os convites devem ser gravados em uma única transação e o próprio presidente deve ficar registrado como convidado com presença confirmada.",
+    "trigger": "Reuniões → selecionar comissão → Nova reunião → Salvar reunião",
+    "pre": "Sessão de quem é coordenador da comissão ou proprietário da organização.",
+    "steps": [
+      "O presidente preenche o formulário do MeetingEditor e toca Salvar; MeetingEditor.save() monta o envio com services/meetings.buildMeetingPayload(), que valida os campos e converte as datas para ISO com fuso.",
+      "meetingRequest(\"\", \"POST\", payload) envia POST /api/meetings; security.bindActor() define createdBy pela sessão.",
+      "routes/meetings.js valida os campos (validateSchedule), confere a permissão de presidente (bloqueando a comissão) e valida os convidados (RF02.02).",
+      "A rota insere a reunião, grava dia todo/local/detalhes e cria os convites: o presidente como ACCEPTED e os demais como INVITED.",
+      "O editor fecha e a lista é atualizada (onSaved → sincronização)."
+    ],
+    "exceptions": [
+      "Campo inválido: HTTP 400 com o objeto fields (título, pauta, início, término, local, detalhes); a tela mostra cada mensagem no campo.",
+      "Usuário que não é presidente da comissão: HTTP 403.",
+      "Qualquer falha desfaz a transação: nenhuma reunião ou convite parcial é gravado.",
+      "Reunião de dia todo e local/detalhes: regras de RF03.07."
+    ],
+    "data": "meetings: commission_id, title, agenda, starts_at, ends_at, all_day, location, details, created_by; meeting_invitations do presidente (ACCEPTED) e dos convidados (INVITED).",
     "api": "POST /meetings",
     "sequence": "seq-agendamento"
   },
   {
     "id": "RF02.02",
-    "name": "Selecionar e convidar integrantes no agendamento",
-    "actor": "Gestor da reunião",
-    "trigger": "Reuniões → Nova reunião → Convidados da comissão",
-    "pre": "Mesmo contexto de RF02.01; integrantes pertencentes à comissão.",
-    "steps": [
-      "Selecionar integrantes; todos começam selecionados e o gestor pode retirar pessoas.",
-      "Enviar inviteeIds; validar elegibilidade e deduplicar no servidor.",
-      "Persistir convites e incluir organizador aceito."
+    "name": "Selecionar convidados no agendamento",
+    "actor": "Presidente da comissão",
+    "actors": [
+      "Presidente da comissão"
     ],
-    "exceptions": "Não há endpoint/tela para convidar pessoas avulsas após criar a reunião. O proprietário pode ser organizador sem integrar a comissão; demais convidados precisam ser integrantes.",
-    "data": "meeting_invitations, UNIQUE(meeting_id,user_id).",
-    "api": "POST /meetings, campo inviteeIds",
+    "useCaseDiagram": "uc-reunioes",
+    "requirement": "O sistema deve listar no formulário de agendamento os integrantes da comissão, todos selecionados inicialmente, e permitir que o presidente marque ou desmarque cada pessoa (ou todas). O sistema deve aceitar como convidados somente integrantes da comissão, ignorar repetições e convidar automaticamente o próprio presidente. Os convidados recebem o convite com situação Convidado (INVITED) até responderem (RF02.03).",
+    "trigger": "Reuniões → Nova reunião → seção Convidados da comissão",
+    "pre": "Formulário de agendamento aberto (RF02.01).",
+    "steps": [
+      "MeetingsScreen passa ao MeetingEditor os integrantes da comissão (exceto o presidente) já selecionados.",
+      "O presidente ajusta a seleção; buildMeetingPayload() envia os ids em inviteeIds.",
+      "routes/meetings.js resolve cada id e confere em commission_members que a pessoa integra a comissão.",
+      "Os convites são inseridos na mesma transação da reunião."
+    ],
+    "exceptions": [
+      "Convidado inexistente: HTTP 400 \"Um dos convidados não foi encontrado.\"",
+      "Convidado que não integra a comissão: HTTP 400 \"Convide somente integrantes desta comissão.\"",
+      "Comissão sem outros integrantes: a reunião é criada só com o presidente."
+    ],
+    "data": "meeting_invitations: meeting_id, user_id, status = INVITED (presidente: ACCEPTED).",
+    "api": "POST /meetings (campo inviteeIds)",
     "sequence": "seq-agendamento"
+  },
+  {
+    "id": "RF03.07",
+    "name": "Agendar reunião de dia todo com local e detalhes",
+    "actor": "Presidente da comissão",
+    "actors": [
+      "Presidente da comissão"
+    ],
+    "useCaseDiagram": "uc-reunioes",
+    "requirement": "O sistema deve permitir marcar a reunião como \"dia todo\", escolhendo apenas o primeiro e o último dia: o início deve ser a meia-noite do primeiro dia e o término a meia-noite do dia seguinte ao último, no fuso do aparelho, abrangendo pelo menos um dia de calendário (23 horas ou mais, para considerar o horário de verão). Para dia todo, o sistema deve aceitar o dia de hoje e recusar datas cujo término já passou. O sistema deve aceitar local (até 300 caracteres) e detalhes (até 4.000 caracteres) opcionais em qualquer reunião, exibindo-os no cartão da reunião.",
+    "trigger": "Formulário de agendamento ou edição → chave Dia todo; campos Local e Detalhes",
+    "pre": "Formulário de agendamento (RF02.01) ou edição (RF03.06) aberto.",
+    "steps": [
+      "O presidente liga Dia todo; os campos de data passam a aceitar só a data.",
+      "buildMeetingPayload() converte as datas para a meia-noite local e o término para o dia seguinte ao último.",
+      "routes/meetings.validateSchedule() confere a duração mínima, a data (hoje ou futura) e os limites de local e detalhes.",
+      "A reunião é gravada com all_day = TRUE, location e details."
+    ],
+    "exceptions": [
+      "Duração menor que um dia de calendário: HTTP 400 no campo Término.",
+      "Dia todo no passado: HTTP 400 no campo Início (\"Escolha hoje ou uma data futura.\").",
+      "Local acima de 300 ou detalhes acima de 4.000 caracteres: HTTP 400 no campo correspondente."
+    ],
+    "data": "meetings.all_day, meetings.location e meetings.details.",
+    "api": "POST /meetings; PATCH /meetings/:meetingId",
+    "sequence": "seq-agendamento"
+  },
+  {
+    "id": "RF03.06",
+    "name": "Editar reunião ainda não iniciada",
+    "actor": "Presidente da comissão",
+    "actors": [
+      "Presidente da comissão"
+    ],
+    "useCaseDiagram": "uc-reunioes",
+    "requirement": "O sistema deve permitir que o presidente edite título, pauta, início, término, dia todo, local, detalhes e convidados de uma reunião que ainda não começou e não tem presença registrada, com as mesmas validações do agendamento. Ao salvar, os convidados removidos devem perder o convite, os novos devem ser convidados (somente integrantes da comissão; o autor e quem edita são mantidos) e todos os convidados, exceto quem editou, devem voltar à situação Convidado para confirmar novamente a participação.",
+    "trigger": "Reuniões → cartão da reunião → Editar → Salvar reunião",
+    "pre": "Sessão do presidente; reunião futura sem presença registrada.",
+    "steps": [
+      "O presidente toca Editar; o MeetingEditor abre preenchido com a reunião.",
+      "MeetingEditor.save() monta o envio e chama meetingRequest(\"/:id\", \"PATCH\", payload).",
+      "routes/meetings.js bloqueia a reunião (getMeeting FOR UPDATE), confere presidente, data de início e ausência de presença e valida os campos.",
+      "A rota atualiza a reunião, sincroniza a lista de convites e redefine as respostas para INVITED (quem editou fica ACCEPTED).",
+      "A lista é atualizada."
+    ],
+    "exceptions": [
+      "Reunião já iniciada: HTTP 409. Reunião com presença registrada: HTTP 409.",
+      "Campos inválidos: HTTP 400 com fields. Convidado fora da comissão: HTTP 400.",
+      "Usuário que não é presidente: HTTP 403. Reunião inexistente: HTTP 404."
+    ],
+    "data": "meetings atualizada (updated_at); meeting_invitations sincronizadas e com status INVITED.",
+    "api": "PATCH /meetings/:meetingId",
+    "sequence": "seq-editar-reuniao"
   },
   {
     "id": "RF02.03",
     "name": "Responder convite de reunião",
-    "actor": "Convidado autenticado",
-    "trigger": "Cartão da reunião → Aceitar convite / Recusar",
-    "pre": "Convite da própria pessoa.",
-    "steps": [
-      "Selecionar aceitar/recusar.",
-      "API usa identidade da sessão e valida estado enviado.",
-      "Atualizar status e responded_at pelo relógio do servidor."
+    "actor": "Convidado da reunião",
+    "actors": [
+      "Convidado da reunião"
     ],
-    "exceptions": "Após término, ou recusa após entrada, retorna 409. Usuário sem convite não responde por outro.",
-    "data": "meeting_invitations.status/responded_at.",
+    "useCaseDiagram": "uc-reunioes",
+    "requirement": "O sistema deve permitir que o convidado aceite ou recuse o convite de uma reunião até o horário de término, podendo mudar a resposta nesse período, e registrar o instante da resposta. O sistema deve impedir recusar depois que a entrada da pessoa já foi registrada e impedir responder por outra pessoa.",
+    "trigger": "Reuniões → cartão da reunião → Aceitar / Recusar",
+    "pre": "Sessão válida; convite existente para a pessoa.",
+    "steps": [
+      "O convidado toca Aceitar ou Recusar; MeetingCard.perform(\"invite\") chama App.respondToMeeting().",
+      "respondToMeetingInvitationWithApi() envia PATCH /api/meetings/:id/invitation; security.bindActor() define userId pela sessão.",
+      "routes/meetings.js confere o prazo, a ausência de entrada (para recusa) e atualiza o convite da própria pessoa.",
+      "O aplicativo substitui o convite exibido pelo devolvido."
+    ],
+    "exceptions": [
+      "Resposta diferente de ACCEPTED/DECLINED: HTTP 400.",
+      "Reunião encerrada: HTTP 409. Recusa após entrada registrada: HTTP 409.",
+      "Pessoa sem convite: HTTP 404."
+    ],
+    "data": "meeting_invitations.status = ACCEPTED | DECLINED; responded_at.",
     "api": "PATCH /meetings/:meetingId/invitation",
-    "sequence": "seq-agendamento"
+    "sequence": "seq-convite-reuniao"
   },
   {
     "id": "RF02.04",
-    "name": "Registrar entrada",
-    "actor": "Convidado com convite aceito",
-    "trigger": "Abrir reunião → Presença → Entrada/Saída com biometria, ou Arquivos → código",
-    "pre": "Convite ACCEPTED e ausência de entrada anterior; ata ainda permite novas entradas. Reunião em andamento.",
-    "steps": [
-      "Confirmar biometria local, ou usar código temporário válido, ou solicitar registro ao gestor.",
-      "PATCH valida identidade, convite, período e estado de presença.",
-      "Gravar horários pelo servidor e confirmar resultado."
+    "name": "Registrar entrada na reunião",
+    "actor": "Convidado da reunião",
+    "actors": [
+      "Convidado da reunião",
+      "Serviço biométrico do aparelho"
     ],
-    "exceptions": "Fora do período: 409; sem convite: 403; novas entradas bloqueadas durante revisão/aprovação da ata. Gestor pode atuar por convidado pela rota própria (RF03.10). Biometria é verificação local, sem atestado remoto.",
-    "data": "meeting_attendance, UNIQUE(meeting_id,user_id).",
-    "api": "PATCH /meetings/:meetingId/attendance com action=ENTER",
+    "useCaseDiagram": "uc-reunioes",
+    "requirement": "O sistema deve permitir que o convidado com convite aceito registre a própria entrada somente durante o horário da reunião (do início até antes do término), após confirmar a identidade com a biometria do aparelho. O horário deve ser o do servidor e o registro deve guardar quem registrou e o método (SELF). Se a pessoa já estiver presente, o registro existente deve ser devolvido sem duplicar; se havia saído, deve poder voltar, mantendo o horário da primeira entrada. Novas entradas devem ser recusadas enquanto a ata estiver em aprovação ou aprovada. Quem não tiver biometria pode usar o código temporário (RF03.09) ou pedir o registro ao presidente (RF03.10).",
+    "trigger": "Reuniões → cartão da reunião → Presença → Registrar entrada",
+    "pre": "Sessão válida; reunião em andamento; convite aceito (a API também aceita membro aprovado da organização ou o presidente).",
+    "steps": [
+      "O convidado toca Registrar entrada; MeetingCard.perform(\"attendance\") chama App.recordAttendance(meetingId, \"ENTER\").",
+      "session.confirmBiometric() solicita a biometria forte.",
+      "recordMeetingAttendanceWithApi() envia PATCH /api/meetings/:id/attendance com action = ENTER.",
+      "routes/meetings.js bloqueia a reunião, confere o horário (requireOngoing), o convite/vínculo e a situação da ata.",
+      "A rota insere a entrada (ou reabre a presença de quem saiu) e devolve o registro, que o aplicativo exibe."
+    ],
+    "exceptions": [
+      "Biometria cancelada ou indisponível: nada é enviado; a tela indica o código ou o presidente.",
+      "Fora do horário da reunião: HTTP 409. Sem convite aceito nem vínculo com a organização: HTTP 403.",
+      "Ata em aprovação ou aprovada: HTTP 409 \"A lista de presentes está fechada para aprovação da ata.\""
+    ],
+    "data": "meeting_attendance: meeting_id, user_id, entered_at (servidor), recorded_by, method = SELF; no retorno, left_at volta a nulo.",
+    "api": "PATCH /meetings/:meetingId/attendance (action = ENTER)",
     "sequence": "seq-presenca"
   },
   {
     "id": "RF02.05",
-    "name": "Registrar saída",
-    "actor": "Participante com entrada registrada",
-    "trigger": "Abrir reunião → Presença → Entrada/Saída com biometria, ou Arquivos → código",
-    "pre": "Entrada existente e saída ainda não registrada. Reunião em andamento.",
-    "steps": [
-      "Confirmar biometria local, ou usar código temporário válido, ou solicitar registro ao gestor.",
-      "PATCH valida identidade, convite, período e estado de presença.",
-      "Gravar horários pelo servidor e confirmar resultado."
+    "name": "Registrar saída da reunião",
+    "actor": "Participante da reunião",
+    "actors": [
+      "Participante da reunião",
+      "Serviço biométrico do aparelho"
     ],
-    "exceptions": "Fora do período: 409; sem convite: 403; novas entradas bloqueadas durante revisão/aprovação da ata. Gestor pode atuar por convidado pela rota própria (RF03.10). Biometria é verificação local, sem atestado remoto.",
-    "data": "meeting_attendance.left_at.",
-    "api": "PATCH /meetings/:meetingId/attendance com action=EXIT",
+    "useCaseDiagram": "uc-reunioes",
+    "requirement": "O sistema deve permitir que o participante com entrada registrada registre a própria saída durante o horário da reunião, após confirmação biométrica, gravando o horário do servidor, quem registrou e o método. A saída só pode ser registrada se houver entrada e ainda não houver saída; depois de sair, a pessoa pode registrar nova entrada (RF02.04).",
+    "trigger": "Reuniões → cartão da reunião → Presença → Registrar saída",
+    "pre": "Entrada registrada e sem saída; reunião em andamento.",
+    "steps": [
+      "O participante toca Registrar saída; App.recordAttendance(meetingId, \"EXIT\") confirma a biometria.",
+      "recordMeetingAttendanceWithApi() envia PATCH /api/meetings/:id/attendance com action = EXIT.",
+      "routes/meetings.js confere horário e vínculo e atualiza left_at somente se entered_at existir e left_at for nulo.",
+      "O aplicativo exibe o registro atualizado."
+    ],
+    "exceptions": [
+      "Sem entrada ou saída já registrada: HTTP 409 \"Registre a entrada antes da saída; a saída só pode ser registrada uma vez.\"",
+      "Fora do horário: HTTP 409. Biometria cancelada: nada é enviado."
+    ],
+    "data": "meeting_attendance.left_at (servidor), recorded_by e method.",
+    "api": "PATCH /meetings/:meetingId/attendance (action = EXIT)",
     "sequence": "seq-presenca"
+  },
+  {
+    "id": "RF03.09",
+    "name": "Registrar presença por código temporário",
+    "actor": "Presidente da comissão",
+    "actors": [
+      "Presidente da comissão",
+      "Convidado da reunião"
+    ],
+    "useCaseDiagram": "uc-reunioes",
+    "requirement": "O sistema deve permitir que o presidente gere, durante a reunião, um código numérico aleatório de 6 dígitos válido por 10 minutos ou até o término da reunião (o que ocorrer primeiro); gerar outro código substitui o anterior. O sistema deve guardar somente o hash do código e permitir que o convidado registre entrada ou saída informando esse código, como alternativa à biometria, com as mesmas regras de RF02.04 e RF02.05 e método CODE. As tentativas com código devem ser limitadas a 5 por janela de 900 segundos.",
+    "trigger": "Reuniões → cartão da reunião → Arquivos → Gerar código (presidente) / Entrada com código, Saída com código (convidado)",
+    "pre": "Reunião em andamento; para usar, convite aceito.",
+    "steps": [
+      "O presidente toca Gerar código; MeetingResources chama meetingRequest(\"/:id/attendance-code\", \"POST\").",
+      "routes/meetings.js confere presidente e horário, gera o código (crypto.randomInt), grava o hash e a validade e devolve código e expiração para exibição.",
+      "O convidado digita o código e toca Entrada ou Saída com código; MeetingResources.useCode() envia PATCH /api/meetings/:id/attendance com { action, code }.",
+      "A rota aplica o limite de tentativas, confere o hash e a validade do código e registra a presença com method = CODE."
+    ],
+    "exceptions": [
+      "Código incorreto ou expirado: HTTP 403. Limite excedido: HTTP 429.",
+      "Fora do horário: HTTP 409. Usuário que não é presidente tentando gerar: HTTP 403."
+    ],
+    "data": "meeting_attendance_codes: meeting_id (um por reunião), code_hash, expires_at, created_by; meeting_attendance com method = CODE.",
+    "api": "POST /meetings/:meetingId/attendance-code; PATCH /meetings/:meetingId/attendance",
+    "sequence": "seq-presenca-codigo"
+  },
+  {
+    "id": "RF03.10",
+    "name": "Registrar presença de convidado pelo presidente",
+    "actor": "Presidente da comissão",
+    "actors": [
+      "Presidente da comissão"
+    ],
+    "useCaseDiagram": "uc-reunioes",
+    "requirement": "O sistema deve permitir que o presidente registre a entrada, a saída e o retorno de qualquer convidado que aceitou o convite, somente durante o horário da reunião, gravando o presidente como responsável pelo registro e o método CHAIR. As mesmas regras de entrada e saída de RF02.04 e RF02.05 se aplicam, inclusive o bloqueio de novas entradas durante a aprovação da ata.",
+    "trigger": "Reuniões → cartão da reunião → Presença → Registrar entrada/saída/retorno deste participante",
+    "pre": "Sessão do presidente; reunião em andamento; convidado com convite aceito.",
+    "steps": [
+      "O presidente toca o botão na linha do convidado; MeetingCard chama meetingRequest(\"/:id/attendance/:userId\", \"PATCH\", { action }).",
+      "routes/meetings.js confere o horário e, como há participantId, exige que o autor seja presidente (requireManager).",
+      "A rota grava a presença do convidado com recorded_by = presidente e method = CHAIR.",
+      "A tela atualiza a lista de presença."
+    ],
+    "exceptions": [
+      "Autor que não é presidente: HTTP 403. Fora do horário: HTTP 409.",
+      "Saída sem entrada: HTTP 409. Ata em aprovação: HTTP 409 para entrada."
+    ],
+    "data": "meeting_attendance do convidado: entered_at/left_at, recorded_by = presidente, method = CHAIR.",
+    "api": "PATCH /meetings/:meetingId/attendance/:participantId",
+    "sequence": "seq-presenca-presidente"
   },
   {
     "id": "RF02.06",
     "name": "Consultar e compartilhar lista de presença",
-    "actor": "Gestor atual ou convidado histórico",
-    "trigger": "Reuniões → lista e Gerar / compartilhar lista de presença",
-    "pre": "Acesso à reunião por gestão ou convite, inclusive histórico.",
-    "steps": [
-      "Consultar lista atualizada pela API.",
-      "Exibir convidados, situação do convite, entrada, saída e ausências.",
-      "Contar presentes apenas com entered_at registrado.",
-      "Gerar texto e abrir compartilhamento do SO ou prévia copiável."
+    "actor": "Presidente da comissão",
+    "actors": [
+      "Presidente da comissão",
+      "Convidado da reunião"
     ],
-    "exceptions": "Convite aceito sozinho não significa presença. Falha de rede não é lista recém-confirmada. Compartilhar texto não cria assinatura digital.",
-    "data": "Leitura de meeting_invitations, meeting_attendance e users; sem nova tabela de relatório.",
+    "useCaseDiagram": "uc-reunioes",
+    "requirement": "O sistema deve exibir ao presidente e aos convidados da reunião a lista de presença com todos os convidados, a situação de cada convite e os horários de entrada e saída, e permitir gerar a versão atualizada pelo servidor e compartilhá-la como texto pelo menu de compartilhamento do aparelho (ou copiá-la da tela quando o compartilhamento não estiver disponível). Pessoas sem convite e sem papel de presidente devem ser impedidas.",
+    "trigger": "Reuniões → cartão da reunião → Presença → Gerar / compartilhar lista de presença",
+    "pre": "Sessão de presidente ou convidado da reunião.",
+    "steps": [
+      "O usuário toca Gerar / compartilhar; MeetingCard.generateAttendance() chama App.generateMeetingAttendance().",
+      "fetchMeetingAttendanceWithApi() envia GET /api/meetings/:id/attendance.",
+      "routes/meetings.js confere presidente ou convite e devolve convidados com nome, e-mail, situação do convite, entrada e saída.",
+      "services/meetings.buildAttendanceText() monta o texto, exibido na tela e enviado ao menu de compartilhamento."
+    ],
+    "exceptions": [
+      "Sem convite e sem papel de presidente: HTTP 403.",
+      "Compartilhamento cancelado ou indisponível: o texto fica visível para copiar."
+    ],
+    "data": "Somente leitura.",
     "api": "GET /meetings/:meetingId/attendance",
-    "sequence": "seq-presenca"
+    "sequence": "seq-lista-presenca"
+  },
+  {
+    "id": "RF03.11",
+    "name": "Exportar lista de presença em PDF",
+    "actor": "Presidente da comissão",
+    "actors": [
+      "Presidente da comissão",
+      "Convidado da reunião"
+    ],
+    "useCaseDiagram": "uc-reunioes",
+    "requirement": "O sistema deve gerar no servidor um PDF da lista de presença com título, organização, comissão e horários da reunião e, para cada convidado, o nome, a situação do convite e os horários de entrada e saída, disponível ao presidente, aos convidados e aos membros aprovados da organização. O download deve ser aberto no navegador por meio de um ticket vinculado à sessão e ao endereço do PDF, válido por 60 segundos, e não deve ser armazenado em cache.",
+    "trigger": "Reuniões → cartão da reunião → Arquivos → Baixar lista de presença em PDF",
+    "pre": "Sessão válida com acesso à reunião.",
+    "steps": [
+      "O usuário toca Baixar lista; MeetingResources.open(\"/attendance/pdf\") chama api.authorizePdfDownload(url).",
+      "authorizePdfDownload() envia POST /api/auth/download-ticket com o caminho; a API grava o hash do ticket com validade de 60 s.",
+      "O aplicativo abre o navegador com ?download=ticket; security.authenticate() aceita o ticket para aquele caminho.",
+      "routes/meetings.js confere o acesso (requireMeetingAccess), lê os dados e services/attendancePdf.generateAttendancePdf() gera o arquivo."
+    ],
+    "exceptions": [
+      "Sem acesso à reunião: HTTP 403. Ticket expirado ou de outro caminho: HTTP 401 \"Link expirado. Gere o PDF novamente.\""
+    ],
+    "data": "download_tickets: token_hash, session_hash, path, expires_at. O PDF não é gravado no banco.",
+    "api": "POST /auth/download-ticket; GET /meetings/:meetingId/attendance/pdf",
+    "sequence": "seq-presenca-pdf"
+  },
+  {
+    "id": "RF03.08",
+    "name": "Compartilhar anexos da reunião",
+    "actor": "Presidente da comissão",
+    "actors": [
+      "Presidente da comissão",
+      "Convidado da reunião"
+    ],
+    "useCaseDiagram": "uc-reunioes",
+    "requirement": "O sistema deve permitir que o presidente anexe à reunião até 10 arquivos dos tipos PDF, PNG, JPEG ou TXT, com no máximo 5 MB cada e nome de até 160 caracteres sem barras ou caracteres de controle, conferindo o tipo pelo conteúdo do arquivo (assinatura do PDF, PNG e JPEG). O sistema deve listar os anexos com nome e tamanho a presidente, convidados e membros aprovados da organização e permitir que baixem cada arquivo por ticket temporário de 60 segundos.",
+    "trigger": "Reuniões → cartão da reunião → Arquivos → Anexar PDF, imagem ou texto / tocar no arquivo",
+    "pre": "Sessão válida; para anexar, ser presidente; build com expo-document-picker e expo-file-system.",
+    "steps": [
+      "O presidente toca Anexar; MeetingResources.upload() abre DocumentPicker.getDocumentAsync() e lê o arquivo em base64 (File.base64() ou arrayBuffer na web), recusando mais de 5 MB.",
+      "meetingRequest(\"/:id/attachments\", \"POST\", { name, mimeType, base64 }) envia o arquivo.",
+      "routes/meetings.js confere presidente, tipo, tamanho, assinatura do conteúdo e o limite de 10 anexos, e grava o arquivo.",
+      "Para baixar, MeetingResources.open() obtém ticket (authorizePdfDownload) e abre GET /meetings/:id/attachments/:attachmentId?download=ticket."
+    ],
+    "exceptions": [
+      "Tipo, nome ou base64 inválido: HTTP 400. Arquivo vazio ou maior que 5 MB: HTTP 400.",
+      "Conteúdo que não corresponde ao tipo: HTTP 400. Décimo primeiro anexo: HTTP 409.",
+      "Usuário que não é presidente tentando anexar: HTTP 403. Sem acesso à reunião: HTTP 403. Anexo inexistente: HTTP 404."
+    ],
+    "data": "meeting_attachments: meeting_id, name, mime_type, content (bytea), created_by.",
+    "api": "GET e POST /meetings/:meetingId/attachments; GET /meetings/:meetingId/attachments/:attachmentId",
+    "sequence": "seq-anexos"
   },
   {
     "id": "RF02.07",
-    "name": "Criar ou corrigir ata",
-    "actor": "Gestor atual",
-    "trigger": "Reuniões → Discussões e decisões → Salvar rascunho da ata ou Salvar correção da ata",
-    "pre": "Gestor autorizado; ata não aprovada.",
-    "steps": [
-      "Preencher texto não vazio até 50.000 caracteres.",
-      "Enviar salvamento.",
-      "API bloqueia reunião/ata e grava DRAFT.",
-      "Se corrigir revisão/rejeição, gerar nova versão, limpar decisões/conjunto de aprovadores e exigir nova submissão."
+    "name": "Redigir ou corrigir a ata",
+    "actor": "Presidente da comissão",
+    "actors": [
+      "Presidente da comissão"
     ],
-    "exceptions": "APPROVED não pode ser alterada. Falha de envio preserva o texto local do formulário para nova tentativa, mas não o declara salvo no banco. Não há histórico completo dos conteúdos substituídos.",
-    "data": "meeting_minutes e remoção das decisões substituídas em meeting_minutes_approvals.",
+    "useCaseDiagram": "uc-atas-votacoes",
+    "requirement": "O sistema deve permitir que o presidente escreva e salve o texto da ata da reunião, com 1 a 50.000 caracteres, na situação Rascunho (DRAFT). Salvar o mesmo texto de um rascunho não deve criar nova versão. Ao salvar uma correção de ata Em aprovação ou Reprovada, o sistema deve incrementar a versão, apagar as decisões da versão anterior, limpar a lista de aprovadores e voltar a situação para Rascunho. Uma ata aprovada não pode ser alterada.",
+    "trigger": "Reuniões → cartão da reunião → Ata → Salvar ata",
+    "pre": "Sessão do presidente da comissão.",
+    "steps": [
+      "O presidente digita o texto; MeetingCard.saveMinutes() impede texto vazio e chama App.saveMeetingMinutes().",
+      "saveMeetingMinutesWithApi() envia POST /api/meetings/:id/minutes.",
+      "routes/meetings.js bloqueia a reunião, exige presidente (requireManager) e lê a ata atual.",
+      "A rota grava a ata com INSERT ... ON CONFLICT (meeting_id) DO UPDATE (nova versão quando já existia) e apaga as decisões anteriores.",
+      "App.storeMeetingMinutes() substitui a ata exibida."
+    ],
+    "exceptions": [
+      "Texto vazio ou acima de 50.000 caracteres: HTTP 400.",
+      "Ata aprovada: HTTP 409 \"A ata aprovada não pode ser alterada.\"",
+      "Usuário que não é presidente: HTTP 403. Sem conexão: o texto permanece na tela para nova tentativa."
+    ],
+    "data": "meeting_minutes: content, status = DRAFT, version (+1 em correção), required_approver_ids vazio, updated_by; meeting_minutes_approvals da ata removidas.",
     "api": "POST /meetings/:meetingId/minutes",
     "sequence": "seq-ata"
   },
   {
     "id": "RF02.08",
-    "name": "Submeter ata para aprovação",
-    "actor": "Gestor atual",
-    "trigger": "Reuniões → botão Enviar ata para aprovação",
-    "pre": "Ata DRAFT salva e pelo menos uma pessoa com entrada registrada.",
-    "steps": [
-      "Enviar submissão.",
-      "API bloqueia reunião/ata e fixa o conjunto de pessoas com entered_at no instante do envio.",
-      "Gravar required_approver_ids, status=IN_REVIEW e submitted_at.",
-      "Exigir decisão de cada pessoa desse conjunto, inclusive gestor presente e quem já saiu."
+    "name": "Enviar ata para aprovação",
+    "actor": "Presidente da comissão",
+    "actors": [
+      "Presidente da comissão"
     ],
-    "exceptions": "Sem presentes ou sem rascunho: 409. Não inclui ausentes. Novas entradas são bloqueadas durante revisão/após aprovação. Remover vínculo da comissão não remove a obrigação do aprovador fixado.",
-    "data": "meeting_minutes e conjunto UUID[]; sem tabela de snapshot completo de pessoas.",
+    "useCaseDiagram": "uc-atas-votacoes",
+    "requirement": "O sistema deve permitir que o presidente envie o rascunho salvo da ata para aprovação, após confirmação, somente quando houver pelo menos um participante com entrada registrada. No envio, o sistema deve congelar como aprovadores todas as pessoas com entrada registrada naquele instante (inclusive o presidente, se estiver presente), mudar a situação para Em aprovação (IN_REVIEW), registrar a data do envio e bloquear novas entradas na reunião enquanto a ata estiver em aprovação ou aprovada.",
+    "trigger": "Reuniões → cartão da reunião → Ata → Enviar para aprovação → Enviar",
+    "pre": "Ata em Rascunho salva (RF02.07); pelo menos uma entrada registrada.",
+    "steps": [
+      "O presidente toca Enviar para aprovação; MeetingCard.confirmSubmission() explica as consequências e, confirmado, chama App.submitMeetingMinutes().",
+      "submitMeetingMinutesWithApi() envia POST /api/meetings/:id/minutes/submit.",
+      "routes/meetings.js bloqueia a reunião, exige presidente e situação DRAFT e lê as entradas registradas.",
+      "A rota bloqueia as contas dos presentes (FOR KEY SHARE) para que não sejam excluídas e grava IN_REVIEW, required_approver_ids e submitted_at.",
+      "App.storeMeetingMinutes() atualiza a ata e informa que todos os presentes devem aprovar."
+    ],
+    "exceptions": [
+      "Ata inexistente: HTTP 404. Ata que não está em Rascunho: HTTP 409.",
+      "Nenhuma entrada registrada: HTTP 409. Lista de presentes alterada durante o envio: HTTP 409.",
+      "Usuário que não é presidente: HTTP 403."
+    ],
+    "data": "meeting_minutes.status = IN_REVIEW, required_approver_ids = ids dos presentes, submitted_at, updated_by.",
     "api": "POST /meetings/:meetingId/minutes/submit",
     "sequence": "seq-ata"
   },
   {
     "id": "RF02.09",
-    "name": "Aprovar ou solicitar correção da versão da ata",
-    "actor": "Aprovador fixado na submissão",
-    "trigger": "Reuniões → leitura da versão → campo Comentário (opcional) → Aprovar ata / Rejeitar ata",
-    "pre": "Ata IN_REVIEW e ator incluído em required_approver_ids.",
-    "steps": [
-      "Ler texto e versão atual; selecionar decisão.",
-      "Enviar version, decision e comentário quando rejeitar.",
-      "API bloqueia a reunião, verifica versão e elegibilidade e grava a decisão atual.",
-      "Rejeição muda para REJECTED; unanimidade APPROVED fixa approved_at; antes disso permanece em revisão."
+    "name": "Aprovar ou reprovar a versão da ata",
+    "actor": "Aprovador da ata",
+    "actors": [
+      "Aprovador da ata"
     ],
-    "exceptions": "Versão antiga/estado incompatível: 409; pessoa não fixada: 403; rejeição sem comentário é inválida. Cargo de coordenador não equivale a aprovação automática. Uma decisão atual por usuário/ata, sem histórico completo dos votos substituídos.",
-    "data": "meeting_minutes_approvals e meeting_minutes.status/approved_at.",
+    "useCaseDiagram": "uc-atas-votacoes",
+    "requirement": "O sistema deve permitir que cada aprovador congelado no envio aprove ou reprove a versão atual da ata em aprovação, após confirmação, com comentário opcional de até 2.000 caracteres, informando a versão lida. Uma reprovação deve mudar a situação para Reprovada (REJECTED) imediatamente; quando todos os aprovadores tiverem aprovado a mesma versão, a situação deve mudar para Aprovada (APPROVED) com a data da aprovação. O sistema deve recusar decisões sobre versão desatualizada, sobre ata que não está em aprovação e de quem não é aprovador, inclusive do presidente que não estava presente.",
+    "trigger": "Reuniões → cartão da reunião → Ata → Aprovar ata / Rejeitar ata → Confirmar",
+    "pre": "Ata IN_REVIEW; usuário em required_approver_ids.",
+    "steps": [
+      "O aprovador lê a ata, opcionalmente comenta e toca Aprovar ou Rejeitar; MeetingCard.confirmDecision() pede confirmação e chama App.approveMeetingMinutes() com a versão exibida.",
+      "approveMeetingMinutesWithApi() envia PATCH /api/meetings/:id/minutes/approval.",
+      "routes/meetings.js bloqueia a reunião, confere versão, situação e se o usuário é aprovador.",
+      "A rota grava ou substitui a decisão da pessoa, conta as aprovações da versão e recalcula a situação (APPROVED, REJECTED ou IN_REVIEW).",
+      "O aplicativo atualiza a ata e as decisões exibidas."
+    ],
+    "exceptions": [
+      "Decisão inválida ou comentário acima de 2.000 caracteres: HTTP 400. Versão ausente: HTTP 400.",
+      "Versão desatualizada ou ata fora de aprovação: HTTP 409. Usuário que não é aprovador: HTTP 403.",
+      "Reprovação: o presidente corrige (RF02.07, nova versão) e reenvia (RF02.08)."
+    ],
+    "data": "meeting_minutes_approvals: minutes_id, user_id, version, decision, comment, decided_at; meeting_minutes.status e approved_at.",
     "api": "PATCH /meetings/:meetingId/minutes/approval",
     "sequence": "seq-ata"
   },
   {
     "id": "RF02.10",
-    "name": "Gerar PDF da ata salva",
-    "actor": "Gestor atual ou convidado histórico",
-    "trigger": "Reuniões → Gerar ata em PDF",
-    "pre": "Ata salva; formulário sem alterações locais pendentes; versão atual.",
-    "steps": [
-      "Acionar exportação; app faz HEAD autenticado e confere MIME/versão.",
-      "Solicitar ticket de download limitado à rota/sessão por 60 segundos.",
-      "Abrir navegador com URL do PDF, versão, fuso e ticket.",
-      "API revalida sessão/acesso/versão e gera PDF em memória com dados atuais.",
-      "Exibir rascunho/revisão/rejeição como documento não final; ata aprovada é identificada como aprovada."
+    "name": "Gerar PDF da ata",
+    "actor": "Presidente da comissão",
+    "actors": [
+      "Presidente da comissão",
+      "Convidado da reunião"
     ],
-    "exceptions": "Sem acesso: 403; sem ata: 404; versão antiga: 409; ticket inválido/expirado: 401. Ticket pode ser reutilizado na mesma rota até expirar; não é de uso único. PDF não altera votos/situação e não contém assinatura digital.",
-    "data": "Leitura das tabelas de reunião/ata/presença/decisões; download_tickets para autorização temporária; PDF não é armazenado no banco.",
+    "useCaseDiagram": "uc-atas-votacoes",
+    "requirement": "O sistema deve gerar no servidor o PDF da versão salva da ata, contendo reunião (título, pauta e horários), comissão, organização, autor e último editor, versão, situação, presentes com horários e decisões dos aprovadores, com datas no fuso horário do aparelho (padrão America/Sao_Paulo). O PDF deve estar disponível ao presidente e aos convidados, ser gerado somente se a versão pedida for a atual, identificar atas não aprovadas como documento não final e ser aberto no navegador por ticket vinculado à sessão e válido por 60 segundos.",
+    "trigger": "Reuniões → cartão da reunião → Ata → Exportar PDF",
+    "pre": "Ata salva e sem alterações pendentes na tela.",
+    "steps": [
+      "O usuário toca Exportar PDF; MeetingCard.exportMinutesPdf() chama services/meetingMinutesPdf.prepareMinutesPdf(), que monta a URL (buildMinutesPdfUrl) e faz HEAD autenticado.",
+      "A rota HEAD /meetings/:id/minutes/pdf confere acesso, existência e versão e responde só com cabeçalhos.",
+      "authorizePdfDownload() obtém o ticket (POST /auth/download-ticket) e o aplicativo abre o navegador com a URL e o ticket.",
+      "A rota GET lê os dados da ata, libera a transação e chama services/meetingMinutesPdf.generateMeetingMinutesPdf() no backend."
+    ],
+    "exceptions": [
+      "Sem acesso: HTTP 403. Ata inexistente: HTTP 404. Versão desatualizada: HTTP 409 (STALE_VERSION).",
+      "Fuso horário inválido: HTTP 400. Ticket expirado: HTTP 401.",
+      "O PDF não contém assinatura digital e não altera a ata."
+    ],
+    "data": "download_tickets temporário; o PDF não é gravado no banco.",
     "api": "HEAD/GET /meetings/:meetingId/minutes/pdf; POST /auth/download-ticket",
     "sequence": "seq-pdf"
   },
   {
     "id": "RF03.01",
-    "name": "Abrir votação independente da ata",
-    "actor": "Coordenador ou proprietário",
-    "trigger": "Reunião → Votações → Abrir votação",
-    "pre": "Sessão válida, gestão da reunião e ao menos uma entrada registrada.",
-    "steps": [
-      "Preencher pergunta e de duas a oito opções distintas.",
-      "POST cria votação e opções na mesma transação.",
-      "Atualizar a apuração pelo snapshot autorizado."
+    "name": "Abrir votação",
+    "actor": "Presidente da comissão",
+    "actors": [
+      "Presidente da comissão"
     ],
-    "exceptions": "Pergunta vazia, opção duplicada/inválida: 400; não gestor: 403; sem presentes: 409.",
-    "data": "meeting_votes e meeting_vote_options; status OPEN.",
+    "useCaseDiagram": "uc-atas-votacoes",
+    "requirement": "O sistema deve permitir que o presidente abra uma votação na reunião, somente depois de haver pelo menos uma entrada registrada, informando uma pergunta (até 500 caracteres), de 2 a 8 propostas diferentes entre si (até 160 caracteres cada, uma por linha), a identificação dos votos — aberta (PUBLIC: os nomes aparecem com a escolha) ou fechada (SECRET: só a contagem) — e se os resultados ficam ocultos até o encerramento. O sistema deve acrescentar automaticamente as escolhas \"Em branco\" e \"Nulo\" ao final, recusar essas palavras como propostas e manter a configuração imutável. A votação é independente da aprovação da ata.",
+    "trigger": "Reuniões → cartão da reunião → Votações → Pergunta, Opções, Identificação, Resultados → Abrir votação",
+    "pre": "Sessão do presidente; pelo menos uma entrada registrada.",
+    "steps": [
+      "O presidente preenche o formulário; MeetingCard.openVote() separa as opções por linha e chama App.createMeetingVote() com { visibility, hideResults }.",
+      "createMeetingVoteWithApi() envia POST /api/meetings/:id/votes.",
+      "routes/meetings.js valida pergunta, opções e configuração, bloqueia a reunião, exige presidente e confere a presença.",
+      "A rota insere a votação OPEN e as opções numeradas (propostas como OPTION, depois BLANK e NULL).",
+      "App.js sincroniza para exibir a votação a todos."
+    ],
+    "exceptions": [
+      "Pergunta vazia, menos de 2 ou mais de 8 propostas, propostas repetidas ou longas: HTTP 400.",
+      "\"Em branco\" ou \"Nulo\" como proposta: HTTP 400. Identificação ou exibição inválida: HTTP 400.",
+      "Nenhuma entrada registrada: HTTP 409. Usuário que não é presidente: HTTP 403."
+    ],
+    "data": "meeting_votes: question, status = OPEN, visibility, hide_results, created_by; meeting_vote_options: label, position, kind.",
     "api": "POST /meetings/:meetingId/votes",
     "sequence": "seq-votacoes"
   },
   {
     "id": "RF03.02",
-    "name": "Votar ou alterar a opção",
-    "actor": "Participante com entrada registrada",
-    "trigger": "Reunião → Votações → opção",
-    "pre": "Votação OPEN e presença registrada.",
-    "steps": [
-      "Selecionar uma opção.",
-      "Servidor usa a identidade da sessão e verifica a presença.",
-      "Inserir ou atualizar o voto único e sincronizar a contagem."
+    "name": "Votar ou alterar o voto",
+    "actor": "Participante da reunião",
+    "actors": [
+      "Participante da reunião"
     ],
-    "exceptions": "Sem presença: 403; encerrada: 409; opção de outra votação: 400.",
-    "data": "meeting_vote_ballots; UNIQUE(vote_id,user_id).",
+    "useCaseDiagram": "uc-atas-votacoes",
+    "requirement": "O sistema deve permitir que o participante com entrada registrada escolha uma única opção (inclusive Em branco ou Nulo) em cada votação aberta e altere a escolha enquanto a votação estiver aberta, mantendo um voto por pessoa e votação. O participante deve sempre ver o próprio voto; a contagem por opção deve ser exibida durante a votação somente se os resultados não estiverem ocultos, e os nomes dos votantes somente em votação aberta (PUBLIC) com resultados visíveis.",
+    "trigger": "Reuniões → cartão da reunião → Votações → tocar na opção",
+    "pre": "Votação OPEN; entrada registrada na reunião.",
+    "steps": [
+      "O participante toca uma opção; MeetingCard.perform(\"ballot\") chama App.castMeetingVote().",
+      "castMeetingVoteWithApi() envia POST /api/meetings/:id/votes/:voteId/ballot.",
+      "routes/meetings.js bloqueia a reunião e a votação, confere a situação OPEN e a entrada registrada.",
+      "A rota grava o voto com INSERT ... ON CONFLICT (vote_id, user_id) DO UPDATE, garantindo que a opção pertence à votação.",
+      "App.js sincroniza; services/voteResults.loadVoteResults() aplica as regras de visibilidade na apuração devolvida."
+    ],
+    "exceptions": [
+      "Votação encerrada: HTTP 409. Sem entrada registrada: HTTP 403.",
+      "Opção de outra votação ou ausente: HTTP 400. Votação inexistente: HTTP 404."
+    ],
+    "data": "meeting_vote_ballots: vote_id, option_id, user_id, cast_at (um por pessoa e votação).",
     "api": "POST /meetings/:meetingId/votes/:voteId/ballot",
     "sequence": "seq-votacoes"
   },
   {
     "id": "RF03.03",
     "name": "Encerrar votação",
-    "actor": "Coordenador ou proprietário",
-    "trigger": "Reunião → Votações → Encerrar votação → confirmação",
-    "pre": "Gestor autenticado e votação aberta.",
-    "steps": [
-      "Confirmar encerramento.",
-      "Servidor bloqueia a reunião e grava CLOSED e closed_at."
+    "actor": "Presidente da comissão",
+    "actors": [
+      "Presidente da comissão"
     ],
-    "exceptions": "Não gestor: 403; já encerrada: 409.",
-    "data": "meeting_votes.status e closed_at; apuração fica imutável.",
+    "useCaseDiagram": "uc-atas-votacoes",
+    "requirement": "O sistema deve permitir que o presidente encerre uma votação aberta, após confirmação, registrando a data de encerramento. Depois de encerrada, nenhum voto pode ser registrado ou alterado, os resultados ocultos passam a ser exibidos e o resultado permanece disponível para consulta e no relatório de resultados (RF03.12).",
+    "trigger": "Reuniões → cartão da reunião → Votações → Encerrar votação → Encerrar",
+    "pre": "Sessão do presidente; votação OPEN.",
+    "steps": [
+      "O presidente toca Encerrar votação e confirma; MeetingCard chama App.closeMeetingVote().",
+      "closeMeetingVoteWithApi() envia PATCH /api/meetings/:id/votes/:voteId/close.",
+      "routes/meetings.js exige presidente e atualiza a votação para CLOSED somente se ainda estiver OPEN.",
+      "App.js sincroniza a apuração final."
+    ],
+    "exceptions": [
+      "Votação inexistente ou já encerrada: HTTP 409. Usuário que não é presidente: HTTP 403."
+    ],
+    "data": "meeting_votes.status = CLOSED e closed_at.",
     "api": "PATCH /meetings/:meetingId/votes/:voteId/close",
     "sequence": "seq-votacoes"
   },
   {
+    "id": "RF03.12",
+    "name": "Gerar relatório de resultados da reunião",
+    "actor": "Presidente da comissão",
+    "actors": [
+      "Presidente da comissão",
+      "Convidado da reunião"
+    ],
+    "useCaseDiagram": "uc-atas-votacoes",
+    "requirement": "O sistema deve gerar, para o presidente e os convidados, um relatório da reunião com título, pauta, horários, comissão, organização, quantidade de presentes, texto, situação e versão da ata e a apuração de cada votação (pergunta, situação, contagem por opção e, em votação aberta, os votos identificados), respeitando as mesmas regras de visibilidade de RF03.02 e identificando apurações ainda em andamento como parciais. O relatório deve ser exibido como texto para copiar e enviado ao menu de compartilhamento do aparelho, sem ser armazenado em cache.",
+    "trigger": "Reuniões → cartão da reunião → Votações → Gerar relatório de resultados",
+    "pre": "Sessão de presidente ou convidado da reunião.",
+    "steps": [
+      "O usuário toca Gerar relatório; MeetingCard.generateResultsReport() chama meetingRequest(\"/:id/results/report\").",
+      "routes/meetings.js confere presidente ou convite e lê reunião, presença e ata.",
+      "services/voteResults.loadVoteResults() devolve votações, opções, contagens e votos públicos já filtrados pela visibilidade.",
+      "services/meetingResults.buildMeetingResultsText() monta o texto, exibido e compartilhado."
+    ],
+    "exceptions": [
+      "Sem convite e sem papel de presidente: HTTP 403. Reunião inexistente: HTTP 404.",
+      "Compartilhamento indisponível: o texto fica na tela para copiar."
+    ],
+    "data": "Somente leitura (Cache-Control: private, no-store).",
+    "api": "GET /meetings/:meetingId/results/report",
+    "sequence": "seq-resultados"
+  },
+  {
     "id": "RF03.04",
-    "name": "Consultar relatório individual",
+    "name": "Consultar relatório individual de participação",
     "actor": "Usuário autenticado",
-    "trigger": "Meu relatório → Atualizar relatório",
+    "actors": [
+      "Usuário autenticado"
+    ],
+    "useCaseDiagram": "uc-consultas",
+    "requirement": "O sistema deve exibir ao usuário autenticado um relatório individual com: as organizações a que pertence e o papel em cada uma (proprietário, membro ou coordenador); as comissões de que participa e o papel (integrante ou coordenador); e as reuniões em que teve entrada registrada, com título, organização, comissão, início e término previstos, horários de entrada e saída e situação da ata, da mais recente para a mais antiga. O relatório deve usar somente a identidade da sessão, não incluir reuniões em que a pessoa apenas foi convidada e poder ser atualizado e compartilhado como texto.",
+    "trigger": "Menu → Relatório → Atualizar relatório / Compartilhar relatório",
     "pre": "Sessão válida.",
     "steps": [
-      "Consultar o endpoint sem enviar outra identidade.",
-      "Filtrar attendance.user_id pela sessão e entered_at não nulo.",
-      "Exibir reuniões, organizações, comissões, presença e situação de ata."
+      "Ao abrir a tela, MeetingParticipationScreen.refresh() chama fetchMeetingParticipationReportWithApi() → GET /api/meetings/participation/report.",
+      "routes/meetings.js executa em paralelo três consultas filtradas por req.auth.id: organizações, comissões e reuniões com entrada registrada.",
+      "A tela exibe as três seções com horários no fuso do aparelho.",
+      "Compartilhar: services/participationReport.buildParticipationReportText() monta o texto e o envia a Share.share() (ou navigator.share/área de transferência na web)."
     ],
-    "exceptions": "Sem sessão: 401; falha de rede exibida na tela; convite sem entrada não compõe relatório.",
-    "data": "Consulta de meeting_attendance, meetings, commissions, organizations e meeting_minutes.",
+    "exceptions": [
+      "Sem participação: cada seção exibe \"Nenhuma\".",
+      "Falha do servidor: HTTP 500 e a tela mostra a mensagem, mantendo o botão Atualizar."
+    ],
+    "data": "Somente leitura.",
     "api": "GET /meetings/participation/report",
     "sequence": "seq-relatorio-participacao"
   },
   {
     "id": "RF03.05",
-    "name": "Consultar manual digital",
+    "name": "Consultar manual do usuário",
     "actor": "Usuário autenticado",
-    "trigger": "Manual na navegação",
-    "pre": "Aplicativo aberto.",
-    "steps": [
-      "Abrir Manual.",
-      "Renderizar instruções locais de acesso, organizações, comissão, reunião, presença, arquivos, votação, atas e relatório."
+    "actors": [
+      "Usuário autenticado"
     ],
-    "exceptions": "Consulta do conteúdo não depende da API.",
-    "data": "Conteúdo empacotado em ManualScreen.js.",
-    "api": "Sem endpoint; ManualScreen()",
+    "useCaseDiagram": "uc-consultas",
+    "requirement": "O sistema deve disponibilizar, na aba Manual, um manual de utilização embutido no aplicativo, consultável sem conexão com a API, com introdução, descrição dos perfis de usuário, capítulos com passo a passo (criar conta e entrar; perfil e preferências; participar de uma organização; cadastrar e administrar a organização; comissões; agendar e editar reuniões; convite e presença; arquivos e lista de presença; votações; ata; relatório individual; administração do sistema), perguntas frequentes e glossário, cada parte expansível ao toque. O mesmo conteúdo deve poder ser exportado para o documento do manual (docs/guias/MANUAL_DO_USUARIO.md).",
+    "trigger": "Menu → Manual → tocar no capítulo, em Perguntas frequentes ou Glossário",
+    "pre": "Sessão aberta no aplicativo (o conteúdo não depende da API).",
+    "steps": [
+      "O usuário toca Manual; NavigationTabs chama onOpenManual e App.js mostra ManualScreen.",
+      "ManualScreen lê USER_MANUAL de constants/userManual.js e exibe introdução, perfis e a lista de capítulos.",
+      "Ao tocar um capítulo, ManualScreen.toggle(id) expande apenas aquele item.",
+      "Para atualizar o documento do repositório, o comando npm run manual (scripts/export-manual.js) gera o Markdown a partir da mesma constante."
+    ],
+    "exceptions": [
+      "Sem conexão: o manual continua disponível, pois está no pacote do aplicativo."
+    ],
+    "data": "Somente leitura.",
+    "api": "Sem endpoint (conteúdo local em constants/userManual.js)",
     "sequence": "seq-manual-consulta"
   },
   {
-    "id": "RF03.06",
-    "name": "Editar reunião futura",
-    "actor": "Coordenador ou proprietário",
-    "trigger": "Abrir reunião → Editar agendamento → Salvar reunião",
-    "pre": "Reunião ainda não iniciada e sem presença.",
-    "steps": [
-      "Alterar título, período, pauta, local/detalhes e dia todo.",
-      "Validar todos os campos e exibir mensagens junto aos campos.",
-      "Atualizar a reunião em transação e solicitar nova confirmação aos convidados."
+    "id": "RF25",
+    "name": "Sincronizar os dados autorizados",
+    "actor": "Usuário autenticado",
+    "actors": [
+      "Usuário autenticado"
     ],
-    "exceptions": "Não gestor: 403; já iniciada/com presença: 409; datas inválidas/passadas: 400.",
-    "data": "meetings atualizada; convites voltam a INVITED, mantendo organizador aceito.",
-    "api": "PATCH /meetings/:meetingId",
-    "sequence": "seq-editar-reuniao"
+    "useCaseDiagram": "uc-consultas",
+    "requirement": "O sistema deve carregar do servidor, após o login e a cada ação que altera dados ou ao tocar Atualizar, um retrato dos dados que a pessoa pode ver: organizações próprias, vinculadas e o diretório de organizações aprovadas; solicitações próprias ou da organização que possui; comissões e integrantes dessas organizações; reuniões em que é convidada ou que gerencia, com convites, presença, atas, decisões, votações e o próprio voto; e as pessoas relacionadas. O administrador do sistema recebe todos os dados. O cache local deve guardar esse retrato sem senhas, tokens ou segredos e nunca substituir a autenticação no servidor.",
+    "trigger": "Login, botões Atualizar e conclusão de operações que alteram dados",
+    "pre": "Sessão válida.",
+    "steps": [
+      "App.js chama useSynpleData.syncWithRemote(), que confere o token (getSessionToken) e chama fetchRemoteData() → GET /api/sync.",
+      "security.authenticate() valida a sessão; routes/sync.js consulta as tabelas e aplica security.scopeSnapshot(snapshot, req.auth).",
+      "O hook grava os dados com removeCredentials() e marca o servidor como ONLINE.",
+      "services/storage.saveData() grava o JSON sanitizado em AsyncStorage (@synple:incremento-1)."
+    ],
+    "exceptions": [
+      "Sem token: nada é consultado. Servidor indisponível: os dados atuais permanecem e o estado passa a OFFLINE.",
+      "Sessão expirada: HTTP 401; a pessoa precisa entrar novamente."
+    ],
+    "data": "Somente leitura no servidor; cache local sanitizado atualizado.",
+    "api": "GET /sync",
+    "sequence": "seq-sincronizacao"
   },
   {
-    "id": "RF03.07",
-    "name": "Agendar por dias de calendário e informar local/detalhes",
-    "actor": "Coordenador ou proprietário",
-    "trigger": "Nova reunião → Dia todo, Início, Término, Local, Detalhes",
-    "pre": "Mesmo acesso de agendamento.",
-    "steps": [
-      "Escolher primeiro/último dia e ativar Dia todo, ou informar horas.",
-      "Converter dias em intervalo com término exclusivo na meia-noite seguinte no fuso do aparelho.",
-      "Preencher local até 300 e detalhes até 4000 caracteres opcionais."
+    "id": "RF15",
+    "name": "Consultar contadores administrativos",
+    "actor": "Administrador do sistema",
+    "actors": [
+      "Administrador do sistema"
     ],
-    "exceptions": "Início passado e intervalo inválido recusados; dia todo atual já iniciado não é novo agendamento futuro.",
-    "data": "meetings.all_day, location, details e timestamps ISO.",
-    "api": "POST /meetings ou PATCH /meetings/:meetingId",
-    "sequence": "seq-editar-reuniao"
+    "useCaseDiagram": "uc-consultas",
+    "requirement": "O sistema deve exibir ao administrador do sistema, na tela Sistema, um relatório resumido com a quantidade total de usuários, organizações, comissões e solicitações de ingresso pendentes, calculados a partir dos dados sincronizados sem filtro (RF25).",
+    "trigger": "Menu do administrador → Sistema → Relatório resumido",
+    "pre": "Sessão SYSTEM_ADMIN.",
+    "steps": [
+      "App.js passa a SystemScreen os totais calculados dos dados sincronizados (usersCount, organizationsCount, commissionsCount, pendingRequestsCount).",
+      "SystemScreen exibe os quatro números no cartão Relatório resumido.",
+      "Os totais mudam após cada sincronização."
+    ],
+    "exceptions": [
+      "Sem conexão: são exibidos os totais da última sincronização."
+    ],
+    "data": "Somente leitura.",
+    "api": "GET /sync",
+    "sequence": "seq-sincronizacao"
   },
   {
-    "id": "RF03.08",
-    "name": "Compartilhar anexos com convidados",
-    "actor": "Gestor envia; convidados e gestor consultam",
-    "trigger": "Abrir reunião → Arquivos → Anexar / nome do arquivo",
-    "pre": "Sessão válida e acesso à reunião.",
-    "steps": [
-      "Selecionar PDF, PNG, JPEG ou TXT.",
-      "Enviar base64; servidor verifica tamanho, tipo, autoria e limite por reunião.",
-      "Convidado consulta metadados e baixa via ticket curto vinculado à rota e sessão."
+    "id": "RF14",
+    "name": "Consultar informações operacionais do servidor",
+    "actor": "Administrador do sistema",
+    "actors": [
+      "Administrador do sistema"
     ],
-    "exceptions": "Até 5 MB por arquivo e dez por reunião; outro usuário: 403; arquivo inválido: 400; ticket expirado: 401.",
-    "data": "meeting_attachments com BYTEA; conteúdo não compõe /sync.",
-    "api": "GET/POST /meetings/:meetingId/attachments; GET /meetings/:meetingId/attachments/:attachmentId",
-    "sequence": "seq-anexos"
+    "useCaseDiagram": "uc-consultas",
+    "requirement": "O sistema deve exibir ao administrador do sistema as informações reais do servidor em execução: nome e versão da API, versão do Node.js, horário de início e tempo online do processo, processo (PID, plataforma, arquitetura, se roda em container Docker ou máquina local, ambiente e porta), memória do host e da API, conexões (sessões ativas, conexões do banco e pool), quantidade e tamanho dos anexos e o banco (situação, nome, versão, horário e tempo de resposta). Usuários sem papel de administrador devem ser impedidos.",
+    "trigger": "Menu do administrador → Sistema (carregado ao abrir a tela)",
+    "pre": "Sessão SYSTEM_ADMIN.",
+    "steps": [
+      "SystemScreen chama fetchSystemInfo() → GET /api/system ao abrir.",
+      "security.adminOnly() exige SYSTEM_ADMIN; routes/system.js consulta o banco (NOW(), version(), sessões, anexos, conexões) e o processo (os, process).",
+      "SystemScreen exibe os dados no cartão Status do sistema."
+    ],
+    "exceptions": [
+      "Usuário sem papel de administrador: HTTP 403.",
+      "Servidor indisponível: a tela mostra \"Não foi possível consultar o estado real do servidor.\"",
+      "Contagem de conexões do banco indisponível no provedor: o campo aparece como \"—\"."
+    ],
+    "data": "Somente leitura.",
+    "api": "GET /system",
+    "sequence": "seq-sistema"
   },
   {
-    "id": "RF03.09",
-    "name": "Registrar presença por código temporário",
-    "actor": "Gestor emite; convidado aceito utiliza",
-    "trigger": "Arquivos → Gerar código / Entrada com código / Saída com código",
-    "pre": "Reunião em andamento; convite aceito; primeira entrada/saída.",
-    "steps": [
-      "Gestor gera código de seis dígitos válido por até dez minutos e nunca além do término.",
-      "Participante informa o código com sessão própria.",
-      "Servidor compara hash/validade e registra horário e ator."
+    "id": "RF16",
+    "name": "Verificar disponibilidade do servidor",
+    "actor": "Administrador do sistema",
+    "actors": [
+      "Administrador do sistema"
     ],
-    "exceptions": "Código inválido/expirado: 403; cinco tentativas por 15 minutos por endpoint/IP: 429; fora do período: 409.",
-    "data": "meeting_attendance_codes guarda SHA-256; meeting_attendance.method=CODE.",
-    "api": "POST /meetings/:meetingId/attendance-code; PATCH /meetings/:meetingId/attendance",
-    "sequence": "seq-presenca"
+    "useCaseDiagram": "uc-consultas",
+    "requirement": "O sistema deve permitir que o administrador do sistema verifique, a pedido, se a API e o banco de dados estão respondendo, exibindo o tempo online da API e a situação do banco e recarregando as informações operacionais (RF14). O botão deve ficar bloqueado até a resposta. O aplicativo não reinicia processos: reinício é tarefa operacional feita no Docker.",
+    "trigger": "Sistema → API / PostgreSQL → botão Verificar",
+    "pre": "Sessão SYSTEM_ADMIN.",
+    "steps": [
+      "O administrador toca Verificar; SystemScreen.run() bloqueia os botões e chama App.restartSubsystem().",
+      "App.restartSubsystem() chama fetchSystemInfo() → GET /api/system e mostra o alerta com tempo online e situação do banco.",
+      "App.js sincroniza os dados e SystemScreen recarrega os detalhes (loadDetails)."
+    ],
+    "exceptions": [
+      "Servidor indisponível: alerta \"Servidor indisponível\" com a mensagem do erro."
+    ],
+    "data": "Somente leitura.",
+    "api": "GET /system",
+    "sequence": "seq-sistema"
   },
   {
-    "id": "RF03.10",
-    "name": "Registrar entrada/saída de convidado pelo presidente",
-    "actor": "Coordenador ou proprietário",
-    "trigger": "Presença → Registrar entrada/saída deste participante",
-    "pre": "Gestor autenticado, convidado aceito e reunião em andamento.",
-    "steps": [
-      "Selecionar participante.",
-      "Servidor autoriza o gestor sem aceitar troca de identidade no JSON.",
-      "Registrar presença do alvo com recorded_by do gestor e method CHAIR."
+    "id": "RF17",
+    "name": "Consultar marcos de inicialização",
+    "actor": "Administrador do sistema",
+    "actors": [
+      "Administrador do sistema"
     ],
-    "exceptions": "Não gestor: 403; convite não aceito: 403; fora do horário ou saída sem entrada: 409; ata em revisão bloqueia novas entradas.",
-    "data": "meeting_attendance; recorded_by, method e horários do servidor.",
-    "api": "PATCH /meetings/:meetingId/attendance/:participantId",
-    "sequence": "seq-presenca"
-  },
-  {
-    "id": "RF03.11",
-    "name": "Exportar lista de presença em PDF",
-    "actor": "Convidado histórico ou gestor",
-    "trigger": "Arquivos → Baixar lista de presença em PDF",
-    "pre": "Sessão e acesso à reunião; não exige ata.",
+    "useCaseDiagram": "uc-consultas",
+    "requirement": "O sistema deve exibir ao administrador do sistema a data e hora em que a instalação foi inicializada (primeira aplicação da migração, gravada uma única vez em system_metadata) e a data e hora em que o processo atual da API foi iniciado, sem alterar esses valores em consultas ou reinícios.",
+    "trigger": "Sistema → Status do sistema",
+    "pre": "Sessão SYSTEM_ADMIN.",
     "steps": [
-      "Solicitar ticket de download.",
-      "Servidor confere novamente o acesso e consulta snapshot de convidados/presenças.",
-      "Gerar PDF com nomes, status, entradas, saídas e fuso."
+      "routes/sync.js devolve system.initializedAt lido de system_metadata; routes/system.js devolve startedAt e initializedAt.",
+      "SystemScreen exibe \"Inicializado em\" e \"Servidor iniciado em\" no fuso do aparelho."
     ],
-    "exceptions": "Sem acesso: 403; ticket expirado/rota diferente: 401; geração falha não indica sucesso.",
-    "data": "Consulta sem persistir PDF; fontes Unicode incorporadas.",
-    "api": "GET /meetings/:meetingId/attendance/pdf; POST /auth/download-ticket",
-    "sequence": "seq-presenca-pdf"
+    "exceptions": [
+      "Instalação antiga sem marco histórico: é exibida a data da primeira migração que criou o registro."
+    ],
+    "data": "Somente leitura.",
+    "api": "GET /system; GET /sync",
+    "sequence": "seq-sistema"
   }
 ]

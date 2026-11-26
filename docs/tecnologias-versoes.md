@@ -1,6 +1,6 @@
 # Tecnologias e versões — Synple
 
-Revisão: 30/10/2026. Faixas vêm dos manifests; versões resolvidas vêm dos lockfiles versionados. Não representam prova de instalação em outro PC.
+Revisão: 26/11/2026. Faixas vêm dos manifests; versões resolvidas vêm dos lockfiles versionados. Não representam prova de instalação em outro PC.
 
 ## mobile
 
@@ -9,17 +9,18 @@ Revisão: 30/10/2026. Faixas vêm dos manifests; versões resolvidas vêm dos lo
 | `@react-native-async-storage/async-storage` | `2.2.0` | `2.2.0` | Aplicação |
 | `@react-native-community/datetimepicker` | `9.2.1` | `9.2.1` | Aplicação |
 | `@react-native-google-signin/google-signin` | `^16.1.5` | `16.2.0` | Aplicação |
-| `expo` | `^58.0.23` | `58.0.23` | Aplicação |
-| `expo-auth-session` | `~58.0.17` | `58.0.17` | Aplicação |
+| `expo` | `~58.1.0` | `58.1.0` | Aplicação |
+| `expo-auth-session` | `~58.0.19` | `58.0.20` | Aplicação |
 | `expo-build-properties` | `~58.0.12` | `58.0.12` | Aplicação |
-| `expo-dev-client` | `~58.0.18` | `58.0.18` | Aplicação |
-| `expo-document-picker` | `~58.0.4` | `58.0.4` | Aplicação |
-| `expo-file-system` | `~58.0.13` | `58.0.13` | Aplicação |
-| `expo-local-authentication` | `~58.0.2` | `58.0.2` | Aplicação |
-| `expo-secure-store` | `~58.0.2` | `58.0.2` | Aplicação |
-| `expo-splash-screen` | `~58.0.13` | `58.0.13` | Aplicação |
-| `expo-status-bar` | `~58.0.4` | `58.0.4` | Aplicação |
-| `expo-web-browser` | `~58.0.7` | `58.0.7` | Aplicação |
+| `expo-dev-client` | `~58.0.21` | `58.0.22` | Aplicação |
+| `expo-document-picker` | `~58.0.5` | `58.0.5` | Aplicação |
+| `expo-file-system` | `~58.0.14` | `58.0.15` | Aplicação |
+| `expo-local-authentication` | `~58.0.3` | `58.0.3` | Aplicação |
+| `expo-secure-store` | `~58.0.3` | `58.0.3` | Aplicação |
+| `expo-splash-screen` | `~58.0.15` | `58.0.15` | Aplicação |
+| `expo-status-bar` | `~58.0.5` | `58.0.5` | Aplicação |
+| `expo-system-ui` | `~58.0.7` | `58.0.7` | Aplicação |
+| `expo-web-browser` | `~58.1.0` | `58.1.0` | Aplicação |
 | `react` | `^19.3.0` | `19.3.0` | Aplicação |
 | `react-dom` | `^19.3.0` | `19.3.0` | Aplicação |
 | `react-native` | `0.88.1` | `0.88.1` | Aplicação |

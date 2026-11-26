@@ -27,21 +27,21 @@ function publico(text) {
   ).join('')).join('\n').replace(/\n{3,}/g, '\n\n');
 }
 const pages = {
-  'Especificacao': 'docs/incremento-1-especificacao-completa.md',
-  'Reunioes-e-Atas': 'docs/INCREMENTO_2.md',
-  'Votacoes-Relatorio-e-Manual': 'docs/INCREMENTO_3.md',
+  'Especificacao': 'docs/ESPECIFICACAO.md',
   'Interface-e-UX': 'docs/INTERFACES.md',
   'Padroes-de-Codigo': 'docs/PADROES_DESENVOLVIMENTO.md',
   'Analise-de-Mercado': 'docs/Analise_de_Mercado.md',
   'Arquitetura-e-Tecnologias': 'docs/DOCUMENTACAO_SOFTWARE.md',
-  'Diagramas': 'docs/Diagramas/ENTREGA_DEFINITIVA/README.md',
+  'Diagramas': 'docs/Diagramas/README.md',
+  'Historico-da-Documentacao': 'docs/historico/README.md',
+  'Softwares-e-Licencas': 'docs/SOFTWARES_E_LICENCAS.md',
   'Dicionario-de-Classes': 'docs/dicionario-classes.md',
   'Dicionario-do-Banco': 'docs/dicionario-banco-dados.md',
   'Organizacao-do-Projeto': 'docs/ORGANIZACAO_DO_PROJETO.md',
   'Validacao-em-Aparelhos': 'docs/VALIDACAO_EM_APARELHOS.md',
   'Email-e-Recuperacao': 'docs/guias/EMAIL_RECOVERY_SETUP.md',
 };
-const base = `https://github.com/skzun/BRTPDS2/blob/${revision}/`;
+const base = `https://github.com/skzun/Synple/blob/${revision}/`;
 const pageForFile = new Map(Object.entries(pages).map(([page, file]) => [path.resolve(root, file), page]));
 const manifest = [];
 for (const [page, file] of Object.entries(pages)) {
@@ -89,7 +89,7 @@ for(const component of ['mobile','backend']) {
 const config=JSON.parse(fs.readFileSync(path.join(root,'Synple/mobile/app.json'),'utf8')).expo;
 versions+=`## Aplicativo e infraestrutura\n\nVersão Expo configurada: ${config.version}. Pacote Android: ${config.android.package}. Bundle iOS: ${config.ios.bundleIdentifier}. O Compose declara PostgreSQL 16; tags de imagem não fixam patch. O inicializador exige Node 22.13+. Os mínimos Android API 24/iOS 16.4 declarados em BuildProperties precisam ser conferidos na build gerada e não são garantia de compatibilidade de todos os módulos.\n`;
 fs.writeFileSync(path.join(target,'Versoes.md'),versions);
-fs.writeFileSync(path.join(target, 'Rastreabilidade.md'), '# Rastreabilidade dos requisitos\n\nOs requisitos e casos de uso são apresentados separadamente. Esta matriz relaciona os 49 requisitos às entradas, contratos e sequências do código de referência. As fichas completas estão na [especificação](Especificacao). Situações divergentes estão em [Estado atual](Estado-atual-e-pendencias).\n\n| ID | Requisito | Ator | Contrato | Sequência |\n| --- | --- | --- | --- | --- |\n'+requirements.map(r=>`| ${r.id} | ${r.name} | ${r.actor} | ${r.api.replaceAll('|','/')} | [${r.sequence}](${base}docs/Diagramas/ENTREGA_DEFINITIVA/fontes/${r.sequence}.puml) |`).join('\n')+'\n');
+fs.writeFileSync(path.join(target, 'Rastreabilidade.md'), '# Rastreabilidade dos requisitos\n\nOs requisitos e casos de uso são apresentados separadamente. Esta matriz relaciona os '+requirements.length+' requisitos às entradas, contratos e sequências do código de referência. As fichas completas estão na [especificação](Especificacao). Situações divergentes estão em [Estado atual](Estado-atual-e-pendencias).\n\n| ID | Requisito | Ator | Contrato | Sequência |\n| --- | --- | --- | --- | --- |\n'+requirements.map(r=>`| ${r.id} | ${r.name} | ${r.actor} | ${r.api.replaceAll('|','/')} | [${r.sequence}](${base}docs/Diagramas/ENTREGA_DEFINITIVA/renderizados/${r.sequence}.svg?raw=true) |`).join('\n')+'\n');
 fs.writeFileSync(path.join(target, 'fontes-documentais.json'), JSON.stringify({revision, pages:manifest},null,2)+'\n');
 let links=0;
 for(const file of fs.readdirSync(target).filter(f=>f.endsWith('.md'))) {
@@ -102,4 +102,4 @@ for(const file of fs.readdirSync(target).filter(f=>f.endsWith('.md'))) {
   links++;
  }
 }
-console.log(`${manifest.length+2} páginas geradas; ${links} links internos conferidos; 49 requisitos; código ${revision}.`);
+console.log(`${manifest.length+2} páginas geradas; ${links} links internos conferidos; ${requirements.length} requisitos; código ${revision}.`);

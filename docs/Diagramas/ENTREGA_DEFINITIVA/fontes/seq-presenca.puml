@@ -1,28 +1,58 @@
 @startuml
-!pragma layout smetana
+skinparam backgroundColor white
 skinparam shadowing false
-skinparam defaultFontSize 13
-title Presença própria, por código e por gestor
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 12
+skinparam ArrowColor #334155
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
+hide footbox
 autonumber
-actor "Usuário autenticado" as U
-participant "App / API cliente" as App
-participant "routes/meetings.js" as API
-database PostgreSQL as DB
-U -> App: confirmBiometric() ou código informado
-App -> API: PATCH /meetings/:meetingId/attendance[/:participantId]
-API -> API: getMeeting(client, meetingId, userId)
-API -> API: requireOngoing(meeting)
-opt registro por terceiro
- API -> API: requireManager(meetingDoAtor)
+title Registrar entrada, retorno e saída com biometria (RF02.04, RF02.05)
+actor "Convidado da reunião" as C
+participant "MeetingsScreen.js (MeetingCard)" as UI
+participant "App.js" as App
+participant "services/session.js" as Ses
+participant "Serviço biométrico do aparelho" as B
+participant "services/api.js" as Api
+participant "routes/meetings.js" as R
+database "PostgreSQL" as DB
+C -> UI : onPress("Registrar entrada" | "Registrar saída")
+UI -> UI : perform("attendance", () => onAttendance(meetingId, action))
+UI -> App : recordAttendance(meetingId, "ENTER" | "EXIT")
+App -> Ses : confirmBiometric()
+Ses -> B : LocalAuthentication.authenticateAsync({biometricsSecurityLevel: "strong"})
+alt biometria negada ou indisponível
+ App --> C : Alert("use o código da reunião ou peça o registro ao presidente")
+else autorizada
+ App -> Api : recordMeetingAttendanceWithApi(meetingId, activeUserId, action)
+ Api -> R : PATCH /api/meetings/:meetingId/attendance {action} (após authenticate e bindActor)
+ R -> DB : BEGIN
+ R -> R : getMeeting(client, meetingId, userId) (FOR UPDATE OF m)
+ R -> R : requireOngoing(meeting)
+ R --> Api : 409 fora do horário
+ R -> DB : SELECT 1 FROM meeting_invitations WHERE ... status = 'ACCEPTED'
+ R -> DB : SELECT 1 ... organização: proprietário ou acesso APPROVED
+ R --> Api : 403 sem convite aceito nem vínculo
+ R -> DB : SELECT ... FROM meeting_attendance WHERE meeting_id = $1 AND user_id = $2
+ alt ENTER
+  R -> DB : SELECT 1 FROM meeting_minutes WHERE status IN ('IN_REVIEW', 'APPROVED')
+  R --> Api : 409 ata em aprovação
+  alt já presente
+   R --> Api : 200 registro existente
+  else saiu antes (retorno)
+   R -> DB : UPDATE meeting_attendance SET left_at = NULL, recorded_by, method = 'SELF'
+  else primeira entrada
+   R -> DB : INSERT INTO meeting_attendance (meeting_id, user_id, entered_at = now(), recorded_by, method = 'SELF')
+  end
+ else EXIT
+  R -> DB : UPDATE meeting_attendance SET left_at = now() WHERE ... entered_at IS NOT NULL AND left_at IS NULL
+  R --> Api : 409 se não houver entrada aberta
+ end
+ R -> DB : COMMIT
+ R --> Api : 200 presença
+ Api --> App : {success, attendance}
+ App -> App : setData(meetingAttendance atualizado)
 end
-opt código informado
- API -> DB: query("SELECT 1 FROM meeting_attendance_codes WHERE ...", params)
-end
-API -> DB: query("SELECT 1 FROM meeting_invitations ...", params)
-alt entrada
- API -> DB: query("INSERT INTO meeting_attendance ...", params)
-else saída
- API -> DB: query("UPDATE meeting_attendance SET left_at=...", params)
-end
-API --> App: 200 presença / 403 acesso / 409 período ou estado
 @enduml

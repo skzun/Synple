@@ -1,59 +1,43 @@
-# Central de documentação — Synple
+# Documentação do Synple
 
-Organização revisada em 12/11/2026. Esta pasta `BRTPDS2/docs` é o ponto central dos documentos. Código, configurações de execução e arquivos de banco permanecem junto aos componentes que os utilizam.
+Revisão de 26/11/2026. Esta pasta é o único lugar da documentação. Os documentos estão em três grupos: **requisitos e modelos** (o que o sistema faz e como foi modelado), **guias** (como executar e usar) e **histórico** (versões e verificações anteriores, só para consulta).
 
-## Comece aqui
+## 1. Requisitos e modelos
+
+| Documento | Conteúdo |
+| --- | --- |
+| [Especificação de requisitos](ESPECIFICACAO.md) | Documento principal: atores, diagramas de casos de uso, os 50 requisitos funcionais declarativos e suas fichas, requisitos não funcionais, diagramas de sequência, rastreabilidade e limitações |
+| [Diagramas](Diagramas/README.md) | Catálogo com todas as imagens: casos de uso, sequência, classes, relacional e implantação ([pacote com fontes e manifesto](Diagramas/ENTREGA_DEFINITIVA/README.md)) |
+| [Dicionário de classes](dicionario-classes.md) | Classes, atributos e operações dos diagramas de classes |
+| [Dicionário de dados](dicionario-banco-dados.md) | Todas as tabelas, colunas, chaves, restrições e índices do PostgreSQL, extraídos do DDL atual |
+| [Arquitetura e contratos](DOCUMENTACAO_SOFTWARE.md) | Estrutura do código, contratos da API e decisões técnicas |
+| [Tecnologias e versões](tecnologias-versoes.md) | Dependências declaradas e resolvidas, plataformas suportadas |
+| [Softwares e licenças](SOFTWARES_E_LICENCAS.md) | Catálogo de todo software usado (bibliotecas, ferramentas, infraestrutura e serviços) e suas licenças |
+| [Interfaces](INTERFACES.md) e [padrões de desenvolvimento](PADROES_DESENVOLVIMENTO.md) | Regras de interface e de código |
+| [Análise de mercado](Analise_de_Mercado.md) | Contexto e concorrentes |
+
+## 2. Guias
 
 | Preciso de… | Documento |
 | --- | --- |
-| Iniciar em outro computador | [Como rodar com Docker e túneis](guias/COMO_RODAR_DOCKER.md) e [README do projeto](../README.md) |
-| Usar o aplicativo | [Manual do usuário](guias/MANUAL_DO_USUARIO.md) |
-| Encontrar um arquivo | [Mapa das pastas](ORGANIZACAO_DO_PROJETO.md) e [inventário completo](INVENTARIO_ARQUIVOS.md) |
-| Decidir o que excluir | [Revisão de limpeza — aguardando aprovação](REVISAO_DE_LIMPEZA.md) |
-| Conferir a entrega do incremento 3 | [Verificação dos slides e votação](VERIFICACAO_INCREMENTO_3.md), [estado da entrega](ENTREGA_INCREMENTO_3.md) e [testes em aparelhos](VALIDACAO_EM_APARELHOS.md) |
+| Executar em outro computador | [Como rodar com Docker e túneis](guias/COMO_RODAR_DOCKER.md) e [README do projeto](../README.md) |
+| Usar o aplicativo | [Manual do usuário](guias/MANUAL_DO_USUARIO.md) (mesmo conteúdo da aba Manual do app) |
+| Configurar Google e e-mail | [Login com Google](guias/LOGIN_COM_GOOGLE.md) e [SMTP e recuperação de senha](guias/EMAIL_RECOVERY_SETUP.md) |
+| Contas de demonstração | [Usuários de teste](usuarios-de-teste.md) |
+| Validar em aparelhos | [Validação em aparelhos](VALIDACAO_EM_APARELHOS.md) |
+| Encontrar um arquivo | [Mapa das pastas](ORGANIZACAO_DO_PROJETO.md) e [inventário](INVENTARIO_ARQUIVOS.md) |
+| Referência antiga de inicialização | [Guia de uso e inicialização de outubro](guias/GUIA_USO_E_INICIALIZACAO.md) (em divergências, vale o guia Docker) |
 
-## Configuração e operação
+## 3. Histórico
 
-- [Google OAuth e development build](guias/LOGIN_COM_GOOGLE.md).
-- [SMTP e recuperação de senha](guias/EMAIL_RECOVERY_SETUP.md).
-- [Guia detalhado de uso e inicialização de outubro](guias/GUIA_USO_E_INICIALIZACAO.md): referência complementar; em divergências de inicialização, use o guia Docker atual acima.
-- [Contas fictícias de demonstração](usuarios-de-teste.md): só existem após a preparação explícita dos dados de demonstração; não são criadas a cada inicialização.
-- [Documentação técnica e contratos](DOCUMENTACAO_SOFTWARE.md).
-
-## Requisitos, modelos e interfaces
-
-**Para entregar os diagramas ao professor: [ENTREGA DEFINITIVA](Diagramas/ENTREGA_DEFINITIVA/README.md).** [Versões anteriores](Diagramas/VERSOES_ANTERIORES/README.md) ficam separadas para consulta histórica.
-
-- [Índice acadêmico do projeto](Documentacao_do_ProjetoSynple.md).
-- [Especificação principal e fichas dos requisitos](incremento-1-especificacao-completa.md).
-- [Incremento 2](INCREMENTO_2.md) e [complemento de reuniões](incremento-2-reunioes.md).
-- [Incremento 3](INCREMENTO_3.md).
-- [Catálogo de diagramas](Diagramas/Diagramas_Casos_de_Uso.md): fontes em `Diagramas/ENTREGA_DEFINITIVA/fontes`, imagens em `Diagramas/ENTREGA_DEFINITIVA/renderizados`.
-- [Dicionário de classes](dicionario-classes.md) e [dicionário do banco](dicionario-banco-dados.md).
-- [Interfaces](INTERFACES.md), [padrões de desenvolvimento](PADROES_DESENVOLVIMENTO.md) e [versões utilizadas](tecnologias-versoes.md).
-- [Análise de mercado](Analise_de_Mercado.md).
-- Snapshots estruturados: [requisitos](requisitos.snapshot.json) e [modelo físico](modelo-fisico.snapshot.json).
-
-## Revisões e evidências
-
-- [Correções da avaliação](CORRECOES_AVALIACAO.md) e [sua verificação](VERIFICACAO_CORRECOES.md).
-- [Verificação do incremento 2](VERIFICACAO_INCREMENTO_2.md).
-- [Verificação do incremento 3](VERIFICACAO_INCREMENTO_3.md).
-- [Revisão documental](VERIFICACAO_DOCUMENTACAO.md).
-- [Comentários do professor de 06/11](REVISAO_COMENTARIOS_PROFESSOR_2026-11-06.md).
-- [Relatório de 30/10 e planejamento](RELATORIO_2026-10-30_E_PLANO_INCREMENTO_3.md).
-
-## Histórico preservado
-
-Os documentos abaixo guardam instruções antigas e não são o procedimento atual de execução. Foram realocados, não descartados:
-
-- [Docker antigo](historico/COMO_RODAR_DOCKER_ANTIGO.md).
-- [Entrega Docker — versão da raiz](historico/ENTREGA_DOCKER_PROFESSOR_RAIZ.md).
-- [Entrega Docker — versão de Synple](historico/ENTREGA_DOCKER_PROFESSOR_ANTIGO.md).
-- [Ponto de retomada de 06/11](historico/CONTINUAR_DEPOIS.md).
+[Histórico](historico/README.md): especificações anteriores por incremento, relatórios, verificações, respostas a avaliações e instruções antigas. Não descrevem o estado atual.
 
 ## Manter a organização
 
-Novos manuais ficam em `docs/guias`; evidências antigas em `docs/historico`; modelos no catálogo de diagramas. Atualize este índice ao adicionar um documento. Não copie o mesmo manual para a raiz e para `Synple`.
-
-Na raiz `BRTPDS2`, valide com `node Synple/scripts/validate-documentation.cjs`. Atualize o inventário com `node Synple/scripts/inventory-project.cjs --write`. Esses comandos não excluem arquivos. A [lista de realocações](../Synple/scripts/documentation-locations.json) registra os caminhos anteriores e atuais.
+- Requisitos, atores e casos de uso têm uma fonte única em `Synple/scripts/especificacao/`. Depois de editar: `node Synple/scripts/generate-specification.cjs`.
+- Diagramas: veja a seção Manutenção do [catálogo](Diagramas/README.md).
+- Dicionário de dados: `node Synple/scripts/generate-data-dictionary.cjs` (precisa do PostgreSQL; com o Docker do projeto, defina `DB_PORT=5433`).
+- Manual: `npm run manual` em `Synple/mobile`.
+- Softwares e licenças: `node Synple/scripts/generate-software-catalog.cjs` após mudar dependências.
+- Validação de links, atores, requisitos, diagramas e dicionário: `node Synple/scripts/validate-documentation.cjs`.
+- Documento novo de uso vai em `guias/`; documento substituído vai em `historico/` e entra no índice do histórico.

@@ -32,14 +32,24 @@ for(const rel of files) {
  }
 }
 const requirements=JSON.parse(fs.readFileSync(path.join(root,'docs/requisitos.snapshot.json'),'utf8'));
+const atores=new Set(require('./especificacao/atores.cjs').map(a=>a.nome));
 const ids=new Set();const sourceDir=path.join(root,'docs/Diagramas/ENTREGA_DEFINITIVA/fontes');
 const names=fs.readdirSync(sourceDir).filter(x=>x.endsWith('.puml'));
-const usecases=names.filter(n=>n.startsWith('uc-')).map(n=>fs.readFileSync(path.join(sourceDir,n),'utf8')).join('\n');
+const ucFiles=names.filter(n=>n.startsWith('uc-')).map(n=>[n,fs.readFileSync(path.join(sourceDir,n),'utf8')]);
+// Todo ator desenhado em um caso de uso existe na tabela de atores e é usado por algum requisito.
+for(const [n,src] of ucFiles) for(const m of src.matchAll(/^actor\s+"([^"]+)"/gm)) {
+ if(!atores.has(m[1]))errors.push(`Ator "${m[1]}" de ${n} não está na tabela de atores`);
+ if(!requirements.some(r=>r.actors.includes(m[1])))errors.push(`Ator "${m[1]}" de ${n} não participa de nenhum requisito`);
+}
 for(const r of requirements) {
  if(ids.has(r.id))errors.push('ID RF duplicado: '+r.id);ids.add(r.id);
- if(!usecases.includes(`"${r.id}\\n`))errors.push('RF sem caso de uso: '+r.id);
- if(!r.steps.length||!r.pre||!r.exceptions||!r.data||!r.api)errors.push('Ficha incompleta: '+r.id);
- if(!fs.existsSync(path.join(sourceDir,r.sequence+'.puml')))errors.push('Sequência ausente: '+r.id);
+ const diagramas=ucFiles.filter(([,src])=>src.includes(`"${r.id}\\n${r.name}"`));
+ if(diagramas.length!==1)errors.push(`RF ${r.id} deve aparecer em exatamente um diagrama de casos de uso com o mesmo nome (encontrado em ${diagramas.length})`);
+ for(const a of r.actors) if(!atores.has(a))errors.push(`Ator "${a}" de ${r.id} não está na tabela de atores`);
+ if(!r.steps.length||!r.pre||!r.exceptions.length||!r.data||!r.api||!/^O sistema deve /.test(r.requirement))errors.push('Ficha incompleta: '+r.id);
+ const seq=path.join(sourceDir,r.sequence+'.puml');
+ if(!fs.existsSync(seq))errors.push('Sequência ausente: '+r.id);
+ else if(!fs.readFileSync(seq,'utf8').match(/^title .*$/m)?.[0].includes(r.id))errors.push(`Título de ${r.sequence} não cita ${r.id}`);
 }
 for(const name of names) {
  const source=fs.readFileSync(path.join(sourceDir,name),'utf8');
@@ -60,7 +70,7 @@ const schemaHash=require('crypto').createHash('sha256').update(fs.readFileSync(p
 if(snapshot.schemaSha256!==schemaHash)errors.push('DDL foi alterado após gerar o snapshot físico. Regere o dicionário.');
 const dictionary=fs.readFileSync(path.join(root,'docs/dicionario-banco-dados.md'),'utf8');
 for(const c of snapshot.columns)if(!dictionary.includes('`'+c.column_name+'`'))errors.push(`Coluna não documentada: ${c.table_name}.${c.column_name}`);
-const main=fs.readFileSync(path.join(root,'docs/incremento-1-especificacao-completa.md'),'utf8');
+const main=fs.readFileSync(path.join(root,'docs/ESPECIFICACAO.md'),'utf8');
 if(main.includes('```mermaid'))errors.push('Diagrama Mermaid antigo permaneceu na especificação principal.');
 if(/menos de 100ms|simula o link|ORM \*\*Sequelize|Expo SDK 54/.test(main))errors.push('Afirmação obsoleta permaneceu na especificação principal.');
 if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}

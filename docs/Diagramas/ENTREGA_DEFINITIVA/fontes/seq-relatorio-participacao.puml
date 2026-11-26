@@ -1,34 +1,36 @@
 @startuml
-!pragma layout smetana
 skinparam backgroundColor white
 skinparam shadowing false
 skinparam defaultFontName SansSerif
-skinparam defaultFontSize 13
+skinparam defaultFontSize 12
 skinparam ArrowColor #334155
-skinparam roundcorner 5
-skinparam dpi 130
 skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
 hide footbox
 autonumber
 title Consultar relatório individual de participação (RF03.04)
 actor "Usuário autenticado" as U
 participant "NavigationTabs.js" as Nav
-participant "App.js" as App
 participant "MeetingParticipationScreen.js" as UI
 participant "services/api.js" as Api
 participant "services/security.js" as Sec
 participant "routes/meetings.js" as R
+participant "services/participationReport.js" as PR
 database "PostgreSQL" as DB
-U -> Nav : onOpenReport()
-Nav -> App : setScreen("meeting-report")
-App -> UI : MeetingParticipationScreen()
-UI -> UI : useEffect(() => refresh())
+U -> Nav : onPress("Meu relatório") = onOpenReport
+Nav -> UI : App.js renderiza <MeetingParticipationScreen userName />
+UI -> UI : useEffect → refresh()
 UI -> Api : fetchMeetingParticipationReportWithApi()
-Api -> Sec : GET /api/meetings/participation/report
-Sec -> Sec : authenticate(req, res, next)
-Sec -> R : next()
-R -> DB : query("SELECT ... FROM meeting_attendance a JOIN meetings ... WHERE a.user_id = $1 AND a.entered_at IS NOT NULL", [req.auth.id])
-R --> Api : 200 {meetings}
-Api --> UI : {success, meetings}
-UI -> UI : setMeetings(meetings)
+Api -> Sec : GET /api/meetings/participation/report (Bearer)
+Sec -> R : authenticate() → next() (req.auth.id)
+R -> DB : SELECT organizações (proprietário ou acesso APPROVED) e papel
+R -> DB : SELECT comissões (commission_members) e papel
+R -> DB : SELECT reuniões com entered_at IS NOT NULL, entrada, saída e situação da ata ORDER BY starts_at DESC
+R --> Api : 200 {organizations, commissions, meetings} | 500
+Api --> UI : {success, organizations, commissions, meetings}
+UI --> U : seções Minhas organizações, Minhas comissões e Reuniões com presença
+U -> UI : onPress("Compartilhar relatório") = shareReport()
+UI -> PR : buildParticipationReportText({userName, organizations, commissions, meetings})
+UI -> UI : Share.share({message}) (web: navigator.share ou clipboard)
 @enduml

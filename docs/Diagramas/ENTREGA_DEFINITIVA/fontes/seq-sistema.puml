@@ -1,31 +1,48 @@
 @startuml
-!pragma layout smetana
 skinparam backgroundColor white
 skinparam shadowing false
 skinparam defaultFontName SansSerif
-skinparam defaultFontSize 13
+skinparam defaultFontSize 12
 skinparam ArrowColor #334155
-skinparam packageStyle rectangle
-skinparam classAttributeIconSize 0
-skinparam roundcorner 5
-skinparam dpi 130
-title SQ13 — informação administrativa e saída
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
+hide footbox
 autonumber
-actor Pessoa
-participant "App Synple" as App
-participant "API Express" as API
-database PostgreSQL as DB
-Pessoa -> App : Administrador abre Sistema / Verificar
-App -> API : GET /system com Bearer
-API -> DB : SELECT NOW(), version(), system_metadata
-API --> App : Uptime, versões, latência e datas
-App --> Pessoa : Exibe resultado real ou falha da consulta
-Pessoa -> App : Limpar cache e sair; confirma
-App -> API : POST /auth/logout
-API -> DB : Remove sessão atual
-App -> App : Apaga token e substitui cache por dados vazios
-note right of App
-Não reinicia processos e
-não restaura/apaga dados do banco.
-end note
+title Informações operacionais, verificação e marcos (RF14, RF16, RF17)
+actor "Administrador do sistema" as A
+participant "SystemScreen.js" as UI
+participant "App.js" as App
+participant "services/api.js" as Api
+participant "services/security.js" as Sec
+participant "routes/system.js" as R
+participant "hooks/useSynpleData.js" as Hook
+database "PostgreSQL" as DB
+A -> UI : abre a tela Sistema
+UI -> Api : fetchSystemInfo()
+Api -> Sec : GET /api/system (Bearer)
+Sec -> DB : SELECT ... FROM auth_sessions JOIN users WHERE token_hash = $1
+Sec -> R : authenticate() → next()
+R -> Sec : adminOnly(req, res, next)
+alt não é SYSTEM_ADMIN
+ Sec --> Api : 403 {error}
+else administrador
+ R -> DB : SELECT NOW(), version(), current_database()
+ R -> DB : SELECT initialized_at FROM system_metadata
+ R -> DB : SELECT COUNT(*) FROM auth_sessions WHERE expires_at > NOW()
+ R -> DB : SELECT COUNT(*), SUM(octet_length(content)) FROM meeting_attachments
+ R -> DB : SELECT COUNT(*) FROM pg_stat_activity
+ R -> R : process.uptime(), process.memoryUsage(), os.totalmem(), runtimeLocation()
+ R --> Api : 200 {version, startedAt, initializedAt, uptime, process, host, memory, connections, uploads, database}
+end
+Api --> UI : details
+UI --> A : Status do sistema, "Servidor iniciado em", "Inicializado em"
+A -> UI : onPress("Verificar") = run(id, onRestartSubsystem)
+UI -> App : restartSubsystem()
+App -> Api : fetchSystemInfo()
+Api --> App : info (uptime, database.status)
+App --> A : Alert("Verificação concluída")
+App -> Hook : syncWithRemote()
+UI -> UI : loadDetails()
+note right of App : não reinicia processos; reinício é feito no Docker
 @enduml

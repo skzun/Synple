@@ -46,7 +46,7 @@ const inventory = {
 };
 if (process.argv.includes('--write')) {
   fs.writeFileSync(path.join(root,'docs/INVENTARIO_ARQUIVOS.json'),JSON.stringify(inventory,null,2)+'\n');
-  let md = '# Inventário dos arquivos do projeto\n\nGerado por `node Synple/scripts/inventory-project.cjs --write`. Caminhos relativos à raiz BRTPDS2. Consulte [o mapa](ORGANIZACAO_DO_PROJETO.md) para a finalidade das pastas e [a revisão de limpeza](REVISAO_DE_LIMPEZA.md) antes de remover arquivos.\n\n'+inventory.scope+'\n\n';
+  let md = '# Inventário dos arquivos do projeto\n\nGerado por `node Synple/scripts/inventory-project.cjs --write`. Caminhos relativos à raiz BRTPDS2. Consulte [o mapa](ORGANIZACAO_DO_PROJETO.md) para a finalidade das pastas e [a revisão de limpeza](historico/REVISAO_DE_LIMPEZA.md) antes de remover arquivos.\n\n'+inventory.scope+'\n\n';
   md += `Dependências já versionadas: **${inventory.trackedDependencyFiles} arquivos**. Configurações locais versionadas: ${inventory.trackedEnvironmentFiles.map(x=>'`'+x+'`').join(', ') || 'nenhuma'}.\n\n`;
   md += '## Arquivos próprios\n\n| Caminho | Bytes | Situação no índice Git |\n| --- | ---: | --- |\n';
   for (const f of files) md += `| ${f.tracked||f.previousTrackedPath?`[${f.path}](../${f.path})`:'`'+f.path+'`'} | ${f.bytes} | ${f.tracked?'Versionado':f.previousTrackedPath?'Movido; origem versionada':'Local/novo'} |\n`;

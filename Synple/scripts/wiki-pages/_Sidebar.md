@@ -9,9 +9,7 @@
 
 ### Documentação
 
-- [Especificação (Incremento 1)](Especificacao)
-- [Reuniões e atas (Incremento 2)](Reunioes-e-Atas)
-- [Votações e relatório (Incremento 3)](Votacoes-Relatorio-e-Manual)
+- [Especificação de requisitos](Especificacao)
 - [Rastreabilidade](Rastreabilidade)
 - [Diagramas](Diagramas)
 - [Classes](Dicionario-de-Classes)
@@ -19,10 +17,12 @@
 - [Interfaces](Interface-e-UX)
 - [Arquitetura](Arquitetura-e-Tecnologias)
 - [Versões](Versoes)
+- [Softwares e licenças](Softwares-e-Licencas)
 - [Padrões](Padroes-de-Codigo)
 - [Mercado](Analise-de-Mercado)
 - [Testes](Testes)
 - [Aparelhos](Validacao-em-Aparelhos)
 - [Pendências atuais](Estado-atual-e-pendencias)
 - [Mapa de arquivos](Organizacao-do-Projeto)
+- [Histórico](Historico-da-Documentacao)
 - [Manutenção da Wiki](Manutencao-da-Wiki)

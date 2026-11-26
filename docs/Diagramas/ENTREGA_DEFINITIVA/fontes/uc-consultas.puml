@@ -1,0 +1,40 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor #334155
+skinparam packageStyle rectangle
+skinparam roundcorner 5
+skinparam dpi 130
+skinparam usecase {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+}
+skinparam actor {
+  BorderColor #334155
+  BackgroundColor #FFFFFF
+}
+left to right direction
+title Casos de uso — Consultas, sincronização e operação
+actor "Usuário autenticado" as a_U
+actor "Administrador do sistema" as a_A
+a_U <|-- a_A
+rectangle "Synple" {
+  usecase "RF03.04\nConsultar relatório individual de participação" as uc_RF03_04
+  usecase "RF03.05\nConsultar manual do usuário" as uc_RF03_05
+  usecase "RF25\nSincronizar os dados autorizados" as uc_RF25
+  usecase "RF15\nConsultar contadores administrativos" as uc_RF15
+  usecase "RF14\nConsultar informações operacionais do servidor" as uc_RF14
+  usecase "RF16\nVerificar disponibilidade do servidor" as uc_RF16
+  usecase "RF17\nConsultar marcos de inicialização" as uc_RF17
+}
+a_U -- uc_RF03_04
+a_U -- uc_RF03_05
+a_U -- uc_RF25
+a_A -- uc_RF15
+a_A -- uc_RF14
+a_A -- uc_RF16
+a_A -- uc_RF17
+@enduml

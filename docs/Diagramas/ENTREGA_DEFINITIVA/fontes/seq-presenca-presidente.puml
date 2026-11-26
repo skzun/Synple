@@ -1,0 +1,37 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 12
+skinparam ArrowColor #334155
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
+hide footbox
+autonumber
+title Presidente registra entrada, retorno e saída de convidado (RF03.10)
+actor "Presidente da comissão" as P
+participant "MeetingsScreen.js (MeetingCard)" as UI
+participant "services/api.js" as Api
+participant "routes/meetings.js" as R
+participant "App.js" as App
+database "PostgreSQL" as DB
+P -> UI : onPress("Registrar entrada | retorno | saída deste participante")
+UI -> UI : perform("chair", ...)
+UI -> Api : meetingRequest("/:meetingId/attendance/:participantId", "PATCH", {action})
+Api -> R : PATCH /api/meetings/:meetingId/attendance/:participantId (após authenticate)
+R -> DB : BEGIN
+R -> R : resolveUserId(client, participantId); getMeeting(); requireOngoing()
+R -> R : requireManager(getMeeting(client, meeting.id, actorId))
+alt autor não é presidente
+ R --> Api : 403 {error}
+else presidente
+ R -> DB : SELECT 1 FROM meeting_invitations WHERE ... status = 'ACCEPTED'
+ R -> DB : INSERT | UPDATE meeting_attendance (recorded_by = presidente, method = 'CHAIR')
+ R -> DB : COMMIT
+ R --> Api : 200 presença | 409
+end
+Api --> UI : {success} | {success: false, error}
+UI -> UI : setOperationError(...)
+UI -> App : onRefresh() = refreshData()
+@enduml

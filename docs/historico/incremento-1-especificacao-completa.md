@@ -8,10 +8,10 @@ Esta revisão substitui integralmente a especificação anterior. Não descreve 
 
 | Fonte | Uso nesta especificação |
 | --- | --- |
-| [App.js](../Synple/mobile/App.js), [telas](../Synple/mobile/src/screens) e [API cliente](../Synple/mobile/src/services/api.js) | Nomes de campos/ações, validações locais e tratamento de respostas |
-| [Rotas Express](../Synple/backend/src/routes), [segurança](../Synple/backend/src/services/security.js) e [autorização](../Synple/backend/src/services/authorization.js) | Contrato HTTP, identidade, permissões e regras executadas |
-| [DDL](../Synple/backend/src/db/schema.sql) | Estrutura física e restrições efetivamente existentes |
-| [Versions](tecnologias-versoes.md) | Manifests e versões resolvidas no lockfile, incluindo dependências diretas |
+| [App.js](../../Synple/mobile/App.js), [telas](../../Synple/mobile/src/screens) e [API cliente](../../Synple/mobile/src/services/api.js) | Nomes de campos/ações, validações locais e tratamento de respostas |
+| [Rotas Express](../../Synple/backend/src/routes), [segurança](../../Synple/backend/src/services/security.js) e [autorização](../../Synple/backend/src/services/authorization.js) | Contrato HTTP, identidade, permissões e regras executadas |
+| [DDL](../../Synple/backend/src/db/schema.sql) | Estrutura física e restrições efetivamente existentes |
+| [Versions](../tecnologias-versoes.md) | Manifests e versões resolvidas no lockfile, incluindo dependências diretas |
 | [Verificação das correções](VERIFICACAO_CORRECOES.md) | Execuções anteriores identificadas: 35 testes backend, 23 mobile e exportações; não são testes novos desta revisão documental |
 | Enunciado do incremento 2, identificado na documentação anterior como slides 4–10 da apresentação f2b56f41bcb6-5d9f38abce32442c931a4ff49a379768.pptx | Origem declarada das funcionalidades de reunião; o arquivo original não está sendo apresentado como revalidado nesta revisão |
 
@@ -23,9 +23,9 @@ Cada ficha registra ator, gatilho, pré/pós-condições, fluxo, exceções, dad
 
 Cliente Expo SDK 58/React Native 0.88/React 19.3, JavaScript, componentes próprios; API Express 4/Node 22, SQL parametrizado com pg e PostgreSQL 16. Não há ORM Sequelize nem classes JavaScript de entidade declaradas. O modelo de classes abaixo é de análise/projeto; operações de módulos são identificadas separadamente. Requisitos e rastreabilidade do Incremento 3 estão em [documento complementar](INCREMENTO_3.md).
 
-Android mínimo 7/API 24; iOS mínimo 16.4; Node mínimo 22.13. [Tabela completa de tecnologias](tecnologias-versoes.md). Faixa semver do manifest, versão do lockfile e versão do processo/imagem são coisas distintas; tags Docker e CLI latest não fixam patch. A compatibilidade declarada não comprova teste em todos os aparelhos.
+Android mínimo 7/API 24; iOS mínimo 16.4; Node mínimo 22.13. [Tabela completa de tecnologias](../tecnologias-versoes.md). Faixa semver do manifest, versão do lockfile e versão do processo/imagem são coisas distintas; tags Docker e CLI latest não fixam patch. A compatibilidade declarada não comprova teste em todos os aparelhos.
 
-![Implantação atual](Diagramas/ENTREGA_DEFINITIVA/renderizados/implantacao.svg)
+![Implantação atual](../Diagramas/ENTREGA_DEFINITIVA/renderizados/implantacao.svg)
 
 API: EXPO_PUBLIC_API_URL tem precedência; há fallback de endereço por ambiente em api.js/network.json e detecção do IP local. O túnel Expo expõe Metro, não a API. O script tunnel abre também Cloudflare para a API. Em produção exige-se HTTPS e endereço estável; quick tunnel muda ao reiniciar e depende do computador ligado.
 
@@ -62,19 +62,19 @@ API pública: /health e rotas de login/cadastro/Google/recuperação/ativação/
 
 Os atores ficam fora da fronteira Synple. Linhas representam associações; triângulo vazio indica especialização contextual. Não foram usadas setas de fluxo de processo ou componentes técnicos como atores internos.
 
-![Contas e sessão](Diagramas/ENTREGA_DEFINITIVA/renderizados/uc-autenticacao.svg)
+![Contas e sessão](../Diagramas/VERSOES_ANTERIORES/renderizados/uc-autenticacao-2026-11-13.svg)
 
-![Organizações e comissões](Diagramas/ENTREGA_DEFINITIVA/renderizados/uc-organizacoes.svg)
+![Organizações e comissões](../Diagramas/ENTREGA_DEFINITIVA/renderizados/uc-organizacoes.svg)
 
-![Reuniões e atas](Diagramas/ENTREGA_DEFINITIVA/renderizados/uc-reunioes.svg)
+![Reuniões e atas](../Diagramas/ENTREGA_DEFINITIVA/renderizados/uc-reunioes.svg)
 
-![Consulta e operação](Diagramas/ENTREGA_DEFINITIVA/renderizados/uc-operacao.svg)
+![Consulta e operação](../Diagramas/VERSOES_ANTERIORES/renderizados/uc-operacao-2026-11-13.svg)
 
-![Incremento 3 — ata, votação, relatório e manual](Diagramas/ENTREGA_DEFINITIVA/renderizados/uc-incremento-3.svg)
+![Incremento 3 — ata, votação, relatório e manual](../Diagramas/VERSOES_ANTERIORES/renderizados/uc-incremento-3-2026-11-13.svg)
 
-![Incremento 3 — melhorias de agendamento, presença e arquivos](Diagramas/ENTREGA_DEFINITIVA/renderizados/uc-incremento-3-ajustes.svg)
+![Incremento 3 — melhorias de agendamento, presença e arquivos](../Diagramas/VERSOES_ANTERIORES/renderizados/uc-incremento-3-ajustes-2026-11-13.svg)
 
-Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagramas_Casos_de_Uso.md). Referência normativa: [UML 2.5.1 — OMG](https://www.omg.org/spec/UML/2.5.1/About-UML).
+Fontes editáveis e todas as imagens: [catálogo dos diagramas](../Diagramas/README.md). Referência normativa: [UML 2.5.1 — OMG](https://www.omg.org/spec/UML/2.5.1/About-UML).
 
 ## 5. Requisitos funcionais e fichas de casos de uso
 
@@ -195,7 +195,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Sessão válida. |
 | Entradas e contrato | POST /organizations; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | organizations: name, document, owner_id, status=PENDING. Índices normalizados protegem concorrência. |
-| Sequência UML | [seq-comando](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-comando.svg) |
+| Sequência UML | [seq-comando](../Diagramas/VERSOES_ANTERIORES/renderizados/seq-comando-2026-11-13.svg) |
 
 **Fluxo principal**
 
@@ -219,7 +219,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Sessão SYSTEM_ADMIN e organização existente. |
 | Entradas e contrato | PATCH /organizations/:id/status; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | organizations.status e updated_at. |
-| Sequência UML | [seq-comando](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-comando.svg) |
+| Sequência UML | [seq-comando](../Diagramas/VERSOES_ANTERIORES/renderizados/seq-comando-2026-11-13.svg) |
 
 **Fluxo principal**
 
@@ -243,7 +243,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Sessão administrativa; organização existente. |
 | Entradas e contrato | GET /organizations; DELETE /organizations/:id; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | DELETE organizations; efeitos das FKs listados no dicionário físico. |
-| Sequência UML | [seq-comando](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-comando.svg) |
+| Sequência UML | [seq-comando](../Diagramas/VERSOES_ANTERIORES/renderizados/seq-comando-2026-11-13.svg) |
 
 **Fluxo principal**
 
@@ -267,7 +267,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Organização aprovada; proprietário autenticado. |
 | Entradas e contrato | POST /commissions; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | commissions e commission_members na mesma transação. |
-| Sequência UML | [seq-comando](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-comando.svg) |
+| Sequência UML | [seq-comando](../Diagramas/VERSOES_ANTERIORES/renderizados/seq-comando-2026-11-13.svg) |
 
 **Fluxo principal**
 
@@ -292,7 +292,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Sessão do proprietário; comissão existente. |
 | Entradas e contrato | PATCH /commissions/:commissionId; DELETE /commissions/:commissionId; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | commissions; exclusão remove vínculos por FK, mas a rota bloqueia comissão com reunião. |
-| Sequência UML | [seq-comando](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-comando.svg) |
+| Sequência UML | [seq-comando](../Diagramas/VERSOES_ANTERIORES/renderizados/seq-comando-2026-11-13.svg) |
 
 **Fluxo principal**
 
@@ -316,7 +316,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Integrante elegível: proprietário ou membro APPROVED da organização. |
 | Entradas e contrato | POST /commissions/:commissionId/members; PATCH/DELETE /commissions/:commissionId/members/:userId; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | commission_members; PK (commission_id,user_id) e índice parcial único de COORDINATOR. |
-| Sequência UML | [seq-comando](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-comando.svg) |
+| Sequência UML | [seq-comando](../Diagramas/VERSOES_ANTERIORES/renderizados/seq-comando-2026-11-13.svg) |
 
 **Fluxo principal**
 
@@ -340,7 +340,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | API e SMTP configurados; e-mail ainda não cadastrado. |
 | Entradas e contrato | POST /auth/register; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | users: email_verified=FALSE, activation_hash=SHA-256(código), activation_expires; password_hash=bcrypt fator 10. |
-| Sequência UML | [seq-cadastro](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-cadastro.svg) |
+| Sequência UML | [seq-cadastro](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-cadastro.svg) |
 
 **Fluxo principal**
 
@@ -366,7 +366,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Na interface, organização APPROVED e usuário sem vínculo PENDING/APPROVED. |
 | Entradas e contrato | POST /organizations/:id/access-requests; PATCH /organizations/access-requests/:requestId; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | access_requests, UNIQUE(organization_id,user_id). |
-| Sequência UML | [seq-comando](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-comando.svg) |
+| Sequência UML | [seq-comando](../Diagramas/VERSOES_ANTERIORES/renderizados/seq-comando-2026-11-13.svg) |
 
 **Fluxo principal**
 
@@ -390,7 +390,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Membro e organização selecionados; interface exige proprietário e organização aprovada. |
 | Entradas e contrato | PATCH /organizations/access-requests/:requestId; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | access_requests.organization_role/status/updated_at. |
-| Sequência UML | [seq-comando](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-comando.svg) |
+| Sequência UML | [seq-comando](../Diagramas/VERSOES_ANTERIORES/renderizados/seq-comando-2026-11-13.svg) |
 
 **Fluxo principal**
 
@@ -414,7 +414,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Sessão válida; senha atual conhecida. |
 | Entradas e contrato | POST /auth/change-password; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | users.password_hash/updated_at; DELETE auth_sessions por user_id. |
-| Sequência UML | [seq-comando](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-comando.svg) |
+| Sequência UML | [seq-comando](../Diagramas/VERSOES_ANTERIORES/renderizados/seq-comando-2026-11-13.svg) |
 
 **Fluxo principal**
 
@@ -438,7 +438,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | SMTP e API disponíveis; não exige sessão. |
 | Entradas e contrato | POST /auth/forgot-password; POST /auth/reset-password; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | users.reset_token=SHA-256(código), reset_token_expires; novo password_hash; remoção de auth_sessions. O vínculo google_id permanece. |
-| Sequência UML | [seq-recuperacao](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-recuperacao.svg) |
+| Sequência UML | [seq-recuperacao](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-recuperacao.svg) |
 
 **Fluxo principal**
 
@@ -464,7 +464,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Celular com biometria forte disponível e cadastrada; sessão válida. |
 | Entradas e contrato | PUT /users/:id; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | users.name/phone/updated_at; não altera email, system_role ou password_hash. |
-| Sequência UML | [seq-biometria](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-biometria.svg) |
+| Sequência UML | [seq-biometria](../Diagramas/VERSOES_ANTERIORES/renderizados/seq-biometria-2026-11-13.svg) |
 
 **Fluxo principal**
 
@@ -489,7 +489,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Sessão válida. |
 | Entradas e contrato | PUT /users/:id com {theme}; GET /sync; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | users.theme; cache JSON na chave @synple:incremento-1, coleção users, atributo theme. Token não fica nesse JSON. |
-| Sequência UML | [seq-comando](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-comando.svg) |
+| Sequência UML | [seq-comando](../Diagramas/VERSOES_ANTERIORES/renderizados/seq-comando-2026-11-13.svg) |
 
 **Fluxo principal**
 
@@ -514,7 +514,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Sessão SYSTEM_ADMIN; API alcançável. |
 | Entradas e contrato | GET /system; GET /health público; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | Consulta system_metadata e funções SQL; uptime não é persistido. system_subsystems é tabela legada, não monitor real. |
-| Sequência UML | [seq-sistema](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-sistema.svg) |
+| Sequência UML | [seq-sistema](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-sistema.svg) |
 
 **Fluxo principal**
 
@@ -538,7 +538,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Snapshot autorizado já carregado. |
 | Entradas e contrato | GET /sync; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | Sem tabela própria de relatório; coleções de GET /sync. |
-| Sequência UML | [seq-sincronizacao](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-sincronizacao.svg) |
+| Sequência UML | [seq-sincronizacao](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-sincronizacao.svg) |
 
 **Fluxo principal**
 
@@ -561,7 +561,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Sessão administrativa. |
 | Entradas e contrato | GET /system; GET /sync; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | Nenhuma mudança de estado de serviço; consultas. |
-| Sequência UML | [seq-sistema](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-sistema.svg) |
+| Sequência UML | [seq-sistema](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-sistema.svg) |
 
 **Fluxo principal**
 
@@ -584,7 +584,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Instalação migrada. |
 | Entradas e contrato | GET /sync; GET /system; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | system_metadata.initialized_at; startedAt derivado de process.uptime(). |
-| Sequência UML | [seq-sistema](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-sistema.svg) |
+| Sequência UML | [seq-sistema](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-sistema.svg) |
 
 **Fluxo principal**
 
@@ -607,7 +607,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Sessão local aberta; serviço remoto pode estar indisponível. |
 | Entradas e contrato | POST /auth/logout; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | DELETE auth_sessions quando alcançável; remoção de synple.session.v1 do SecureStore; JSON local vazio. |
-| Sequência UML | [seq-sistema](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-sistema.svg) |
+| Sequência UML | [seq-sistema](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-sistema.svg) |
 
 **Fluxo principal**
 
@@ -631,7 +631,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Conta existente, ativa e API disponível. |
 | Entradas e contrato | POST /auth/login; GET /sync; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | auth_sessions.token_hash/user_id/expires_at. Token bruto não é guardado no banco ou AsyncStorage. |
-| Sequência UML | [seq-login](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-login.svg) |
+| Sequência UML | [seq-login](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-login.svg) |
 
 **Fluxo principal**
 
@@ -656,7 +656,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Client IDs Web/plataforma e backend configurados; development build compatível no celular. |
 | Entradas e contrato | POST /auth/google; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | users.google_id/email_verified; senha aleatória com hash para nova conta Google; auth_sessions. |
-| Sequência UML | [seq-login](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-login.svg) |
+| Sequência UML | [seq-login](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-login.svg) |
 
 **Fluxo principal**
 
@@ -681,7 +681,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Cadastro local pendente; e-mail de ativação emitido. |
 | Entradas e contrato | POST /auth/verify-email; POST /auth/resend-activation; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | users.email_verified/activation_hash/activation_expires. |
-| Sequência UML | [seq-cadastro](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-cadastro.svg) |
+| Sequência UML | [seq-cadastro](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-cadastro.svg) |
 
 **Fluxo principal**
 
@@ -705,7 +705,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Novo proprietário distinto do atual e com acesso APPROVED. |
 | Entradas e contrato | PATCH /organizations/:id/owner; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | organizations.owner_id e access_requests do antigo dono. |
-| Sequência UML | [seq-transferencia](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-transferencia.svg) |
+| Sequência UML | [seq-transferencia](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-transferencia.svg) |
 
 **Fluxo principal**
 
@@ -730,7 +730,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Destinatário existente, verificado e diferente do proprietário. |
 | Entradas e contrato | POST /organizations/:id/invitations; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | access_requests; uma linha por organização/pessoa. |
-| Sequência UML | [seq-convite-org](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-convite-org.svg) |
+| Sequência UML | [seq-convite-org](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-convite-org.svg) |
 
 **Fluxo principal**
 
@@ -754,7 +754,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Convite PENDING recebido pela própria conta. |
 | Entradas e contrato | PATCH /organizations/:id/invitations/:requestId; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | access_requests.status/invitation_accepted/updated_at. |
-| Sequência UML | [seq-convite-org](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-convite-org.svg) |
+| Sequência UML | [seq-convite-org](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-convite-org.svg) |
 
 **Fluxo principal**
 
@@ -778,7 +778,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Sessão válida. |
 | Entradas e contrato | GET /sync; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | AsyncStorage @synple:incremento-1; não armazena senha/token. Sem fila automática de cadastros offline. |
-| Sequência UML | [seq-sincronizacao](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-sincronizacao.svg) |
+| Sequência UML | [seq-sincronizacao](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-sincronizacao.svg) |
 
 **Fluxo principal**
 
@@ -802,7 +802,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Celular com SecureStore/biometria disponíveis e token salvo. |
 | Entradas e contrato | GET /auth/me; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | SecureStore synple.session.v1 protegido; memória do app; auth_sessions no servidor. |
-| Sequência UML | [seq-biometria](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-biometria.svg) |
+| Sequência UML | [seq-biometria](../Diagramas/VERSOES_ANTERIORES/renderizados/seq-biometria-2026-11-13.svg) |
 
 **Fluxo principal**
 
@@ -826,7 +826,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Conta alvo existente e diferente do administrador ativo; interface também restringe remoção de outro administrador. |
 | Entradas e contrato | DELETE /users/:id; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | users e cascatas/restrições reais das FKs; sessões são removidas por cascata. |
-| Sequência UML | [seq-comando](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-comando.svg) |
+| Sequência UML | [seq-comando](../Diagramas/VERSOES_ANTERIORES/renderizados/seq-comando-2026-11-13.svg) |
 
 **Fluxo principal**
 
@@ -850,7 +850,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Organização selecionada; sessão do proprietário. |
 | Entradas e contrato | PATCH /organizations/:id; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | organizations.name/document/updated_at; owner_id não muda nessa operação. |
-| Sequência UML | [seq-comando](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-comando.svg) |
+| Sequência UML | [seq-comando](../Diagramas/VERSOES_ANTERIORES/renderizados/seq-comando-2026-11-13.svg) |
 
 **Fluxo principal**
 
@@ -874,7 +874,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Comissão existente; gestor com sessão válida. |
 | Entradas e contrato | POST /meetings; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | meetings e meeting_invitations na mesma transação. |
-| Sequência UML | [seq-agendamento](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-agendamento.svg) |
+| Sequência UML | [seq-agendamento](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-agendamento.svg) |
 
 **Fluxo principal**
 
@@ -899,7 +899,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Mesmo contexto de RF02.01; integrantes pertencentes à comissão. |
 | Entradas e contrato | POST /meetings, campo inviteeIds; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | meeting_invitations, UNIQUE(meeting_id,user_id). |
-| Sequência UML | [seq-agendamento](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-agendamento.svg) |
+| Sequência UML | [seq-agendamento](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-agendamento.svg) |
 
 **Fluxo principal**
 
@@ -922,7 +922,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Convite da própria pessoa. |
 | Entradas e contrato | PATCH /meetings/:meetingId/invitation; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | meeting_invitations.status/responded_at. |
-| Sequência UML | [seq-agendamento](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-agendamento.svg) |
+| Sequência UML | [seq-agendamento](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-agendamento.svg) |
 
 **Fluxo principal**
 
@@ -945,7 +945,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Convite ACCEPTED e ausência de entrada anterior; ata ainda permite novas entradas. Reunião em andamento. |
 | Entradas e contrato | PATCH /meetings/:meetingId/attendance com action=ENTER; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | meeting_attendance, UNIQUE(meeting_id,user_id). |
-| Sequência UML | [seq-presenca](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-presenca.svg) |
+| Sequência UML | [seq-presenca](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-presenca.svg) |
 
 **Fluxo principal**
 
@@ -968,7 +968,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Entrada existente e saída ainda não registrada. Reunião em andamento. |
 | Entradas e contrato | PATCH /meetings/:meetingId/attendance com action=EXIT; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | meeting_attendance.left_at. |
-| Sequência UML | [seq-presenca](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-presenca.svg) |
+| Sequência UML | [seq-presenca](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-presenca.svg) |
 
 **Fluxo principal**
 
@@ -991,7 +991,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Acesso à reunião por gestão ou convite, inclusive histórico. |
 | Entradas e contrato | GET /meetings/:meetingId/attendance; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | Leitura de meeting_invitations, meeting_attendance e users; sem nova tabela de relatório. |
-| Sequência UML | [seq-presenca](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-presenca.svg) |
+| Sequência UML | [seq-presenca](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-presenca.svg) |
 
 **Fluxo principal**
 
@@ -1015,7 +1015,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Gestor autorizado; ata não aprovada. |
 | Entradas e contrato | POST /meetings/:meetingId/minutes; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | meeting_minutes e remoção das decisões substituídas em meeting_minutes_approvals. |
-| Sequência UML | [seq-ata](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-ata.svg) |
+| Sequência UML | [seq-ata](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-ata.svg) |
 
 **Fluxo principal**
 
@@ -1039,7 +1039,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Ata DRAFT salva e pelo menos uma pessoa com entrada registrada. |
 | Entradas e contrato | POST /meetings/:meetingId/minutes/submit; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | meeting_minutes e conjunto UUID[]; sem tabela de snapshot completo de pessoas. |
-| Sequência UML | [seq-ata](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-ata.svg) |
+| Sequência UML | [seq-ata](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-ata.svg) |
 
 **Fluxo principal**
 
@@ -1063,7 +1063,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Ata IN_REVIEW e ator incluído em required_approver_ids. |
 | Entradas e contrato | PATCH /meetings/:meetingId/minutes/approval; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | meeting_minutes_approvals e meeting_minutes.status/approved_at. |
-| Sequência UML | [seq-ata](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-ata.svg) |
+| Sequência UML | [seq-ata](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-ata.svg) |
 
 **Fluxo principal**
 
@@ -1087,7 +1087,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Ata salva; formulário sem alterações locais pendentes; versão atual. |
 | Entradas e contrato | HEAD/GET /meetings/:meetingId/minutes/pdf; POST /auth/download-ticket; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | Leitura das tabelas de reunião/ata/presença/decisões; download_tickets para autorização temporária; PDF não é armazenado no banco. |
-| Sequência UML | [seq-pdf](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-pdf.svg) |
+| Sequência UML | [seq-pdf](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-pdf.svg) |
 
 **Fluxo principal**
 
@@ -1112,7 +1112,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Sessão válida, gestão da reunião e ao menos uma entrada registrada. |
 | Entradas e contrato | POST /meetings/:meetingId/votes; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | meeting_votes e meeting_vote_options; status OPEN. |
-| Sequência UML | [seq-votacoes](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-votacoes.svg) |
+| Sequência UML | [seq-votacoes](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-votacoes.svg) |
 
 **Fluxo principal**
 
@@ -1135,7 +1135,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Votação OPEN e presença registrada. |
 | Entradas e contrato | POST /meetings/:meetingId/votes/:voteId/ballot; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | meeting_vote_ballots; UNIQUE(vote_id,user_id). |
-| Sequência UML | [seq-votacoes](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-votacoes.svg) |
+| Sequência UML | [seq-votacoes](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-votacoes.svg) |
 
 **Fluxo principal**
 
@@ -1158,7 +1158,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Gestor autenticado e votação aberta. |
 | Entradas e contrato | PATCH /meetings/:meetingId/votes/:voteId/close; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | meeting_votes.status e closed_at; apuração fica imutável. |
-| Sequência UML | [seq-votacoes](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-votacoes.svg) |
+| Sequência UML | [seq-votacoes](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-votacoes.svg) |
 
 **Fluxo principal**
 
@@ -1180,7 +1180,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Sessão válida. |
 | Entradas e contrato | GET /meetings/participation/report; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | Consulta de meeting_attendance, meetings, commissions, organizations e meeting_minutes. |
-| Sequência UML | [seq-relatorio-participacao](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-relatorio-participacao.svg) |
+| Sequência UML | [seq-relatorio-participacao](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-relatorio-participacao.svg) |
 
 **Fluxo principal**
 
@@ -1203,7 +1203,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Aplicativo aberto. |
 | Entradas e contrato | Sem endpoint; ManualScreen(); prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | Conteúdo empacotado em ManualScreen.js. |
-| Sequência UML | [seq-manual-consulta](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-manual-consulta.svg) |
+| Sequência UML | [seq-manual-consulta](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-manual-consulta.svg) |
 
 **Fluxo principal**
 
@@ -1225,7 +1225,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Reunião ainda não iniciada e sem presença. |
 | Entradas e contrato | PATCH /meetings/:meetingId; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | meetings atualizada; convites voltam a INVITED, mantendo organizador aceito. |
-| Sequência UML | [seq-editar-reuniao](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-editar-reuniao.svg) |
+| Sequência UML | [seq-editar-reuniao](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-editar-reuniao.svg) |
 
 **Fluxo principal**
 
@@ -1248,7 +1248,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Mesmo acesso de agendamento. |
 | Entradas e contrato | POST /meetings ou PATCH /meetings/:meetingId; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | meetings.all_day, location, details e timestamps ISO. |
-| Sequência UML | [seq-editar-reuniao](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-editar-reuniao.svg) |
+| Sequência UML | [seq-editar-reuniao](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-editar-reuniao.svg) |
 
 **Fluxo principal**
 
@@ -1271,7 +1271,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Sessão válida e acesso à reunião. |
 | Entradas e contrato | GET/POST /meetings/:meetingId/attachments; GET /meetings/:meetingId/attachments/:attachmentId; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | meeting_attachments com BYTEA; conteúdo não compõe /sync. |
-| Sequência UML | [seq-anexos](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-anexos.svg) |
+| Sequência UML | [seq-anexos](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-anexos.svg) |
 
 **Fluxo principal**
 
@@ -1294,7 +1294,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Reunião em andamento; convite aceito; primeira entrada/saída. |
 | Entradas e contrato | POST /meetings/:meetingId/attendance-code; PATCH /meetings/:meetingId/attendance; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | meeting_attendance_codes guarda SHA-256; meeting_attendance.method=CODE. |
-| Sequência UML | [seq-presenca](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-presenca.svg) |
+| Sequência UML | [seq-presenca](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-presenca.svg) |
 
 **Fluxo principal**
 
@@ -1317,7 +1317,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Gestor autenticado, convidado aceito e reunião em andamento. |
 | Entradas e contrato | PATCH /meetings/:meetingId/attendance/:participantId; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | meeting_attendance; recorded_by, method e horários do servidor. |
-| Sequência UML | [seq-presenca](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-presenca.svg) |
+| Sequência UML | [seq-presenca](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-presenca.svg) |
 
 **Fluxo principal**
 
@@ -1340,7 +1340,7 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 | Pré-condições | Sessão e acesso à reunião; não exige ata. |
 | Entradas e contrato | GET /meetings/:meetingId/attendance/pdf; POST /auth/download-ticket; prefixo /api em todas as rotas |
 | Dados/pós-condição de sucesso | Consulta sem persistir PDF; fontes Unicode incorporadas. |
-| Sequência UML | [seq-presenca-pdf](Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-presenca-pdf.svg) |
+| Sequência UML | [seq-presenca-pdf](../Diagramas/ENTREGA_DEFINITIVA/renderizados/seq-presenca-pdf.svg) |
 
 **Fluxo principal**
 
@@ -1356,27 +1356,27 @@ Fontes editáveis e todas as imagens: [catálogo dos diagramas](Diagramas/Diagra
 
 Os classificadores de domínio representam responsabilidades/dados, não classes JavaScript inexistentes. Não foi atribuída a Usuario uma operação login que, no código, pertence ao módulo de API/rotas. Os módulos de projeto têm operações com parâmetros/retornos reais e dicionário próprio. Associação não implica exclusão em cascata; esta é especificada no modelo físico.
 
-![Classes de cadastro](Diagramas/ENTREGA_DEFINITIVA/renderizados/classes-cadastro.svg)
+![Classes de cadastro](../Diagramas/ENTREGA_DEFINITIVA/renderizados/classes-cadastro.svg)
 
-![Classes de reuniões](Diagramas/ENTREGA_DEFINITIVA/renderizados/classes-reunioes.svg)
+![Classes de reuniões](../Diagramas/ENTREGA_DEFINITIVA/renderizados/classes-reunioes.svg)
 
-![Módulos e operações](Diagramas/ENTREGA_DEFINITIVA/renderizados/classes-servicos.svg)
+![Módulos e operações](../Diagramas/ENTREGA_DEFINITIVA/renderizados/classes-servicos.svg)
 
-![Classes de projeto do Incremento 3, feitas a partir do código](Diagramas/ENTREGA_DEFINITIVA/renderizados/classes-incremento-3.svg)
+![Classes de projeto do Incremento 3, feitas a partir do código](../Diagramas/ENTREGA_DEFINITIVA/renderizados/classes-incremento-3.svg)
 
-[Dicionário de classes, atributos e métodos](dicionario-classes.md). Atributos técnicos e nomes SQL completos estão no dicionário físico; os recortes visuais não substituem esses inventários.
+[Dicionário de classes, atributos e métodos](../dicionario-classes.md). Atributos técnicos e nomes SQL completos estão no dicionário físico; os recortes visuais não substituem esses inventários.
 
 ## 7. Modelo relacional e dicionário físico
 
 O modelo relacional representa tabelas, PKs, FKs e cardinalidades de referência. Não é chamado de diagrama UML. As multiplicidades relacionais indicam capacidade SQL, não pressupõem que cada organização já possua comissões ou cada reunião já possua uma ata.
 
-![Cadastro relacional](Diagramas/ENTREGA_DEFINITIVA/renderizados/relacional-cadastro.svg)
+![Cadastro relacional](../Diagramas/ENTREGA_DEFINITIVA/renderizados/relacional-cadastro.svg)
 
-![Reuniões relacionais](Diagramas/ENTREGA_DEFINITIVA/renderizados/relacional-reunioes.svg)
+![Reuniões relacionais](../Diagramas/ENTREGA_DEFINITIVA/renderizados/relacional-reunioes.svg)
 
-![Segurança e operação relacionais](Diagramas/ENTREGA_DEFINITIVA/renderizados/relacional-seguranca.svg)
+![Segurança e operação relacionais](../Diagramas/ENTREGA_DEFINITIVA/renderizados/relacional-seguranca.svg)
 
-[Dicionário físico completo](dicionario-banco-dados.md): inventário de tabelas, colunas, restrições e índices extraído do DDL atual. Inclui tipos, nulabilidade, defaults, PK/FK/UNIQUE/CHECK, índices parciais/expressões e ações de exclusão. [Snapshot estruturado](modelo-fisico.snapshot.json) permite conferir o inventário.
+[Dicionário físico completo](../dicionario-banco-dados.md): inventário de tabelas, colunas, restrições e índices extraído do DDL atual. Inclui tipos, nulabilidade, defaults, PK/FK/UNIQUE/CHECK, índices parciais/expressões e ações de exclusão. [Snapshot estruturado](../modelo-fisico.snapshot.json) permite conferir o inventário.
 
 **Distinção entre regra e garantia:** enums de tema/papel/situação em várias tabelas são validados por rotas, mas não têm CHECK SQL. Nome de comissão não tem UNIQUE SQL. E-mail tem unicidade textual, não índice de minúsculas. Ao contrário, nome/CNPJ de organização têm índices normalizados. Presença/voto/unanimidade e validade de credenciais exigem lógica de serviço e transações; não são garantidos apenas pela existência de uma tabela.
 
@@ -1414,7 +1414,7 @@ Recuperação: tela Login → Esqueci minha senha; campo E-mail cadastrado e bot
 
 Sessão: perfil devolvido por login inclui token; api.js separa o token do perfil e o envia em Authorization: Bearer. Cache não recebe esse token. A validação da sessão é no servidor a cada recurso privado; biometria apenas libera sessão protegida localmente e autoriza o formulário de perfil.
 
-Estados de interface, fonte e componentes: [contrato de interfaces](INTERFACES.md). Padrões de programação diários: [PADROES_DESENVOLVIMENTO.md](PADROES_DESENVOLVIMENTO.md). Os formulários, o modelo físico e os dicionários adotam os identificadores reais; classes conceituais usam nomes de domínio em português com mapeamento explícito.
+Estados de interface, fonte e componentes: [contrato de interfaces](../INTERFACES.md). Padrões de programação diários: [PADROES_DESENVOLVIMENTO.md](../PADROES_DESENVOLVIMENTO.md). Os formulários, o modelo físico e os dicionários adotam os identificadores reais; classes conceituais usam nomes de domínio em português com mapeamento explícito.
 
 ## 10. Testes, rastreabilidade e evidências
 

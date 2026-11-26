@@ -1,50 +1,62 @@
 @startuml
-!pragma layout smetana
 skinparam backgroundColor white
 skinparam shadowing false
 skinparam defaultFontName SansSerif
-skinparam defaultFontSize 13
+skinparam defaultFontSize 12
 skinparam ArrowColor #334155
-skinparam roundcorner 5
-skinparam dpi 130
 skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
 hide footbox
 autonumber
-title SQ01 — cadastrar conta e ativar por código (RF07, RF21)
+title Cadastrar conta e ativar por código (RF07, RF21)
 actor Visitante as V
 participant "LoginScreen.js" as UI
 participant "App.js" as App
 participant "services/api.js" as Api
 participant "routes/auth.js" as Auth
 participant "services/mailer.js" as Mail
+participant "Servidor SMTP" as SMTP
 database "PostgreSQL" as DB
 V -> UI : onPress("Criar conta")
-UI -> UI : validar campos → registrationErrors
-UI -> App : registerUser(form)
+UI -> UI : valida nome, e-mail, senha e confirmação (setRegistrationErrors)
+UI -> App : onRegister(registration) = registerUser(form)
 App -> App : validateRegistration(form)
 App -> Api : registerWithApi({name, email, phone, password})
 Api -> Auth : POST /api/auth/register
-Auth -> Auth : normalizeEmail(email)
-Auth -> DB : query("SELECT id FROM users WHERE LOWER(email) = $1")
+Auth -> DB : SELECT id FROM users WHERE LOWER(email) = $1
 alt e-mail já cadastrado
  Auth --> Api : 409 {error}
+else dados inválidos
+ Auth --> Api : 400 {error}
 else dados válidos
- Auth -> Auth : crypto.randomInt(100000, 1000000)
+ Auth -> Auth : normalizePhone(phone); crypto.randomInt(100000, 1000000)
  Auth -> Mail : sendActivationEmail(email, code)
+ Mail -> SMTP : transporter.sendMail({to, subject, text, html})
  alt envio falhou
-  Auth --> Api : 503 {error}
+  Auth --> Api : 503 {error} (conta não criada)
  else envio aceito
   Auth -> Auth : bcrypt.hash(password, 10)
-  Auth -> DB : query("INSERT INTO users (..., email_verified=FALSE, activation_hash, activation_expires)")
-  Auth --> Api : 201 {requiresActivation: true}
+  Auth -> DB : INSERT INTO users (..., email_verified = FALSE, activation_hash = sha256(code), activation_expires = NOW() + 15 min)
+  Auth --> Api : 201 {requiresActivation: true, email}
  end
 end
-Api --> App : {success, requiresActivation}
-App --> UI : {success}
-V -> UI : onPress("Confirmar código")
+Api --> App : {success, ...} | {success: false, error}
+App --> UI : {success} → setTab("VERIFY")
+V -> UI : onPress("Ativar conta")
 UI -> Api : authRequest("verify-email", {email, code})
 Api -> Auth : POST /api/auth/verify-email
-Auth -> DB : query("UPDATE users SET email_verified=TRUE WHERE activation_hash=$2 AND activation_expires > NOW()")
+Auth -> Auth : rateLimit(5, 300)
+Auth -> DB : UPDATE users SET email_verified = TRUE, activation_hash = NULL WHERE LOWER(email) = $1 AND activation_hash = $2 AND activation_expires > NOW()
 Auth --> Api : 200 {success} | 400 {error}
-Api --> UI : {success}
+opt reenviar código
+ V -> UI : onPress("Reenviar código")
+ UI -> Api : authRequest("resend-activation", {email})
+ Api -> Auth : POST /api/auth/resend-activation
+ Auth -> Auth : rateLimit(3, 300)
+ Auth -> DB : SELECT id FROM users WHERE LOWER(email) = $1 AND email_verified = FALSE
+ Auth -> Mail : sendActivationEmail(email, code)
+ Auth -> DB : UPDATE users SET activation_hash = $1, activation_expires = NOW() + 15 min
+ Auth --> Api : 200 {success, message genérica}
+end
 @enduml

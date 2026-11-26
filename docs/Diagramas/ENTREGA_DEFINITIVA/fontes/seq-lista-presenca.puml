@@ -1,0 +1,36 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 12
+skinparam ArrowColor #334155
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
+hide footbox
+autonumber
+title Consultar e compartilhar lista de presença (RF02.06)
+actor "Convidado da reunião" as C
+participant "MeetingsScreen.js (MeetingCard)" as UI
+participant "App.js" as App
+participant "services/api.js" as Api
+participant "routes/meetings.js" as R
+participant "services/meetings.js" as Mt
+database "PostgreSQL" as DB
+C -> UI : onPress("Gerar / compartilhar lista de presença") = generateAttendance()
+UI -> App : onGenerateAttendance(meetingId) = generateMeetingAttendance(meetingId)
+App -> Api : fetchMeetingAttendanceWithApi(meetingId, activeUserId)
+Api -> R : GET /api/meetings/:meetingId/attendance (userId da sessão)
+R -> R : getMeeting(client, meetingId, userId)
+R -> DB : SELECT 1 FROM meeting_invitations WHERE meeting_id = $1 AND user_id = $2
+alt nem presidente nem convidado
+ R --> Api : 403 {error}
+else autorizado
+ R -> DB : SELECT u.name, u.email, i.status, a.entered_at, a.left_at FROM meeting_invitations i JOIN users u LEFT JOIN meeting_attendance a ...
+ R --> Api : 200 linhas
+end
+Api --> App : {success, attendance}
+App --> UI : updatedRows
+UI -> Mt : buildAttendanceText(meeting, rows)
+UI -> UI : setSharePreview(text); shareMeetingText(título, text) (Share.share ou navigator.share)
+@enduml

@@ -27,4 +27,4 @@ Recomendo aprovar primeiro **A e B somente para retirada do Git**, sem apagar do
 
 Manter código de `backend/src` e `mobile/src`, testes, `schema.sql`, migrações, seeds de demonstração, lockfiles dos componentes, exemplos de ambiente, fontes/licenças de PDF, assets, configurações Expo/EAS, instruções de ferramentas e documentos exigidos pelo professor. Snapshots JSON e SVGs renderizados têm finalidades distintas das fontes; não são descartáveis por parecerem repetidos.
 
-Consulte [o mapa](ORGANIZACAO_DO_PROJETO.md), [o inventário](INVENTARIO_ARQUIVOS.md) e [as realocações](../Synple/scripts/documentation-locations.json) antes de decidir.
+Consulte [o mapa](../ORGANIZACAO_DO_PROJETO.md), [o inventário](../INVENTARIO_ARQUIVOS.md) e [as realocações](../../Synple/scripts/documentation-locations.json) antes de decidir.

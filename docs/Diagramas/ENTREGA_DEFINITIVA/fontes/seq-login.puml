@@ -1,16 +1,15 @@
 @startuml
-!pragma layout smetana
 skinparam backgroundColor white
 skinparam shadowing false
 skinparam defaultFontName SansSerif
-skinparam defaultFontSize 13
+skinparam defaultFontSize 12
 skinparam ArrowColor #334155
-skinparam roundcorner 5
-skinparam dpi 130
 skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
 hide footbox
 autonumber
-title SQ02 — entrar com senha ou Google e abrir sessão (RF19, RF20)
+title Entrar com e-mail e senha (RF19)
 actor Visitante as V
 participant "LoginScreen.js" as UI
 participant "App.js" as App
@@ -18,34 +17,31 @@ participant "services/api.js" as Api
 participant "services/session.js" as Ses
 participant "routes/auth.js" as Auth
 participant "services/security.js" as Sec
-participant "GoogleSignin" as G
+participant "hooks/useSynpleData.js" as Hook
 database "PostgreSQL" as DB
-alt e-mail e senha
- V -> UI : onPress("Entrar")
- UI -> App : login({email, password})
- App -> App : validateLogin({email, password})
- App -> Api : loginWithApi(email, password)
- Api -> Auth : POST /api/auth/login
- Auth -> DB : query("SELECT * FROM users WHERE LOWER(email) = $1")
+V -> UI : onPress("Entrar")
+UI -> App : onLogin({email, password}) = login({email, password})
+App -> App : validateLogin({email, password})
+App -> Api : loginWithApi(normalizeEmail(email), password)
+Api -> Auth : POST /api/auth/login
+Auth -> Sec : rateLimit(10, 120)
+Sec -> DB : INSERT INTO auth_rate_limits ... ON CONFLICT (key) DO UPDATE
+Auth -> DB : SELECT * FROM users WHERE LOWER(email) = $1
+alt usuário não encontrado ou senha incorreta
+ Auth --> Api : 401 {error}
+else conta não ativada
+ Auth --> Api : 403 {code: EMAIL_NOT_VERIFIED}
+else credenciais válidas
  Auth -> Auth : bcrypt.compare(password, password_hash)
- Auth -> Auth : user.email_verified ? continua : 403
-else Google
- V -> UI : onPress("Entrar com Google")
- UI -> G : GoogleSignin.signIn()
- G --> UI : idToken
- UI -> App : loginWithGoogle(idToken)
- App -> Api : loginWithGoogleApi(idToken)
- Api -> Auth : POST /api/auth/google
- Auth -> Auth : googleOAuthClient.verifyIdToken({idToken, audience})
- Auth -> DB : query("UPDATE users SET google_id ... | INSERT INTO users ...")
+ Auth -> Sec : issueSession(user.id)
+ Sec -> DB : INSERT INTO auth_sessions (token_hash, user_id, expires_at = NOW() + 7 days)
+ Sec --> Auth : token
+ Auth --> Api : 200 {token, id, name, email, phone, systemRole, theme}
+ Api -> Ses : rememberSession(token)
+ Ses -> Ses : SecureStore.setItemAsync("synple.session.v1", token, {requireAuthentication})
 end
-Auth -> Sec : issueSession(userId)
-Sec -> DB : query("INSERT INTO auth_sessions (token_hash, user_id, expires_at)")
-Sec --> Auth : token
-Auth --> Api : 200 {token, perfil}
-Api -> Ses : rememberSession(token)
-Ses -> Ses : SecureStore.setItemAsync(KEY, token, {requireAuthentication})
-Api --> App : {success, user}
+Api --> App : {success, user} | {success: false, error}
 App -> App : finishLogin(user)
-App -> App : syncWithRemote()
+App -> Hook : syncWithRemote()
+note right of Hook : continua em seq-sincronizacao (GET /api/sync)
 @enduml

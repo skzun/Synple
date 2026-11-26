@@ -1,58 +1,70 @@
 @startuml
-!pragma layout smetana
 skinparam backgroundColor white
 skinparam shadowing false
 skinparam defaultFontName SansSerif
-skinparam defaultFontSize 13
+skinparam defaultFontSize 12
 skinparam ArrowColor #334155
-skinparam roundcorner 5
-skinparam dpi 130
 skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
 hide footbox
 autonumber
-title SQ10 — criar, submeter e aprovar/reprovar ata (RF02.07–RF02.09)
-actor "Presidente" as G
-actor "Participante" as P
-participant "MeetingCard\n(MeetingsScreen.js)" as UI
+title Redigir, enviar e aprovar/reprovar a ata (RF02.07, RF02.08, RF02.09)
+actor "Presidente da comissão" as P
+actor "Aprovador da ata" as Ap
+participant "MeetingsScreen.js (MeetingCard)" as UI
 participant "App.js" as App
 participant "services/api.js" as Api
 participant "routes/meetings.js" as R
 database "PostgreSQL" as DB
-G -> UI : saveMinutes()
-UI -> App : saveMeetingMinutes(meetingId, content)
-App -> Api : saveMeetingMinutesWithApi(meetingId, userId, content)
+P -> UI : onPress("Salvar ata") = saveMinutes()
+UI -> UI : perform("save", ...) (impede texto vazio)
+UI -> App : onSaveMinutes(meetingId, content) = saveMeetingMinutes(meetingId, content)
+App -> Api : saveMeetingMinutesWithApi(meetingId, activeUserId, content)
 Api -> R : POST /api/meetings/:meetingId/minutes
-R -> R : getMeeting(client, meetingId, userId)
-R -> R : requireManager(meeting)
-R -> DB : query("INSERT INTO meeting_minutes ... ON CONFLICT (meeting_id) DO UPDATE ...")
-R -> DB : query("DELETE FROM meeting_minutes_approvals WHERE minutes_id = $1")
-R --> Api : 201/200 minutes {status: DRAFT, version}
+R -> DB : BEGIN
+R -> R : getMeeting(client, meetingId, userId) (FOR UPDATE OF m); requireManager(meeting)
+R -> DB : SELECT ... FROM meeting_minutes WHERE meeting_id = $1
+alt ata aprovada
+ R --> Api : 409 {error}
+else rascunho com o mesmo texto
+ R --> Api : 200 ata atual
+else grava
+ R -> DB : INSERT INTO meeting_minutes ... ON CONFLICT (meeting_id) DO UPDATE SET content, status = 'DRAFT', version = version + 1, required_approver_ids = '{}'
+ R -> DB : DELETE FROM meeting_minutes_approvals WHERE minutes_id = $1
+ R -> DB : COMMIT
+ R --> Api : 201 | 200 ata {status: DRAFT, version}
+end
 Api --> App : {success, minutes}
 App -> App : storeMeetingMinutes(minutes)
-G -> UI : confirmSubmission()
-UI -> App : submitMeetingMinutes(meetingId)
-App -> Api : submitMeetingMinutesWithApi(meetingId, userId)
+P -> UI : onPress("Enviar para aprovação") = confirmSubmission()
+UI -> App : onSubmitMinutes(meetingId) = submitMeetingMinutes(meetingId)
+App -> Api : submitMeetingMinutesWithApi(meetingId, activeUserId)
 Api -> R : POST /api/meetings/:meetingId/minutes/submit
-R -> R : requireManager(getMeeting(client, meetingId, userId))
-R -> DB : query("SELECT user_id FROM meeting_attendance WHERE entered_at IS NOT NULL")
-R -> DB : query("SELECT id FROM users WHERE id = ANY($1) FOR KEY SHARE")
-R -> DB : query("UPDATE meeting_minutes SET status = IN_REVIEW, required_approver_ids = $2")
-R --> Api : 200 minutes {status: IN_REVIEW}
-Api --> App : {success, minutes}
-P -> UI : confirmDecision(decision)
-UI -> App : approveMeetingMinutes(meetingId, decision, comment, version)
-App -> Api : approveMeetingMinutesWithApi(meetingId, userId, decision, comment, version)
+R -> R : getMeeting(); requireManager()
+R -> DB : SELECT id, status FROM meeting_minutes WHERE meeting_id = $1
+R --> Api : 404 sem ata | 409 se não for DRAFT
+R -> DB : SELECT user_id FROM meeting_attendance WHERE meeting_id = $1 AND entered_at IS NOT NULL
+R --> Api : 409 se ninguém registrou entrada
+R -> DB : SELECT id FROM users WHERE id = ANY($1) FOR KEY SHARE
+R -> DB : UPDATE meeting_minutes SET status = 'IN_REVIEW', required_approver_ids = $2, submitted_at = NOW()
+R --> Api : 200 ata {status: IN_REVIEW}
+App -> App : storeMeetingMinutes(minutes)
+Ap -> UI : onPress("Aprovar ata" | "Rejeitar ata") = confirmDecision(decision)
+UI -> App : onApproveMinutes(meetingId, decision, comment, version) = approveMeetingMinutes(...)
+App -> Api : approveMeetingMinutesWithApi(meetingId, activeUserId, decision, comment, version)
 Api -> R : PATCH /api/meetings/:meetingId/minutes/approval
 R -> R : getMeeting(client, meetingId, userId)
-R -> DB : query("SELECT ... FROM meeting_minutes WHERE meeting_id = $1")
-alt versão diferente ou status != IN_REVIEW
- R --> Api : 409 RequestError
-else usuário fora de requiredApproverIds
- R --> Api : 403 RequestError
+R -> DB : SELECT ... FROM meeting_minutes WHERE meeting_id = $1
+alt versão diferente ou status diferente de IN_REVIEW
+ R --> Api : 409 {error}
+else usuário fora de required_approver_ids
+ R --> Api : 403 {error}
 else decisão válida
- R -> DB : query("INSERT INTO meeting_minutes_approvals ... ON CONFLICT DO UPDATE")
- R -> DB : query("SELECT COUNT(*) ... decision = APPROVED")
- R -> DB : query("UPDATE meeting_minutes SET status = $2 (APPROVED | REJECTED | IN_REVIEW)")
+ R -> DB : INSERT INTO meeting_minutes_approvals ... ON CONFLICT (minutes_id, user_id) DO UPDATE
+ R -> DB : SELECT COUNT(*) ... WHERE version = $2 AND decision = 'APPROVED' AND user_id = ANY($3)
+ R -> DB : UPDATE meeting_minutes SET status = REJECTED | APPROVED (todos aprovaram) | IN_REVIEW, approved_at
+ R -> DB : COMMIT
  R --> Api : 200 {minutes, approval}
 end
 Api --> App : {success, minutes, approval}

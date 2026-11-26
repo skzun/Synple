@@ -1,23 +1,63 @@
 @startuml
-!pragma layout smetana
+skinparam backgroundColor white
 skinparam shadowing false
-skinparam defaultFontSize 13
-title Agendar reunião e responder convite
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 12
+skinparam ArrowColor #334155
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
+hide footbox
 autonumber
-actor "Usuário autenticado" as U
-participant "App / API cliente" as App
-participant "routes/meetings.js" as API
-database PostgreSQL as DB
-U -> App: buildMeetingPayload(form, commissionId, inviteeIds)
-App -> API: POST /meetings
-API -> API: validateSchedule(req.body)
-API -> DB: query("SELECT c.id ... FOR UPDATE OF c", params)
-API -> DB: query("INSERT INTO meetings ...", params)
-API -> DB: query("INSERT INTO meeting_invitations ...", params)
-API --> App: 201 reunião e convites
-U -> App: respondToMeetingInvitationWithApi(meetingId, userId, status)
-App -> API: PATCH /meetings/:meetingId/invitation
-API -> API: getMeeting(client, meetingId, userId)
-API -> DB: query("UPDATE meeting_invitations SET status=...", params)
-API --> App: 200 convite ou 409 prazo
+title Agendar reunião, convidar integrantes e dia todo (RF02.01, RF02.02, RF03.07)
+actor "Presidente da comissão" as P
+participant "MeetingsScreen.js" as UI
+participant "MeetingEditor.js" as Ed
+participant "services/meetings.js" as Mt
+participant "services/api.js" as Api
+participant "services/security.js" as Sec
+participant "routes/meetings.js" as R
+participant "App.js" as App
+database "PostgreSQL" as DB
+P -> UI : onPress("Nova reunião")
+UI -> Ed : <MeetingEditor commissionId inviteeIds={integrantes} invitees />
+note right of Ed : todos os integrantes começam selecionados (selectedIds)
+P -> Ed : preenche título, pauta, Dia todo, início, término, local, detalhes e convidados
+P -> Ed : onPress("Salvar reunião") = save()
+Ed -> Mt : buildMeetingPayload(form, commissionId, selectedIds)
+Mt -> Mt : parseMeetingDate(); dia todo: meia-noite local e término no dia seguinte ao último
+alt erro de preenchimento local
+ Mt --> Ed : {error, fields}
+ Ed -> Ed : setErrors(fields) (mensagem junto ao campo)
+else válido
+ Mt --> Ed : {meeting: {commissionId, title, agenda, startsAt, endsAt, allDay, location, details, inviteeIds}}
+ Ed -> Api : meetingRequest("", "POST", payload.meeting)
+ Api -> Sec : POST /api/meetings (Bearer)
+ Sec -> Sec : authenticate(); bindActor(): createdBy = req.auth.id
+ Sec -> R : next()
+ R -> DB : BEGIN
+ R -> R : validateSchedule(req.body)
+ alt campos inválidos
+  R -> DB : ROLLBACK
+  R --> Api : 400 {error, fields}
+ else válidos
+  R -> DB : SELECT c.id FROM commissions c JOIN organizations o WHERE c.id = $1 AND (o.owner_id = $2 OR coordenador) FOR UPDATE OF c
+  R --> Api : 403 se não for presidente
+  loop cada id em inviteeIds
+   R -> R : resolveUserId(client, id)
+   R -> DB : SELECT 1 FROM commission_members WHERE commission_id = $1 AND user_id = $2
+   R --> Api : 400 se não integra a comissão
+  end
+  R -> DB : INSERT INTO meetings (commission_id, title, starts_at, ends_at, agenda, created_by)
+  R -> DB : UPDATE meetings SET all_day = $2, location = $3, details = $4 WHERE id = $1
+  loop cada convidado (presidente incluído)
+   R -> DB : INSERT INTO meeting_invitations (meeting_id, user_id, status = ACCEPTED se presidente, senão INVITED)
+  end
+  R -> DB : COMMIT
+  R --> Api : 201 reunião
+ end
+ Api --> Ed : {success, data} | {success: false, error, fields}
+ Ed -> UI : onSaved()
+ UI -> App : onRefresh() = refreshData()
+end
 @enduml

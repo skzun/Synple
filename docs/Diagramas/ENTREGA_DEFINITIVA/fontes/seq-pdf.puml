@@ -1,44 +1,48 @@
 @startuml
-!pragma layout smetana
 skinparam backgroundColor white
 skinparam shadowing false
 skinparam defaultFontName SansSerif
-skinparam defaultFontSize 13
+skinparam defaultFontSize 12
 skinparam ArrowColor #334155
-skinparam roundcorner 5
-skinparam dpi 130
 skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
 hide footbox
 autonumber
-title SQ11 — gerar PDF da ata com ticket de download (RF02.10)
-actor "Convidado ou presidente" as U
-participant "MeetingCard\n(MeetingsScreen.js)" as UI
-participant "services/meetingMinutesPdf.js" as Pdf
+title Gerar PDF da ata (RF02.10)
+actor "Convidado da reunião" as C
+participant "MeetingsScreen.js (MeetingCard)" as UI
+participant "services/meetingMinutesPdf.js (mobile)" as MP
 participant "services/api.js" as Api
-participant "services/security.js" as Sec
 participant "routes/auth.js" as Auth
+participant "Navegador (Linking)" as Nav
 participant "routes/meetings.js" as R
-participant "services/meetingMinutesPdf.js\n(backend)" as Gen
+participant "services/meetingMinutesPdf.js (backend)" as Gen
 database "PostgreSQL" as DB
-participant "Linking / navegador" as Nav
-U -> UI : exportMinutesPdf()
-UI -> Pdf : prepareMinutesPdf({apiBaseUrl, meetingId, userId, version})
-Pdf -> Pdf : buildMinutesPdfUrl(apiBaseUrl, params)
-Pdf -> R : HEAD /api/meetings/:meetingId/minutes/pdf?version&timeZone
-R -> DB : query("SELECT ... FROM meeting_minutes WHERE meeting_id = $1")
-R --> Pdf : 200 X-Minutes-Version | 403/404/409 X-Pdf-Error
-Pdf --> UI : pdfUrl
-UI -> Api : authorizePdfDownload(pdfUrl)
-Api -> Auth : POST /api/auth/download-ticket {path}
-Auth -> DB : query("INSERT INTO download_tickets ... NOW() + 60 seconds")
-Auth --> Api : {ticket}
-Api --> UI : url?download=ticket
-UI -> Nav : Linking.openURL(url)
-Nav -> Sec : GET /api/meetings/:meetingId/minutes/pdf?download=ticket
-Sec -> DB : query("SELECT ... FROM download_tickets JOIN auth_sessions ...")
-Sec -> R : authenticate() → next()
-R -> DB : query("SELECT ... attendance, approvals ...")
-R -> Gen : renderMinutesPdf(snapshot)
-Gen --> R : Buffer
-R --> Nav : 200 application/pdf
+C -> UI : onPress("Exportar PDF") = exportMinutesPdf()
+UI -> MP : prepareMinutesPdf({fetchImpl: authenticatedFetch, apiBaseUrl, meetingId, userId, version})
+MP -> MP : buildMinutesPdfUrl(apiBaseUrl, {meetingId, userId, version, timeZone: getMinutesPdfTimeZone()})
+MP -> R : HEAD /api/meetings/:id/minutes/pdf?version&timeZone (Bearer)
+R -> R : minutesPdf(req, res): valida versão e fuso IANA
+R -> R : getMeeting(); confere presidente ou convite
+R -> DB : SELECT ... FROM meeting_minutes WHERE meeting_id = $1
+alt sem acesso, sem ata ou versão desatualizada
+ R --> MP : 403 | 404 | 409 (X-Pdf-Error)
+ MP --> UI : throw Error(minutesPdfError(status, code))
+else válido
+ R --> MP : 200 (Content-Type: application/pdf, X-Minutes-Version)
+ MP --> UI : url
+ UI -> Api : authorizePdfDownload(url)
+ Api -> Auth : POST /api/auth/download-ticket {path}
+ Auth -> DB : INSERT INTO download_tickets (token_hash, session_hash, path, expires_at = NOW() + 60 s)
+ Api --> UI : url&download=ticket
+ UI -> Nav : Linking.openURL(url) (web: browserWindow.location.replace)
+ Nav -> R : GET /api/meetings/:id/minutes/pdf?...&download=ticket (ticket validado por security.authenticate)
+ R -> DB : SELECT reunião, comissão, organização, autor e editor
+ R -> DB : SELECT presentes (meeting_attendance) e decisões dos aprovadores da versão
+ R -> DB : COMMIT (libera o bloqueio antes de gerar)
+ R -> Gen : generateMeetingMinutesPdf(snapshot)
+ Gen --> R : buffer
+ R --> Nav : 200 application/pdf (attachment, no-store)
+end
 @enduml

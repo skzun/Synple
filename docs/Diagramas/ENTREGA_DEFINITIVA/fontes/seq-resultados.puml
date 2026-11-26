@@ -1,0 +1,40 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 12
+skinparam ArrowColor #334155
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
+hide footbox
+autonumber
+title Gerar relatório de resultados da reunião (RF03.12)
+actor "Convidado da reunião" as C
+participant "MeetingsScreen.js (MeetingCard)" as UI
+participant "services/api.js" as Api
+participant "routes/meetings.js" as R
+participant "services/voteResults.js" as VR
+participant "services/meetingResults.js" as MR
+database "PostgreSQL" as DB
+C -> UI : onPress("Gerar relatório de resultados") = generateResultsReport()
+UI -> Api : meetingRequest("/:meetingId/results/report")
+Api -> R : GET /api/meetings/:meetingId/results/report (Bearer)
+R -> R : res.set("Cache-Control", "private, no-store")
+R -> R : getMeeting(client, meetingId, req.auth.id)
+R -> DB : SELECT 1 FROM meeting_invitations WHERE meeting_id = $1 AND user_id = $2
+alt nem presidente nem convidado
+ R --> Api : 403 {error}
+else autorizado
+ R -> DB : SELECT título, pauta, horários, comissão e organização
+ R -> DB : SELECT COUNT(*) FROM meeting_attendance WHERE entered_at IS NOT NULL
+ R -> DB : SELECT content, status, version FROM meeting_minutes WHERE meeting_id = $1
+ R -> VR : loadVoteResults(client, meetingId)
+ VR -> DB : SELECT votações, opções, contagens e votos públicos respeitando hide_results e visibility
+ VR --> R : {meetingVotes, meetingVoteOptions, meetingVoteTallies, meetingVotePublicBallots}
+ R --> Api : 200 {meeting, present, minutes, generatedAt, ...resultados}
+end
+Api --> UI : {success, data}
+UI -> MR : buildMeetingResultsText(data)
+UI -> UI : setSharePreview(text); shareMeetingText("Resultados · título", text)
+@enduml

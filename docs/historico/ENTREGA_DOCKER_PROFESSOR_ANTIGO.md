@@ -5,7 +5,7 @@
 
 Este documento descreve a arquitetura em containers e todas as formas para o professor avaliar e rodar o projeto **Synple** utilizando **Docker**.
 
-Atualizado em 22/10/2026. O tutorial de uso está em [GUIA_USO_E_INICIALIZACAO.md](../guias/GUIA_USO_E_INICIALIZACAO.md); a demonstração do incremento 2 está em [docs/INCREMENTO_2.md](../INCREMENTO_2.md).
+Atualizado em 22/10/2026. O tutorial de uso está em [GUIA_USO_E_INICIALIZACAO.md](../guias/GUIA_USO_E_INICIALIZACAO.md); a demonstração do incremento 2 está em [docs/INCREMENTO_2.md](INCREMENTO_2.md).
 
 ---
 
@@ -107,7 +107,7 @@ O login/cadastro Google já está implementado, mas precisa que o avaliador crie
 
 ### Reuniões, aprovação e PDF da ata
 
-Prepare organização/comissão e os vínculos dos participantes conforme o [roteiro do incremento 2](../INCREMENTO_2.md#13-preparar-e-demonstrar-o-incremento). Salve uma ata e toque em **Gerar ata em PDF**. O navegador do dispositivo recebe o arquivo para baixar ou compartilhar; o [tutorial de PDF](../guias/GUIA_USO_E_INICIALIZACAO.md#gerar-ata-em-pdf) descreve Android, iOS e computador.
+Prepare organização/comissão e os vínculos dos participantes conforme o [roteiro do incremento 2](INCREMENTO_2.md#13-preparar-e-demonstrar-o-incremento). Salve uma ata e toque em **Gerar ata em PDF**. O navegador do dispositivo recebe o arquivo para baixar ou compartilhar; o [tutorial de PDF](../guias/GUIA_USO_E_INICIALIZACAO.md#gerar-ata-em-pdf) descreve Android, iOS e computador.
 
 O PDF mostra versão e situação. Rascunho, revisão e rejeição são identificados como documento não final; gerar o arquivo não aprova a ata. Para demonstrar o resultado final, registre entrada com todas as contas participantes, envie a ata e aprove com cada presente, incluindo o presidente quando presente. Gere o PDF novamente após a última aprovação.
 

@@ -1,0 +1,41 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 12
+skinparam ArrowColor #334155
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
+hide footbox
+autonumber
+title Responder convite de reunião (RF02.03)
+actor "Convidado da reunião" as C
+participant "MeetingsScreen.js (MeetingCard)" as UI
+participant "App.js" as App
+participant "services/api.js" as Api
+participant "services/security.js" as Sec
+participant "routes/meetings.js" as R
+database "PostgreSQL" as DB
+C -> UI : onPress("Aceitar" | "Recusar")
+UI -> UI : perform("invite", () => onRespond(meetingId, status))
+UI -> App : respondToMeeting(meetingId, status)
+App -> Api : respondToMeetingInvitationWithApi(meetingId, activeUserId, status)
+Api -> Sec : PATCH /api/meetings/:meetingId/invitation
+Sec -> Sec : authenticate(); bindActor(): userId = req.auth.id
+Sec -> R : next()
+R -> DB : BEGIN
+R -> R : getMeeting(client, meetingId, userId)
+alt reunião encerrada
+ R --> Api : 409 {error}
+else recusa com entrada registrada
+ R -> DB : SELECT 1 FROM meeting_attendance WHERE ... entered_at IS NOT NULL
+ R --> Api : 409 {error}
+else válido
+ R -> DB : UPDATE meeting_invitations SET status = $1, responded_at = NOW() WHERE meeting_id = $2 AND user_id = $3
+ R -> DB : COMMIT
+ R --> Api : 200 convite | 404 sem convite
+end
+Api --> App : {success, invitation}
+App -> App : setData(meetingInvitations atualizados)
+@enduml

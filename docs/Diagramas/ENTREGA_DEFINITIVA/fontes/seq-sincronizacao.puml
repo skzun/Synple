@@ -1,36 +1,40 @@
 @startuml
-!pragma layout smetana
 skinparam backgroundColor white
 skinparam shadowing false
 skinparam defaultFontName SansSerif
-skinparam defaultFontSize 13
+skinparam defaultFontSize 12
 skinparam ArrowColor #334155
-skinparam roundcorner 5
-skinparam dpi 130
 skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam dpi 120
 hide footbox
 autonumber
-title SQ05 — sincronizar dados e manter cache sem credenciais (RF25)
+title Sincronizar dados autorizados e contadores (RF25, RF15)
 actor "Usuário autenticado" as U
 participant "App.js" as App
 participant "hooks/useSynpleData.js" as Hook
 participant "services/api.js" as Api
 participant "services/security.js" as Sec
 participant "routes/sync.js" as R
-database "PostgreSQL" as DB
+participant "services/voteResults.js" as VR
 participant "services/storage.js" as St
-U -> App : refreshData()
+participant "SystemScreen.js" as Sys
+database "PostgreSQL" as DB
+U -> App : refreshData() (botão Atualizar, login ou após uma alteração)
 App -> Hook : syncWithRemote()
 Hook -> Hook : getSessionToken()
 Hook -> Api : fetchRemoteData()
-Api -> Sec : GET /api/sync (Authorization: Bearer)
-Sec -> DB : query("SELECT ... FROM auth_sessions JOIN users ... expires_at > NOW()")
+Api -> Sec : GET /api/sync (Bearer)
+Sec -> DB : SELECT ... FROM auth_sessions JOIN users WHERE token_hash = $1
 Sec -> R : authenticate() → next()
-R -> DB : query("SELECT ... FROM users | organizations | ... | meeting_votes")
+R -> DB : SELECT ... FROM users, organizations, access_requests, commissions, commission_members, meetings, meeting_invitations, meeting_attendance, meeting_minutes, meeting_minutes_approvals
+R -> VR : loadVoteResults(db)
+VR -> DB : SELECT votações, opções, contagens visíveis e votos públicos visíveis
+R -> DB : SELECT ... FROM meeting_vote_ballots WHERE user_id = req.auth.id
 R -> Sec : scopeSnapshot(snapshot, req.auth)
-Sec --> R : snapshot filtrado
+Sec --> R : snapshot filtrado (administrador recebe tudo)
 R --> Api : 200 snapshot
-alt API indisponível
+alt servidor indisponível
  Api --> Hook : null
  Hook -> Hook : setDbStatus("OFFLINE")
 else sucesso
@@ -38,5 +42,9 @@ else sucesso
  Hook -> Hook : setData(removeCredentials({...EMPTY_DATA, ...remote}))
  Hook -> St : saveData(data)
  St -> St : AsyncStorage.setItem("@synple:incremento-1", JSON.stringify(removeCredentials(data)))
+end
+opt administrador do sistema na tela Sistema (RF15)
+ App -> Sys : usersCount, organizationsCount, commissionsCount, pendingRequestsCount
+ Sys --> U : cartão Relatório resumido
 end
 @enduml

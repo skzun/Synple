@@ -1,6 +1,6 @@
 # Synple — BRTPDS2
 
-[Central de documentação](docs/README.md) · [Mapa das pastas](docs/ORGANIZACAO_DO_PROJETO.md) · [Arquivos para revisão de limpeza](docs/REVISAO_DE_LIMPEZA.md)
+[Central de documentação](docs/README.md) · [Especificação](docs/ESPECIFICACAO.md) · [Mapa das pastas](docs/ORGANIZACAO_DO_PROJETO.md)
 
 App Expo/React Native com API Express e PostgreSQL para organizações, comissões, reuniões e atas.
 
@@ -64,12 +64,14 @@ Os testes de backend precisam do PostgreSQL e das dependências instaladas. Novo
 
 ## Documentação
 
-- [Correções e validações pendentes](docs/CORRECOES_AVALIACAO.md)
-- [Interfaces](docs/INTERFACES.md)
-- [Padrões de programação](docs/PADROES_DESENVOLVIMENTO.md)
-- [Google Login](docs/guias/LOGIN_COM_GOOGLE.md)
-- [Incremento 2](docs/INCREMENTO_2.md)
+Comece pela [central de documentação](docs/README.md). Principais documentos:
+
+- [Especificação de requisitos](docs/ESPECIFICACAO.md): atores, casos de uso, requisitos funcionais e não funcionais, sequências e rastreabilidade.
+- [Diagramas](docs/Diagramas/README.md), [dicionário de classes](docs/dicionario-classes.md) e [dicionário de dados](docs/dicionario-banco-dados.md).
+- [Manual do usuário](docs/guias/MANUAL_DO_USUARIO.md), [Google Login](docs/guias/LOGIN_COM_GOOGLE.md), [interfaces](docs/INTERFACES.md) e [padrões de programação](docs/PADROES_DESENVOLVIMENTO.md).
+- [Softwares e licenças](docs/SOFTWARES_E_LICENCAS.md): todo software usado e sua licença.
+- [Histórico](docs/historico/README.md): especificações por incremento, avaliações e verificações anteriores.
 
 ## Entrega e validação do incremento 3
 
-[Estado verificado e roteiro de demonstração](docs/ENTREGA_INCREMENTO_3.md) · [Aceite em aparelhos](docs/VALIDACAO_EM_APARELHOS.md). Esta atualização acrescenta módulos nativos de arquivos/data/hora: instale um build SDK 58 atualizado. Os builds antigos não recebem esses módulos pelo QR Code.
+[Estado verificado e roteiro de demonstração](docs/historico/ENTREGA_INCREMENTO_3.md) · [Aceite em aparelhos](docs/VALIDACAO_EM_APARELHOS.md). Esta atualização acrescenta módulos nativos de arquivos/data/hora: instale um build SDK 58 atualizado. Os builds antigos não recebem esses módulos pelo QR Code.
