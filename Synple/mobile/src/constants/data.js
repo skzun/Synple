@@ -20,7 +20,7 @@ const INITIAL_DATA = {
   meetingVotes: [],
   meetingVoteOptions: [],
   meetingVoteTallies: [],
-  meetingVoteOwnBallots: [],
+  meetingVotePublicBallots: [], meetingVoteOwnBallots: [],
   system: {
     initialized: false,
     initializedAt: null,

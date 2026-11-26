@@ -454,8 +454,8 @@ export default function App() {
     return true;
   }
 
-  async function createMeetingVote(meetingId, question, options) {
-    const result = await createMeetingVoteWithApi(meetingId, activeUserId, question, options);
+  async function createMeetingVote(meetingId, question, options, settings) {
+    const result = await createMeetingVoteWithApi(meetingId, activeUserId, question, options, settings);
     if (!result.success) { Alert.alert('Votação não aberta', result.error); return false; }
     await syncWithRemote();
     return true;

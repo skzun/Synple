@@ -491,11 +491,11 @@ export async function approveMeetingMinutesWithApi(meetingId, userId, decision, 
   } catch { return { success: false, error: 'Servidor offline. Sua decisão não foi confirmada; atualize a ata ao reconectar.' }; }
 }
 
-export async function createMeetingVoteWithApi(meetingId, userId, question, options) {
+export async function createMeetingVoteWithApi(meetingId, userId, question, options, settings = {}) {
   try {
     const response = await fetchWithTimeout(`${getApiBaseUrl()}/meetings/${encodeURIComponent(meetingId)}/votes`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId, question, options }),
+      body: JSON.stringify({ userId, question, options, visibility: settings.visibility, hideResults: settings.hideResults }),
     }, 10000);
     const result = await response.json();
     return response.ok ? { success: true, vote: result } : { success: false, error: result.error || 'Não foi possível abrir a votação.' };

@@ -189,6 +189,17 @@ CREATE TABLE IF NOT EXISTS meeting_vote_ballots (
     CONSTRAINT uq_meeting_vote_ballot_user UNIQUE (vote_id, user_id)
 );
 
+-- Configuração imutável de privacidade da votação; preserva o comportamento anterior.
+ALTER TABLE meeting_votes ADD COLUMN IF NOT EXISTS visibility VARCHAR(10) NOT NULL DEFAULT 'SECRET' CHECK (visibility IN ('PUBLIC', 'SECRET'));
+ALTER TABLE meeting_votes ADD COLUMN IF NOT EXISTS hide_results BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE meeting_vote_options ADD COLUMN IF NOT EXISTS kind VARCHAR(10) NOT NULL DEFAULT 'OPTION' CHECK (kind IN ('OPTION', 'BLANK', 'NULL'));
+CREATE UNIQUE INDEX IF NOT EXISTS uq_vote_special_kind ON meeting_vote_options(vote_id, kind) WHERE kind <> 'OPTION';
+-- Acrescenta escolhas especiais sem modificar votos já registrados.
+INSERT INTO meeting_vote_options (vote_id, label, position, kind)
+SELECT v.id, s.label, COALESCE((SELECT MAX(o.position) FROM meeting_vote_options o WHERE o.vote_id = v.id), 0) + s.step, s.kind
+FROM meeting_votes v CROSS JOIN (VALUES ('BLANK', 'Em branco', 1), ('NULL', 'Nulo', 2)) AS s(kind, label, step)
+WHERE NOT EXISTS (SELECT 1 FROM meeting_vote_options o WHERE o.vote_id = v.id AND o.kind = s.kind);
+
 -- 9. Tabela: system_subsystems (Monitoramento de Subsistemas Operacionais)
 CREATE TABLE IF NOT EXISTS system_subsystems (
     id VARCHAR(50) PRIMARY KEY,

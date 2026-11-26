@@ -302,11 +302,32 @@ function createMeetingsRouter(database, { renderMinutesPdf = generateMeetingMinu
     }
   });
 
-  const voteColumns = `id, meeting_id AS "meetingId", question, status, created_by AS "createdBy",
+  const voteColumns = `id, meeting_id AS "meetingId", question, status, visibility, hide_results AS "hideResults", created_by AS "createdBy",
     created_at AS "createdAt", closed_at AS "closedAt"`;
 
+  router.get('/:meetingId/results/report', (req, res, next) => {
+    res.set('Cache-Control', 'private, no-store');
+    next();
+  }, transaction(async (req, client) => {
+    const meeting = await getMeeting(client, req.params.meetingId, req.auth.id);
+    const invited = await client.query('SELECT 1 FROM meeting_invitations WHERE meeting_id = $1 AND user_id = $2', [meeting.id, req.auth.id]);
+    if (!meeting.canManage && !invited.rowCount) throw new RequestError(403, 'Você não tem acesso a esta reunião.');
+    const details = await client.query(`SELECT m.title, m.agenda, m.starts_at AS "startsAt", m.ends_at AS "endsAt", c.name AS "commissionName", o.name AS "organizationName"
+      FROM meetings m JOIN commissions c ON c.id = m.commission_id JOIN organizations o ON o.id = c.organization_id WHERE m.id = $1`, [meeting.id]);
+    const attendance = await client.query('SELECT COUNT(*)::int AS present FROM meeting_attendance WHERE meeting_id = $1 AND entered_at IS NOT NULL', [meeting.id]);
+    const minutes = await client.query('SELECT content, status, version FROM meeting_minutes WHERE meeting_id = $1', [meeting.id]);
+    const results = await require('../services/voteResults').loadVoteResults(client, meeting.id);
+    return reply({ meeting: details.rows[0], present: attendance.rows[0].present, minutes: minutes.rows[0] || null, generatedAt: new Date().toISOString(), ...results });
+  }, 'Não foi possível gerar o relatório de resultados.'));
+
   router.post('/:meetingId/votes', transaction(async (req, client) => {
-    const { userId: identifier, question, options } = req.body;
+    const { userId: identifier, question, options, visibility = 'SECRET', hideResults = false } = req.body;
+    if (!['PUBLIC', 'SECRET'].includes(visibility) || typeof hideResults !== 'boolean') {
+      throw new RequestError(400, 'Selecione o sigilo dos votos e a exibição dos resultados.');
+    }
+    if (Array.isArray(options) && options.some(option => typeof option === 'string' && ['em branco', 'nulo'].includes(option.trim().toLocaleLowerCase('pt-BR')))) {
+      throw new RequestError(400, 'Em branco e Nulo já são incluídos automaticamente. Informe somente as propostas.');
+    }
     if (typeof question !== 'string' || !question.trim() || question.trim().length > 500 ||
         !Array.isArray(options) || options.length < 2 || options.length > 8 ||
         options.some(option => typeof option !== 'string' || !option.trim() || option.trim().length > 160) ||
@@ -319,12 +340,13 @@ function createMeetingsRouter(database, { renderMinutesPdf = generateMeetingMinu
     requireManager(meeting);
     const attendees = await client.query('SELECT 1 FROM meeting_attendance WHERE meeting_id = $1 AND entered_at IS NOT NULL LIMIT 1', [meeting.id]);
     if (!attendees.rowCount) throw new RequestError(409, 'Registre a presença de pelo menos um participante antes de abrir a votação.');
-    const vote = await client.query(`INSERT INTO meeting_votes (meeting_id, question, created_by)
-      VALUES ($1, $2, $3) RETURNING ${voteColumns}`, [meeting.id, question.trim(), userId]);
+    const vote = await client.query(`INSERT INTO meeting_votes (meeting_id, question, created_by, visibility, hide_results)
+      VALUES ($1, $2, $3, $4, $5) RETURNING ${voteColumns}`, [meeting.id, question.trim(), userId, visibility, hideResults]);
     const createdOptions = [];
-    for (const [index, label] of options.entries()) {
-      const option = await client.query(`INSERT INTO meeting_vote_options (vote_id, label, position)
-        VALUES ($1, $2, $3) RETURNING id, vote_id AS "voteId", label, position`, [vote.rows[0].id, label.trim(), index + 1]);
+    const choices = [...options.map(label => ({ label, kind: 'OPTION' })), { label: 'Em branco', kind: 'BLANK' }, { label: 'Nulo', kind: 'NULL' }];
+    for (const [index, { label, kind }] of choices.entries()) {
+      const option = await client.query(`INSERT INTO meeting_vote_options (vote_id, label, position, kind)
+        VALUES ($1, $2, $3, $4) RETURNING id, vote_id AS "voteId", label, position, kind`, [vote.rows[0].id, label.trim(), index + 1, kind]);
       createdOptions.push(option.rows[0]);
     }
     return reply({ ...vote.rows[0], options: createdOptions }, 201);

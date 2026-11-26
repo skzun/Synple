@@ -1,3 +1,4 @@
+import { buildMeetingResultsText } from '../services/meetingResults';
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Linking, Platform, Share, Text, View } from 'react-native';
 import { Pressable } from '../components/ActionPressable';
@@ -46,6 +47,8 @@ function MeetingCard({ data, meeting, activeUser, isManager, onRespond, onAttend
   const [sharePreview, setSharePreview] = useState('');
   const [voteQuestion, setVoteQuestion] = useState('');
   const [voteOptionsText, setVoteOptionsText] = useState('');
+  const [voteVisibility, setVoteVisibility] = useState('SECRET');
+  const [hideVoteResults, setHideVoteResults] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [section, setSection] = useState('presence');
   const [editing, setEditing] = useState(false);
@@ -147,10 +150,22 @@ function MeetingCard({ data, meeting, activeUser, isManager, onRespond, onAttend
     if (saved) setDirty(false);
   }
 
+  async function generateResultsReport() {
+    await perform('resultsReport', async () => {
+      const result = await meetingRequest(`/${meeting.id}/results/report`);
+      if (!result.success) { Alert.alert('Relatório não gerado', result.error); return false; }
+      const text = buildMeetingResultsText(result.data);
+      setSharePreview(text);
+      try { await shareMeetingText(`Resultados · ${meeting.title}`, text); }
+      catch (error) { if (error?.name !== 'AbortError') Alert.alert('Relatório gerado', 'O texto está disponível na tela para copiar.'); }
+      return true;
+    });
+  }
+
   async function openVote() {
     const options = voteOptionsText.split('\n').map((option) => option.trim()).filter(Boolean);
     if (!voteQuestion.trim() || options.length < 2) return Alert.alert('Votação incompleta', 'Informe uma pergunta e pelo menos duas opções, uma por linha.');
-    const saved = await perform('openVote', () => onCreateVote(meeting.id, voteQuestion.trim(), options));
+    const saved = await perform('openVote', () => onCreateVote(meeting.id, voteQuestion.trim(), options, { visibility: voteVisibility, hideResults: hideVoteResults }));
     if (saved) { setVoteQuestion(''); setVoteOptionsText(''); }
   }
 
@@ -231,6 +246,7 @@ function MeetingCard({ data, meeting, activeUser, isManager, onRespond, onAttend
 
       {section === 'votes' && <>
       <Text style={[styles.label, { marginTop: 14 }]}>Votações da reunião</Text>
+      <Pressable disabled={!!pending} style={styles.secondaryButton} onPress={generateResultsReport}><Text style={styles.secondaryButtonText}>Gerar relatório de resultados</Text></Pressable>
       {meetingVotes.map((vote) => {
         const options = (data.meetingVoteOptions || []).filter((option) => option.voteId === vote.id).sort((a, b) => a.position - b.position);
         const tallies = (data.meetingVoteTallies || []).filter((tally) => tally.voteId === vote.id);
@@ -238,8 +254,9 @@ function MeetingCard({ data, meeting, activeUser, isManager, onRespond, onAttend
         const totalBallots = tallies.reduce((sum, tally) => sum + tally.count, 0);
         return (
           <View key={vote.id} style={{ marginBottom: 12 }}>
-            <Text style={styles.memberDetail}>{vote.question} · {vote.status === 'OPEN' ? 'Aberta' : 'Encerrada'}</Text>
-            <Text style={styles.hint}>Votação aberta: participantes com entrada registrada podem votar uma vez e alterar a escolha enquanto estiver aberta.</Text>
+            <Text style={styles.memberDetail}>{vote.question} · {vote.status === 'OPEN' ? 'Em andamento' : 'Encerrada'}</Text>
+            <Text style={styles.hint}>{vote.visibility === 'PUBLIC' ? 'Voto aberto: as escolhas são identificadas.' : 'Voto fechado: a escolha de cada participante é sigilosa.'} Uma escolha por participante com entrada registrada; pode ser alterada até o encerramento.</Text>
+            {!vote.resultsVisible && <Text style={styles.hint}>Resultados e escolhas de outras pessoas disponíveis somente após o encerramento.</Text>}
             {options.map((option) => {
               const count = tallies.find((tally) => tally.optionId === option.id)?.count || 0;
               return (
@@ -247,11 +264,12 @@ function MeetingCard({ data, meeting, activeUser, isManager, onRespond, onAttend
                   {vote.status === 'OPEN' && !!attendance?.enteredAt
                     ? <Choice label={`${option.label}${myBallot?.optionId === option.id ? ' · Sua escolha' : ''}`} active={myBallot?.optionId === option.id} onPress={() => perform(`ballot-${vote.id}`, () => onCastVote(meeting.id, vote.id, option.id))} />
                     : <Text style={styles.memberDetail}>{option.label}</Text>}
-                  <Text style={styles.muted}>{count} voto(s)</Text>
+                  <Text style={styles.muted}>{vote.resultsVisible ? `${count} voto(s)` : 'Resultado oculto'}</Text>
                 </View>
               );
             })}
-            <Text style={styles.muted}>{totalBallots} voto(s) registrado(s)</Text>
+            {vote.resultsVisible && <Text style={styles.muted}>{totalBallots} voto(s) registrado(s), incluindo brancos e nulos</Text>}
+            {vote.resultsVisible && vote.visibility === 'PUBLIC' && (data.meetingVotePublicBallots || []).filter(b => b.voteId === vote.id).map(b => <Text key={b.userId} style={styles.muted}>{b.name}: {options.find(o => o.id === b.optionId)?.label}</Text>)}
             {isManager && vote.status === 'OPEN' && <Pressable disabled={!!pending} style={styles.secondaryButton} onPress={() => Alert.alert('Encerrar votação', 'Depois de encerrada, ninguém poderá alterar o voto.', [{ text: 'Cancelar', style: 'cancel' }, { text: 'Encerrar', onPress: () => perform('closeVote', () => onCloseVote(meeting.id, vote.id)) }])}><Text style={styles.secondaryButtonText}>Encerrar votação</Text></Pressable>}
           </View>
         );
@@ -260,6 +278,17 @@ function MeetingCard({ data, meeting, activeUser, isManager, onRespond, onAttend
         <>
           <Field label="Pergunta da votação" value={voteQuestion} onChangeText={setVoteQuestion} placeholder="Ex.: Qual proposta devemos priorizar?" maxLength={500} />
           <Field label="Opções (uma por linha)" value={voteOptionsText} onChangeText={setVoteOptionsText} placeholder={'Proposta A\nProposta B'} multiline maxLength={1400} />
+          <Text style={styles.label}>Identificação dos votos</Text>
+          <View style={styles.actionRow}>
+            <Choice label="Aberto (identificado)" active={voteVisibility === 'PUBLIC'} onPress={() => setVoteVisibility('PUBLIC')} />
+            <Choice label="Fechado (sigiloso)" active={voteVisibility === 'SECRET'} onPress={() => setVoteVisibility('SECRET')} />
+          </View>
+          <Text style={styles.label}>Exibição dos resultados</Text>
+          <View style={styles.actionRow}>
+            <Choice label="Durante a votação" active={!hideVoteResults} onPress={() => setHideVoteResults(false)} />
+            <Choice label="Somente ao encerrar" active={hideVoteResults} onPress={() => setHideVoteResults(true)} />
+          </View>
+          <Text style={styles.hint}>Em branco e Nulo são incluídos automaticamente. Estas configurações não podem ser alteradas após a abertura.</Text>
           <Pressable disabled={!!pending} style={styles.primaryButton} onPress={openVote}><Text style={styles.primaryButtonText}>{pending === 'openVote' ? 'Abrindo…' : 'Abrir votação'}</Text></Pressable>
         </>
       )}

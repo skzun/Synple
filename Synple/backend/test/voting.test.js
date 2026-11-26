@@ -24,8 +24,8 @@ describe('Incremento 3: integridade e privacidade das votações', { concurrency
     return { status: response.status, data: await response.json() };
   }
 
-  async function open(options = ['Sim', 'Não'], role = 'chair') {
-    const result = await request('POST', `/meetings/${meetingId}/votes`, { question: 'Aprovar proposta?', options }, role);
+  async function open(options = ['Sim', 'Não'], role = 'chair', settings = {}) {
+    const result = await request('POST', `/meetings/${meetingId}/votes`, { question: 'Aprovar proposta?', options, ...settings }, role);
     assert.equal(result.status, 201, JSON.stringify(result.data));
     return result.data;
   }
@@ -41,7 +41,7 @@ describe('Incremento 3: integridade e privacidade das votações', { concurrency
   }
 
   function counts(data, poll) {
-    return poll.options.map(option => data.meetingVoteTallies.find(t => t.voteId === poll.id && t.optionId === option.id)?.count || 0);
+    return poll.options.filter(option => option.kind === 'OPTION').map(option => data.meetingVoteTallies.find(t => t.voteId === poll.id && t.optionId === option.id)?.count || 0);
   }
 
   before(async () => {
@@ -113,7 +113,7 @@ describe('Incremento 3: integridade e privacidade das votações', { concurrency
     });
     assert.equal(result.status, 201);
     assert.equal(result.data.question.length, 500);
-    assert.deepEqual(result.data.options.map(o => [o.position, o.label.length]), Array.from({ length: 8 }, (_, i) => [i + 1, 160]));
+    assert.deepEqual(result.data.options.filter(o => o.kind === 'OPTION').map(o => [o.position, o.label.length]), Array.from({ length: 8 }, (_, i) => [i + 1, 160]));
   });
 
   test('exige sessão, gestão para abrir/fechar e ao menos uma presença para abrir', async () => {
@@ -222,6 +222,61 @@ describe('Incremento 3: integridade e privacidade das votações', { concurrency
     assert.equal(row.leftAt, null);
     assert.equal((await request('GET', `/meetings/participation/report?userId=${ids.member}`, undefined, 'absent')).data.meetings.length, 0);
     assert.equal((await request('GET', '/meetings/participation/report', undefined, null)).status, 401);
+  });
+
+  test('combina sigilo e resultado oculto sem vazamento no sync ou relatório', async () => {
+    for (const visibility of ['PUBLIC', 'SECRET']) {
+      for (const hideResults of [true, false]) {
+        const poll = await open(['A', 'B'], 'chair', { visibility, hideResults });
+        await ballot(poll, poll.options[0], 'chair');
+        for (const role of ['member', 'chair', 'admin']) {
+          const data = await snapshot(role);
+          assert.equal(data.meetingVoteTallies.some(t => t.voteId === poll.id), !hideResults);
+          assert.equal(data.meetingVotePublicBallots.some(b => b.voteId === poll.id), visibility === 'PUBLIC' && !hideResults);
+        }
+        const report = await request('GET', `/meetings/${meetingId}/results/report`, undefined, 'member');
+        assert.equal(report.status, 200);
+        assert.equal(report.data.meetingVoteTallies.some(t => t.voteId === poll.id), !hideResults);
+        assert.equal(report.data.meetingVotePublicBallots.some(b => b.voteId === poll.id), visibility === 'PUBLIC' && !hideResults);
+        await close(poll);
+        const closed = await snapshot();
+        assert.equal(closed.meetingVotes.find(v => v.id === poll.id).resultsVisible, true);
+        assert.equal(closed.meetingVoteTallies.some(t => t.voteId === poll.id), true);
+        assert.equal(closed.meetingVotePublicBallots.some(b => b.voteId === poll.id), visibility === 'PUBLIC');
+        const final = await request('GET', `/meetings/${meetingId}/results/report`, undefined, 'member');
+        assert.equal(final.data.meetingVoteTallies.some(t => t.voteId === poll.id), true);
+        assert.equal(final.data.meetingVotePublicBallots.some(b => b.voteId === poll.id), visibility === 'PUBLIC');
+      }
+    }
+    assert.equal((await request('GET', `/meetings/${meetingId}/results/report`, undefined, 'outsider')).status, 403);
+    assert.equal((await request('GET', `/meetings/${meetingId}/results/report`, undefined, null)).status, 401);
+    assert.deepEqual((await snapshot('outsider')).meetingVotePublicBallots, []);
+  });
+
+  test('branco e nulo são escolhas distintas e substituem o voto anterior', async () => {
+    const poll = await open();
+    const blank = poll.options.find(o => o.kind === 'BLANK');
+    const invalid = poll.options.find(o => o.kind === 'NULL');
+    assert.ok(blank); assert.ok(invalid);
+    assert.equal((await ballot(poll, blank)).status, 200);
+    assert.equal((await snapshot()).meetingVoteTallies.find(t => t.optionId === blank.id).count, 1);
+    assert.equal((await ballot(poll, invalid)).status, 200);
+    const data = await snapshot();
+    assert.equal(data.meetingVoteTallies.some(t => t.optionId === blank.id), false);
+    assert.equal(data.meetingVoteTallies.find(t => t.optionId === invalid.id).count, 1);
+    assert.equal(data.meetingVoteOwnBallots[0].optionId, invalid.id);
+    assert.equal((await pool.query('SELECT * FROM meeting_vote_ballots')).rowCount, 1);
+    await close(poll);
+    assert.equal((await ballot(poll, blank)).status, 409);
+    await migrateSchema(pool);
+    await migrateSchema(pool);
+    assert.equal((await pool.query('SELECT * FROM meeting_vote_options WHERE vote_id = $1', [poll.id])).rowCount, 4);
+  });
+
+  test('rejeita configurações inválidas de privacidade', async () => {
+    for (const settings of [{ visibility: 'INVALID' }, { visibility: null }, { hideResults: 'false' }, { hideResults: null }]) {
+      assert.equal((await request('POST', `/meetings/${meetingId}/votes`, { question: 'Teste', options: ['A', 'B'], ...settings })).status, 400);
+    }
   });
 
   test('excluir votante não apaga sua participação nem altera apuração encerrada', async () => {

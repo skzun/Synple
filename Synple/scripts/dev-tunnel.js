@@ -8,8 +8,6 @@ console.log('🌐 INICIANDO SYNPLE COM SUPORTE A REDE EXTERNA (TÚNEL)');
 console.log('====================================================');
 
 const isWin = process.platform === 'win32';
-const npmCmd = isWin ? 'npm.cmd' : 'npm';
-const npxCmd = isWin ? 'npx.cmd' : 'npx';
 const rootDir = path.resolve(__dirname, '..');
 const expoLaunchTarget = process.argv.includes('--go') ? '--go' : '--dev-client';
 const localCloudflared = process.env.LOCALAPPDATA
@@ -53,10 +51,10 @@ async function start() {
     console.log('[Backend] API Synple já está ativa na porta 3001; reutilizando o processo existente.');
   } else {
     // 1. Inicia o backend quando ainda não existe uma API Synple na porta 3001.
-    backend = spawn(npmCmd, ['--prefix', 'backend', 'run', 'start'], {
+    backend = spawn(process.execPath, [path.join(rootDir, 'backend', 'src', 'server.js')], {
       stdio: 'inherit',
-      shell: true,
-      cwd: rootDir,
+      windowsHide: true,
+      cwd: path.join(rootDir, 'backend'),
     });
   }
 
@@ -79,11 +77,12 @@ async function start() {
       console.log('📱 Celulares em 4G/redes de fora salvarão direto no PostgreSQL!');
       console.log('====================================================\n');
 
-      const expoArgs = ['expo', 'start', '--tunnel', 'ngrok', expoLaunchTarget, '--port', '8081'];
+      const expoCli = path.join(rootDir, 'mobile', 'node_modules', 'expo', 'bin', 'cli');
+      const expoArgs = [expoCli, 'start', '--tunnel', 'ngrok', expoLaunchTarget, '--port', '8081'];
       if (expoLaunchTarget === '--dev-client') expoArgs.push('--scheme', 'synple');
-      mobile = spawn(npxCmd, expoArgs, {
+      mobile = spawn(process.execPath, expoArgs, {
         stdio: 'inherit',
-        shell: true,
+        windowsHide: true,
         cwd: path.join(rootDir, 'mobile'),
         env: { ...process.env, EXPO_PUBLIC_API_URL: tunnelUrl },
       });

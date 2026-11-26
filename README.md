@@ -12,6 +12,8 @@ Instale Node.js 22.13+ e Docker Desktop. Abra o PowerShell na raiz do repositór
 .\iniciar.ps1
 ```
 
+O inicializador verifica a instalação do Expo e usa `npm ci` quando as dependências estão incompletas ou os arquivos de versões mudaram. Para forçar uma reinstalação, use `./iniciar.ps1 -Reparar` (pode combinar com `-ExpoGo`). Se a porta do banco estiver ocupada por outro serviço, escolhe uma porta livre entre 5433 e 5443 e salva `SYNPLE_DB_PORT` no `.env` da raiz. Conflitos na porta da API (3001) ou do Expo (8081) são informados para encerrar a execução anterior. Nenhum processo externo é encerrado automaticamente.
+
 O padrão é abrir o **Synple instalado (development build, SDK 58)** por túneis externos: ngrok para o Expo e Cloudflare para a API. Computador e celular podem estar em redes diferentes, inclusive 4G/5G. O computador precisa continuar ligado, conectado à internet e com o terminal aberto. Os túneis disponibilizam o pacote de desenvolvimento e a API por endereços públicos temporários; use-os para desenvolvimento.
 
 O script inicia Docker, banco/API, instala dependências do mobile e abre os túneis. Se necessário, baixa cloudflared do repositório oficial. Ele cria .env a partir dos exemplos apenas quando ausente; preencha valores reais de OAuth no mobile/backend e SMTP no backend. Não sobrescreve configurações existentes.
