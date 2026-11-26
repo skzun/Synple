@@ -11,9 +11,13 @@ function formatDate(value) {
 }
 
 const MINUTES_STATUS = { DRAFT: 'Rascunho', IN_REVIEW: 'Em aprovação', APPROVED: 'Aprovada', REJECTED: 'Rejeitada' };
+const ORGANIZATION_ROLES = { OWNER: 'Proprietário', MEMBER: 'Integrante', COORDINATOR: 'Coordenador' };
+const COMMISSION_ROLES = { MEMBER: 'Integrante', COORDINATOR: 'Coordenador' };
 
 export function MeetingParticipationScreen() {
   const { styles } = useContext(ThemeContext);
+  const [organizations, setOrganizations] = useState([]);
+  const [commissions, setCommissions] = useState([]);
   const [meetings, setMeetings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -22,7 +26,11 @@ export function MeetingParticipationScreen() {
     setLoading(true);
     const result = await fetchMeetingParticipationReportWithApi();
     setError(result.success ? '' : result.error);
-    if (result.success) setMeetings(result.meetings);
+    if (result.success) {
+      setOrganizations(result.organizations);
+      setCommissions(result.commissions);
+      setMeetings(result.meetings);
+    }
     setLoading(false);
   }, []);
 
@@ -36,6 +44,28 @@ export function MeetingParticipationScreen() {
         <Text style={styles.secondaryButtonText}>{loading ? 'Atualizando…' : 'Atualizar relatório'}</Text>
       </Pressable>
       {!!error && <Text accessibilityRole="alert" style={styles.hint}>{error}</Text>}
+      {!loading && !error && <>
+        <Text style={styles.label}>Minhas organizações</Text>
+        {organizations.length === 0
+          ? <Text style={styles.empty}>Você não participa de organizações.</Text>
+          : organizations.map((organization) => (
+            <View key={organization.organizationId} style={styles.card}>
+              <Text style={styles.cardTitle}>{organization.name}</Text>
+              <Text style={styles.memberDetail}>{ORGANIZATION_ROLES[organization.role] || organization.role}</Text>
+            </View>
+          ))}
+        <Text style={styles.label}>Minhas comissões</Text>
+        {commissions.length === 0
+          ? <Text style={styles.empty}>Você não participa de comissões.</Text>
+          : commissions.map((commission) => (
+            <View key={commission.commissionId} style={styles.card}>
+              <Text style={styles.cardTitle}>{commission.commissionName}</Text>
+              <Text style={styles.memberDetail}>{commission.organizationName}</Text>
+              <Text style={styles.memberDetail}>{COMMISSION_ROLES[commission.role] || commission.role}</Text>
+            </View>
+          ))}
+      </>}
+      <Text style={styles.label}>Reuniões com presença registrada</Text>
       {!loading && !error && meetings.length === 0 && <Text style={styles.empty}>Ainda não há reuniões com sua presença registrada.</Text>}
       {meetings.map((meeting) => (
         <View key={meeting.meetingId} style={styles.card}>

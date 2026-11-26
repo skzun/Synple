@@ -287,15 +287,30 @@ function createMeetingsRouter(database, { renderMinutesPdf = generateMeetingMinu
 
   router.get('/participation/report', async (req, res) => {
     try {
-      const result = await database.pool.query(`SELECT m.id AS "meetingId", m.title, m.starts_at AS "startsAt", m.ends_at AS "endsAt",
-          c.id AS "commissionId", c.name AS "commissionName", o.id AS "organizationId", o.name AS "organizationName",
-          a.entered_at AS "enteredAt", a.left_at AS "leftAt", mm.status AS "minutesStatus"
-        FROM meeting_attendance a JOIN meetings m ON m.id = a.meeting_id
-        JOIN commissions c ON c.id = m.commission_id JOIN organizations o ON o.id = c.organization_id
-        LEFT JOIN meeting_minutes mm ON mm.meeting_id = m.id
-        WHERE a.user_id = $1 AND a.entered_at IS NOT NULL
-        ORDER BY m.starts_at DESC, m.id`, [req.auth.id]);
-      return res.json({ meetings: result.rows });
+      const [organizations, commissions, meetings] = await Promise.all([
+        database.pool.query(`SELECT o.id AS "organizationId", o.name, o.status,
+            CASE WHEN o.owner_id = $1 THEN 'OWNER' ELSE COALESCE(ar.organization_role, 'MEMBER') END AS role
+          FROM organizations o
+          LEFT JOIN access_requests ar ON ar.organization_id = o.id AND ar.user_id = $1 AND ar.status = 'APPROVED'
+          WHERE o.owner_id = $1 OR ar.user_id = $1
+          ORDER BY o.name, o.id`, [req.auth.id]),
+        database.pool.query(`SELECT c.id AS "commissionId", c.name AS "commissionName",
+            o.id AS "organizationId", o.name AS "organizationName", cm.role
+          FROM commission_members cm
+          JOIN commissions c ON c.id = cm.commission_id
+          JOIN organizations o ON o.id = c.organization_id
+          WHERE cm.user_id = $1
+          ORDER BY o.name, c.name, c.id`, [req.auth.id]),
+        database.pool.query(`SELECT m.id AS "meetingId", m.title, m.starts_at AS "startsAt", m.ends_at AS "endsAt",
+            c.id AS "commissionId", c.name AS "commissionName", o.id AS "organizationId", o.name AS "organizationName",
+            a.entered_at AS "enteredAt", a.left_at AS "leftAt", mm.status AS "minutesStatus"
+          FROM meeting_attendance a JOIN meetings m ON m.id = a.meeting_id
+          JOIN commissions c ON c.id = m.commission_id JOIN organizations o ON o.id = c.organization_id
+          LEFT JOIN meeting_minutes mm ON mm.meeting_id = m.id
+          WHERE a.user_id = $1 AND a.entered_at IS NOT NULL
+          ORDER BY m.starts_at DESC, m.id`, [req.auth.id]),
+      ]);
+      return res.json({ organizations: organizations.rows, commissions: commissions.rows, meetings: meetings.rows });
     } catch (err) {
       console.error('Não foi possível gerar o relatório individual de reuniões.', err.message);
       return res.status(500).json({ error: 'Não foi possível consultar seu histórico de participação.' });

@@ -527,7 +527,12 @@ export async function fetchMeetingParticipationReportWithApi() {
   try {
     const response = await fetchWithTimeout(`${getApiBaseUrl()}/meetings/participation/report`, { method: 'GET' }, 10000);
     const result = await response.json();
-    return response.ok ? { success: true, meetings: result.meetings || [] } : { success: false, error: result.error || 'Não foi possível consultar o relatório.' };
+    return response.ok ? {
+      success: true,
+      organizations: result.organizations || [],
+      commissions: result.commissions || [],
+      meetings: result.meetings || [],
+    } : { success: false, error: result.error || 'Não foi possível consultar o relatório.' };
   } catch { return { success: false, error: 'Servidor offline. O relatório não foi atualizado.' }; }
 }
 
