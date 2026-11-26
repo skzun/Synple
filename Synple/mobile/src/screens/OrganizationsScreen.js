@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import { Pressable } from '../components/ActionPressable';
 import { Field, StatusBadge } from '../components/FormControls';
 import { ThemeContext } from '../styles/theme';
+import { formatCNPJ } from '../services/formatters';
 
 export function OrganizationsScreen({
   searchableOrganizations,
@@ -46,7 +47,7 @@ export function OrganizationsScreen({
             <View style={styles.cardHeader}>
               <View>
                 <Text style={styles.cardTitle}>{organization.name}</Text>
-                <Text style={styles.muted}>{organization.document}</Text>
+                <Text style={styles.muted}>{formatCNPJ(organization.document)}</Text>
               </View>
               <StatusBadge status={organization.status} />
             </View>

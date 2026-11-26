@@ -545,9 +545,9 @@ export async function updateAccessRequestStatusWithApi(requestId, status, role) 
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status, role }),
-    }, 4000);
+    }, 8000);
 
-    if (!response.ok) return { success: false };
+    if (!response.ok) return { success: false, error: (await response.json().catch(() => ({}))).error };
     return await response.json();
   } catch (err) {
     return { success: false };

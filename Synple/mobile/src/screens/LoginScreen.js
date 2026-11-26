@@ -197,9 +197,9 @@ export function LoginScreen({ onLogin, onGoogleLogin, onRegister, onRecoverAccou
             <>
               <Text style={styles.cardTitle}>Criar conta</Text>
               <Text style={styles.hint}>Informe seus dados para criar o acesso de usuário.</Text>
-              <Field label="Nome completo" value={registration.name} error={registrationErrors.name} onChangeText={(name) => setRegistration({ ...registration, name })} placeholder="Seu nome" />
-              <Field label="E-mail" value={registration.email} error={registrationErrors.email} onChangeText={(email) => setRegistration({ ...registration, email })} placeholder="voce@email.com" keyboardType="email-address" />
-              <Field label="Telefone" value={registration.phone} onChangeText={(phone) => setRegistration({ ...registration, phone: formatPhone(phone) })} placeholder="(00) 00000-0000" keyboardType="phone-pad" />
+              <Field label="Nome completo" value={registration.name} error={registrationErrors.name} onChangeText={(name) => setRegistration({ ...registration, name })} placeholder="Seu nome" maxLength={120} />
+              <Field label="E-mail" value={registration.email} error={registrationErrors.email} onChangeText={(email) => setRegistration({ ...registration, email })} placeholder="voce@email.com" keyboardType="email-address" maxLength={150} />
+              <Field label="Telefone" value={registration.phone} onChangeText={(phone) => setRegistration({ ...registration, phone: formatPhone(phone) })} placeholder="(00) 00000-0000" keyboardType="phone-pad" maxLength={15} controlled />
               <Field label="Senha" value={registration.password} error={registrationErrors.password} onChangeText={(password) => setRegistration({ ...registration, password })} placeholder="Mínimo de 8 caracteres" secureTextEntry />
               <Field label="Confirmar senha" value={registration.confirmPassword} error={registrationErrors.confirmPassword} onChangeText={(confirmPassword) => setRegistration({ ...registration, confirmPassword })} placeholder="Repita a senha" secureTextEntry />
               <Pressable style={styles.primaryButton} disabled={isSubmitting} onPress={async () => {

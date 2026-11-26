@@ -1,20 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable } from '../components/ActionPressable';
-import { Text, View } from 'react-native';
+import { Alert, Platform, Share, Text, View } from 'react-native';
 import { fetchMeetingParticipationReportWithApi } from '../services/api';
 import { ThemeContext } from '../styles/theme';
 import { useContext } from 'react';
+import { buildParticipationReportText, COMMISSION_ROLES, MINUTES_STATUS, ORGANIZATION_ROLES } from '../services/participationReport';
 
 function formatDate(value) {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString('pt-BR');
 }
 
-const MINUTES_STATUS = { DRAFT: 'Rascunho', IN_REVIEW: 'Em aprovação', APPROVED: 'Aprovada', REJECTED: 'Rejeitada' };
-const ORGANIZATION_ROLES = { OWNER: 'Proprietário', MEMBER: 'Integrante', COORDINATOR: 'Coordenador' };
-const COMMISSION_ROLES = { MEMBER: 'Integrante', COORDINATOR: 'Coordenador' };
-
-export function MeetingParticipationScreen() {
+export function MeetingParticipationScreen({ userName = '' }) {
   const { styles } = useContext(ThemeContext);
   const [organizations, setOrganizations] = useState([]);
   const [commissions, setCommissions] = useState([]);
@@ -36,16 +33,30 @@ export function MeetingParticipationScreen() {
 
   useEffect(() => { refresh(); }, [refresh]);
 
+  async function shareReport() {
+    const text = buildParticipationReportText({ userName, organizations, commissions, meetings });
+    try {
+      if (Platform.OS !== 'web') await Share.share({ title: 'Relatório individual', message: text });
+      else if (typeof navigator !== 'undefined' && navigator.share) await navigator.share({ title: 'Relatório individual', text });
+      else if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); Alert.alert('Relatório copiado', 'O texto foi copiado para a área de transferência.'); }
+    } catch (shareError) {
+      if (shareError?.name !== 'AbortError') Alert.alert('Relatório não compartilhado', 'Tente novamente.');
+    }
+  }
+
   return (
     <>
-      <Text style={styles.sectionTitle}>Meu relatório de participação</Text>
-      <Text style={styles.hint}>Reuniões em que sua entrada foi registrada no sistema. Os horários são exibidos no fuso local do aparelho.</Text>
+      <Text style={styles.sectionTitle}>Relatório individual</Text>
+      <Text style={styles.hint}>Suas organizações, as comissões de que você participa (e seu papel em cada uma) e as reuniões em que sua entrada foi registrada. Os horários são exibidos no fuso local do aparelho.</Text>
       <Pressable disabled={loading} style={styles.secondaryButton} onPress={refresh}>
         <Text style={styles.secondaryButtonText}>{loading ? 'Atualizando…' : 'Atualizar relatório'}</Text>
       </Pressable>
+      {!loading && !error && <Pressable style={styles.secondaryButton} onPress={shareReport}>
+        <Text style={styles.secondaryButtonText}>Compartilhar relatório</Text>
+      </Pressable>}
       {!!error && <Text accessibilityRole="alert" style={styles.hint}>{error}</Text>}
       {!loading && !error && <>
-        <Text style={styles.label}>Minhas organizações</Text>
+        <Text style={styles.label}>Minhas organizações ({organizations.length})</Text>
         {organizations.length === 0
           ? <Text style={styles.empty}>Você não participa de organizações.</Text>
           : organizations.map((organization) => (
@@ -54,7 +65,7 @@ export function MeetingParticipationScreen() {
               <Text style={styles.memberDetail}>{ORGANIZATION_ROLES[organization.role] || organization.role}</Text>
             </View>
           ))}
-        <Text style={styles.label}>Minhas comissões</Text>
+        <Text style={styles.label}>Minhas comissões ({commissions.length})</Text>
         {commissions.length === 0
           ? <Text style={styles.empty}>Você não participa de comissões.</Text>
           : commissions.map((commission) => (
@@ -65,7 +76,7 @@ export function MeetingParticipationScreen() {
             </View>
           ))}
       </>}
-      <Text style={styles.label}>Reuniões com presença registrada</Text>
+      <Text style={styles.label}>Reuniões com presença registrada ({meetings.length})</Text>
       {!loading && !error && meetings.length === 0 && <Text style={styles.empty}>Ainda não há reuniões com sua presença registrada.</Text>}
       {meetings.map((meeting) => (
         <View key={meeting.meetingId} style={styles.card}>

@@ -12,6 +12,7 @@ function normalizeEmail(email) {
 
 const googleOAuthClient = new OAuth2Client();
 const { issueSession, digest, rateLimit } = require('../services/security');
+const { normalizePhone } = require('../utils/formatters');
 router.use((req, res, next) => {
   const limits = { name: 120, email: 150, phone: 30, password: 256, currentPassword: 256, nextPassword: 256, newPassword: 256, code: 64, idToken: 12000 };
   for (const [field, max] of Object.entries(limits)) {
@@ -91,13 +92,15 @@ router.post('/register', async (req, res) => {
     if (cleanPassword.length < 8 || typeof name !== 'string' || !name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       return res.status(400).json({ error: 'Informe nome, e-mail válido e senha com pelo menos 8 caracteres.' });
     }
+    const cleanPhone = normalizePhone(phone);
+    if (cleanPhone.error) return res.status(400).json({ error: cleanPhone.error });
     const code = crypto.randomInt(100000, 1000000).toString();
     const mail = await sendActivationEmail(cleanEmail, code);
     if (!mail.success) return res.status(503).json({ error: 'O envio do e-mail de ativação falhou. A conta não foi criada; tente novamente.' });
     const passwordHash = await bcrypt.hash(cleanPassword, 10);
     await db.query(`INSERT INTO users (name, email, phone, password_hash, system_role, theme, email_verified, activation_hash, activation_expires)
       VALUES ($1, $2, $3, $4, 'USER', 'LIGHT', FALSE, $5, NOW() + INTERVAL '15 minutes')`,
-      [name.trim(), cleanEmail, phone?.trim() || null, passwordHash, digest(code)]);
+      [name.trim(), cleanEmail, cleanPhone.value, passwordHash, digest(code)]);
     return res.status(201).json({ requiresActivation: true, email: cleanEmail });
   } catch (err) {
     console.error('Erro no registro:', err);

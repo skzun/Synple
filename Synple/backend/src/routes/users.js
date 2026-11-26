@@ -1,5 +1,6 @@
 const express = require('express');
 const db = require('../db/connection');
+const { normalizePhone } = require('../utils/formatters');
 
 function createUsersRouter(db) {
   const router = express.Router();
@@ -16,6 +17,8 @@ function createUsersRouter(db) {
     try {
       if (email && req.auth && normalizeEmail(email) !== normalizeEmail(req.auth.email)) return res.status(400).json({ error: 'O e-mail de acesso exige nova verificação e não pode ser alterado aqui.' });
       if (theme && !['LIGHT', 'DARK'].includes(theme)) return res.status(400).json({ error: 'Tema inválido.' });
+      const cleanPhone = normalizePhone(phone);
+      if (cleanPhone.error) return res.status(400).json({ error: cleanPhone.error });
       const updateRes = await db.query(`
         UPDATE users
         SET name = COALESCE($1, name),
@@ -25,7 +28,7 @@ function createUsersRouter(db) {
             updated_at = NOW()
         WHERE id = $5
         RETURNING id, name, email, phone, system_role as "systemRole", theme;
-      `, [name ? name.trim() : null, email ? normalizeEmail(email) : null, phone ? phone.trim() : null, theme || null, id]);
+      `, [name ? name.trim() : null, email ? normalizeEmail(email) : null, cleanPhone.value, theme || null, id]);
 
       if (updateRes.rowCount === 0) {
         return res.status(404).json({ error: 'Usuário não encontrado.' });

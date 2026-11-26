@@ -109,4 +109,29 @@ function buildAttendanceText(meeting, rows) {
   ].join('\n');
 }
 
-module.exports = { parseMeetingDate, buildMeetingPayload, getMeetingAttendanceRows, getMinutesVotingSummary, buildAttendanceText, getAccessibleMeetingCommissions, canManageMeetingCommission };
+// Texto único da ata para o menu de compartilhamento do aparelho (WhatsApp, e-mail etc.).
+function buildMinutesShareText(meeting, minutes, rows = [], users = [], summary = getMinutesVotingSummary(minutes, rows)) {
+  const format = (value) => value ? new Date(value).toLocaleString('pt-BR') : '';
+  const statusLabels = { DRAFT: 'Rascunho (ainda não enviado para aprovação)', IN_REVIEW: 'Em aprovação', APPROVED: 'Aprovada', REJECTED: 'Rejeitada · em correção' };
+  const present = rows.filter((row) => row.enteredAt).map((row) => row.name).filter(Boolean);
+  const approvers = summary.voters.map(({ userId, approval }) => {
+    const name = users.find((user) => user.id === userId)?.name || rows.find((row) => row.userId === userId)?.name || 'Participante';
+    const decision = approval?.decision === 'APPROVED' ? 'aprovou' : approval?.decision === 'REJECTED' ? 'rejeitou' : 'pendente';
+    return `- ${name}: ${decision}`;
+  });
+  return [
+    `ATA — ${meeting.title}`,
+    `Data: ${format(meeting.startsAt)} a ${format(meeting.endsAt)}`,
+    `Situação: ${statusLabels[minutes.status] || minutes.status} · versão ${minutes.version}`,
+    minutes.approvedAt ? `Aprovada em: ${format(minutes.approvedAt)}` : null,
+    '',
+    `Pauta: ${meeting.agenda}`,
+    '',
+    minutes.content,
+    '',
+    `Presentes (${present.length}): ${present.length ? present.join(', ') : 'nenhuma entrada registrada'}`,
+    ...(minutes.status === 'DRAFT' ? [] : [`Aprovações: ${summary.approved} de ${summary.required}`, ...approvers]),
+  ].filter((line) => line !== null).join('\n');
+}
+
+module.exports = { buildMinutesShareText, parseMeetingDate, buildMeetingPayload, getMeetingAttendanceRows, getMinutesVotingSummary, buildAttendanceText, getAccessibleMeetingCommissions, canManageMeetingCommission };

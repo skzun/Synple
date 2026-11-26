@@ -28,6 +28,7 @@ export function ProfileScreen({
           value={profileForm.name}
           onChangeText={(name) => setProfileForm({ ...profileForm, name })}
           placeholder="Seu nome"
+          maxLength={120}
         />
         <Field
           label="E-mail de acesso (verificado)"
@@ -43,6 +44,8 @@ export function ProfileScreen({
           onChangeText={(phone) => setProfileForm({ ...profileForm, phone: formatPhone(phone) })}
           placeholder="(00) 00000-0000"
           keyboardType="phone-pad"
+          maxLength={15}
+          controlled
         />
         <Pressable style={styles.primaryButton} onPress={onUpdateProfile}>
           <Text style={styles.primaryButtonText}>Salvar dados</Text>

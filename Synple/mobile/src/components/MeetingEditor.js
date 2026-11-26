@@ -21,7 +21,8 @@ export function MeetingEditor({ meeting, commissionId, inviteeIds = [], invitees
   const [errors, setErrors] = useState({});
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
-  const [selectedIds, setSelectedIds] = useState(inviteeIds);
+  // Mantém só convidados que ainda integram a comissão, para o servidor não recusar o envio.
+  const [selectedIds, setSelectedIds] = useState(() => [...new Set(inviteeIds)].filter(id => invitees.some(person => person.id === id)));
   const change = key => value => setForm(current => ({...current, [key]:value}));
   async function save() {
     const payload = buildMeetingPayload(form, commissionId, selectedIds);
@@ -45,7 +46,16 @@ export function MeetingEditor({ meeting, commissionId, inviteeIds = [], invitees
     <Field label="Pauta *" accessibilityLabel="Pauta, obrigatória" value={form.agenda} onChangeText={change('agenda')} multiline maxLength={10000} error={errors.agenda} editable={!saving} />
     <Field label="Local (opcional)" value={form.location} onChangeText={change('location')} maxLength={300} error={errors.location} editable={!saving} />
     <Field label="Detalhes (opcional)" value={form.details} onChangeText={change('details')} multiline maxLength={4000} error={errors.details} editable={!saving} />
-    {!meeting && <><Text style={styles.label}>Convidados da comissão</Text><View style={styles.actionRow}>{invitees.map(person=><Choice key={person.id} label={person.name} active={selectedIds.includes(person.id)} onPress={()=>{if(!saving)setSelectedIds(ids=>ids.includes(person.id)?ids.filter(id=>id!==person.id):[...ids,person.id]);}} />)}</View><Text style={styles.hint}>Toque para incluir ou retirar. O organizador participa automaticamente.</Text></>}
+    <Text style={styles.label}>Convidados da comissão</Text>
+    {invitees.length === 0
+      ? <Text style={styles.hint}>Esta comissão ainda não tem outros integrantes. Adicione pessoas à comissão (tela Comissões) para poder convidá-las.</Text>
+      : <>
+        <View style={styles.actionRow}>
+          <Choice label={selectedIds.length === invitees.length ? 'Desmarcar todos' : 'Convidar todos'} active={false} onPress={() => { if (!saving) setSelectedIds(ids => ids.length === invitees.length ? [] : invitees.map(person => person.id)); }} />
+          {invitees.map(person => <Choice key={person.id} label={person.name} active={selectedIds.includes(person.id)} onPress={() => { if (!saving) setSelectedIds(ids => ids.includes(person.id) ? ids.filter(id => id !== person.id) : [...ids, person.id]); }} />)}
+        </View>
+        <Text style={styles.hint}>{selectedIds.length} de {invitees.length} convidado(s). Toque para incluir ou retirar. O organizador participa automaticamente.</Text>
+      </>}
     {meeting && <Text style={styles.hint}>Ao editar, os convidados precisarão confirmar novamente o convite.</Text>}
     {!!error && <View accessibilityRole="alert" style={{ marginVertical: 12 }}>
       <Text style={styles.rejectText}>Não foi possível salvar a reunião.</Text>

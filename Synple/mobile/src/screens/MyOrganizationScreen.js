@@ -24,6 +24,7 @@ export function MyOrganizationScreen({
   onNavigateToCommissions,
   organizationPendingRequests,
   onChangeAccessStatus,
+  accessStatusPending = new Set(),
   selectedOrganization,
   organizationApprovedRequests,
   onUpdateOrganizationRole,
@@ -37,7 +38,7 @@ export function MyOrganizationScreen({
   const [inviteEmail, setInviteEmail] = useState('');
   const [organizationEdit, setOrganizationEdit] = useState({ id: '', name: '', document: '' });
   useEffect(() => {
-    if (selectedOrganization) setOrganizationEdit({ id: selectedOrganization.id, name: selectedOrganization.name, document: selectedOrganization.document });
+    if (selectedOrganization) setOrganizationEdit({ id: selectedOrganization.id, name: selectedOrganization.name, document: formatCNPJ(selectedOrganization.document) });
   }, [selectedOrganization?.id, selectedOrganization?.name, selectedOrganization?.document]);
 
   return (
@@ -53,6 +54,7 @@ export function MyOrganizationScreen({
           value={organizationForm.name}
           onChangeText={(name) => setOrganizationForm({ ...organizationForm, name })}
           placeholder="Ex.: Empresa Synple"
+          maxLength={150}
         />
         <Field
           label="CNPJ"
@@ -126,7 +128,7 @@ export function MyOrganizationScreen({
           {selectedOrganization && (
             <View style={styles.card}>
               <Text style={styles.cardTitle}>Dados da organização</Text>
-              <Field label="Nome" value={organizationEdit.name} onChangeText={(name) => setOrganizationEdit((current) => ({ ...current, name }))} placeholder="Nome da organização" />
+              <Field label="Nome" value={organizationEdit.name} onChangeText={(name) => setOrganizationEdit((current) => ({ ...current, name }))} placeholder="Nome da organização" maxLength={150} />
               <Field label="CNPJ" value={organizationEdit.document} onChangeText={(document) => setOrganizationEdit((current) => ({ ...current, document: formatCNPJ(document) }))} placeholder="00.000.000/0000-00" keyboardType="numeric" maxLength={18} controlled />
               <Pressable style={styles.primaryButton} onPress={() => onUpdateOrganization(selectedOrganization.id, organizationEdit)}>
                 <Text style={styles.primaryButtonText}>Salvar organização</Text>
@@ -173,14 +175,35 @@ export function MyOrganizationScreen({
                 <Text style={styles.muted}>{organization?.name}</Text>
                 <Text style={styles.memberDetail}>E-mail: {user?.email || 'Não informado'}</Text>
                 <Text style={styles.memberDetail}>Telefone: {user?.phone || 'Não informado'}</Text>
-                <View style={styles.actionRow}>
-                  <Pressable style={styles.approveButton} onPress={() => onChangeAccessStatus(request.id, 'APPROVED')}>
-                    <Text style={styles.actionText}>Aprovar</Text>
-                  </Pressable>
-                  <Pressable style={styles.rejectButton} onPress={() => onChangeAccessStatus(request.id, 'REJECTED')}>
-                    <Text style={styles.rejectText}>Recusar</Text>
-                  </Pressable>
-                </View>
+                {request.invitedBy && !request.invitationAccepted ? (
+                  <>
+                    <Text style={styles.hint}>Convite enviado. Aguardando o usuário aceitar no aplicativo.</Text>
+                    <Pressable
+                      style={[styles.outlineButton, accessStatusPending.has(request.id) && styles.disabledButton]}
+                      disabled={accessStatusPending.has(request.id)}
+                      onPress={() => onChangeAccessStatus(request.id, 'REJECTED')}
+                    >
+                      <Text style={styles.outlineText}>{accessStatusPending.has(request.id) ? 'Aguarde…' : 'Cancelar convite'}</Text>
+                    </Pressable>
+                  </>
+                ) : (
+                  <View style={styles.actionRow}>
+                    <Pressable
+                      style={[styles.approveButton, accessStatusPending.has(request.id) && styles.disabledButton]}
+                      disabled={accessStatusPending.has(request.id)}
+                      onPress={() => onChangeAccessStatus(request.id, 'APPROVED')}
+                    >
+                      <Text numberOfLines={1} style={styles.actionText}>{accessStatusPending.has(request.id) ? 'Aguarde…' : 'Aprovar'}</Text>
+                    </Pressable>
+                    <Pressable
+                      style={[styles.rejectButton, accessStatusPending.has(request.id) && styles.disabledButton]}
+                      disabled={accessStatusPending.has(request.id)}
+                      onPress={() => onChangeAccessStatus(request.id, 'REJECTED')}
+                    >
+                      <Text numberOfLines={1} style={styles.rejectText}>{accessStatusPending.has(request.id) ? 'Aguarde…' : 'Recusar'}</Text>
+                    </Pressable>
+                  </View>
+                )}
               </View>
             );
           })}

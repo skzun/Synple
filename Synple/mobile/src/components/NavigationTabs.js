@@ -32,7 +32,7 @@ export function NavigationTabs({ screen, setScreen, isSystemAdmin, isOrgAdmin, h
       {hasMeetingsAccess && (
         <Choice label="Reuniões" active={screen === 'meetings'} onPress={onOpenMeetings} />
       )}
-      {hasMeetingsAccess && (
+      {!isSystemAdmin && (
         <Choice label="Meu relatório" active={screen === 'meeting-report'} onPress={onOpenReport} />
       )}
       <Choice label="Manual" active={screen === 'manual'} onPress={onOpenManual} />

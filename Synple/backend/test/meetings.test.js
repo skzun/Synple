@@ -147,7 +147,11 @@ describe('Incremento 2: reuniões, presença e aprovação de atas', { concurren
     assert.equal(exited.status, 200);
     assert.ok(Date.parse(exited.data.leftAt) >= Date.parse(entered.data.enteredAt));
     assert.equal((await attend(id, ids.member, 'EXIT')).status, 409);
-    assert.equal((await attend(id, ids.member)).status, 409);
+    const rejoined = await attend(id, ids.member);
+    assert.equal(rejoined.status, 200, 'Pode voltar à reunião depois de sair');
+    assert.equal(rejoined.data.leftAt, null);
+    assert.equal(rejoined.data.enteredAt, entered.data.enteredAt);
+    assert.equal((await attend(id, ids.member, 'EXIT')).status, 200);
     const list = await request('GET', `/${id}/attendance?userId=${ids.chair}`);
     assert.equal(list.status, 200);
     assert.equal(list.data.length, 3);

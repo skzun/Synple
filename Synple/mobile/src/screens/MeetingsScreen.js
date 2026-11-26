@@ -3,7 +3,7 @@ import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Linking, Platform, Share, Text, View } from 'react-native';
 import { Pressable } from '../components/ActionPressable';
 import { Choice, DateTimeField, Field } from '../components/FormControls';
-import { buildAttendanceText, canManageMeetingCommission, getAccessibleMeetingCommissions, getMeetingAttendanceRows, getMinutesVotingSummary } from '../services/meetings';
+import { buildAttendanceText, buildMinutesShareText, canManageMeetingCommission, getAccessibleMeetingCommissions, getMeetingAttendanceRows, getMinutesVotingSummary } from '../services/meetings';
 import { getApiBaseUrl } from '../services/api';
 import { prepareMinutesPdf } from '../services/meetingMinutesPdf';
 import { authenticatedFetch, authorizePdfDownload } from '../services/api';
@@ -18,6 +18,14 @@ const MINUTES_LABELS = { DRAFT: 'Rascunho', IN_REVIEW: 'Em aprovação', APPROVE
 function formatDate(value) {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString('pt-BR');
+}
+
+// Reunião de dia todo termina à meia-noite do dia seguinte (término exclusivo): exibe só as datas.
+function formatDay(value, exclusiveEnd = false) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  if (exclusiveEnd) date.setTime(date.getTime() - 1);
+  return date.toLocaleDateString('pt-BR');
 }
 
 function notifyMinutesPdfError(message) {
@@ -93,7 +101,8 @@ function MeetingCard({ data, meeting, activeUser, isManager, onRespond, onAttend
   }
 
   async function shareMinutes() {
-    const text = `ATA — ${meeting.title}\nVersão ${minutes.version} · ${MINUTES_LABELS[minutes.status]}\n\n${minutes.content}\n\nAprovações: ${votes.approved} de ${votes.required}`;
+    if (!minutes || dirty) return;
+    const text = buildMinutesShareText(meeting, minutes, rows, data.users || [], votes);
     setSharePreview(text);
     try { await shareMeetingText(`Ata · ${meeting.title}`, text); } catch (error) {
       if (error?.name !== 'AbortError') Alert.alert('Ata disponível', 'O texto está disponível na tela para selecionar e copiar.');
@@ -192,15 +201,18 @@ function MeetingCard({ data, meeting, activeUser, isManager, onRespond, onAttend
   return (
     <View style={styles.card}>
       <Text style={styles.cardTitle}>{meeting.title}</Text>
-      <Text style={styles.memberDetail}>Início: {formatDate(meeting.startsAt)}</Text>
-      <Text style={styles.memberDetail}>Término: {formatDate(meeting.endsAt)}</Text>
+      <Text style={styles.memberDetail}>Início: {meeting.allDay ? `${formatDay(meeting.startsAt)} (dia todo)` : formatDate(meeting.startsAt)}</Text>
+      <Text style={styles.memberDetail}>Término: {meeting.allDay ? `${formatDay(meeting.endsAt, true)} (dia todo)` : formatDate(meeting.endsAt)}</Text>
       <Pressable style={styles.secondaryButton} onPress={() => setExpanded(!expanded)}><Text style={styles.secondaryButtonText}>{expanded ? 'Fechar detalhes' : 'Abrir reunião'}</Text></Pressable>
       {expanded && <>
       {!!meeting.allDay && <Text style={styles.hint}>Reunião de dia todo</Text>}
       {!!meeting.location && <Text style={styles.memberDetail}>Local: {meeting.location}</Text>}
       {!!meeting.details && <Text style={styles.memberDetail}>{meeting.details}</Text>}
       {isManager && currentTime < new Date(meeting.startsAt).getTime() && <Pressable style={styles.secondaryButton} onPress={()=>setEditing(!editing)}><Text style={styles.secondaryButtonText}>Editar agendamento</Text></Pressable>}
-      {editing && <MeetingEditor meeting={meeting} commissionId={meeting.commissionId} onCancel={()=>setEditing(false)} onSaved={async()=>{setEditing(false); await onRefresh();}} />}
+      {editing && <MeetingEditor meeting={meeting} commissionId={meeting.commissionId}
+        inviteeIds={(data.meetingInvitations || []).filter((item) => item.meetingId === meeting.id && item.userId !== activeUser.id).map((item) => item.userId)}
+        invitees={(data.commissionMembers || []).filter((member) => member.commissionId === meeting.commissionId && member.userId !== activeUser.id).map((member) => ({ id: member.userId, name: data.users.find((user) => user.id === member.userId)?.name || 'Integrante' }))}
+        onCancel={()=>setEditing(false)} onSaved={async()=>{setEditing(false); await onRefresh();}} />}
       <Text style={styles.label}>Pauta</Text>
       <Text style={styles.muted}>{meeting.agenda}</Text>
       <View style={styles.actionRow}>{[['presence','Presença'],['resources','Arquivos'],['votes','Votações'],['minutes','Ata']].map(([id,label])=><Choice key={id} label={label} active={section===id} onPress={()=>setSection(id)} />)}</View>
@@ -223,6 +235,9 @@ function MeetingCard({ data, meeting, activeUser, isManager, onRespond, onAttend
         <Pressable disabled={!!pending || !ongoing} style={styles.secondaryButton} onPress={() => perform('attendance', () => onAttendance(meeting.id, 'EXIT'))}><Text style={styles.secondaryButtonText}>Saída com biometria</Text></Pressable>
       )}
       {!!attendance?.leftAt && <Text style={styles.memberDetail}>Sua saída foi registrada em {formatDate(attendance.leftAt)}.</Text>}
+      {!!attendance?.leftAt && canParticipate && !ended && !lockedAttendance && (
+        <Pressable disabled={!!pending || !ongoing} style={styles.primaryButton} onPress={() => perform('attendance', () => onAttendance(meeting.id, 'ENTER'))}><Text style={styles.primaryButtonText}>Voltar para a reunião (biometria)</Text></Pressable>
+      )}
       {lockedAttendance && !attendance?.enteredAt && <Text style={styles.hint}>A lista de votantes desta ata já foi definida. Novas entradas estão bloqueadas.</Text>}
 
       <Text style={[styles.label, { marginTop: 14 }]}>Lista de presença · {present.length} participante(s) com entrada</Text>
@@ -233,10 +248,10 @@ function MeetingCard({ data, meeting, activeUser, isManager, onRespond, onAttend
           <Text style={styles.muted}>Convite: {INVITATION_LABELS[row.invitationStatus] || 'Organizador'}</Text>
           <Text style={styles.muted}>{row.enteredAt ? `Entrada: ${formatDate(row.enteredAt)}` : 'Entrada: não registrada'}</Text>
           {!!row.enteredAt && <Text style={styles.muted}>{row.leftAt ? `Saída: ${formatDate(row.leftAt)}` : 'Saída: ainda presente'}</Text>}
-          {isManager && ongoing && row.invitationStatus === 'ACCEPTED' && !row.leftAt && <Pressable disabled={!!pending} style={styles.smallButton} onPress={()=>perform('chair',async()=>{
-            const r=await meetingRequest(`/${meeting.id}/attendance/${row.userId}`,'PATCH',{action:row.enteredAt ? 'EXIT':'ENTER'});
+          {isManager && ongoing && row.invitationStatus === 'ACCEPTED' && (!row.leftAt || !lockedAttendance) && <Pressable disabled={!!pending} style={styles.smallButton} onPress={()=>perform('chair',async()=>{
+            const r=await meetingRequest(`/${meeting.id}/attendance/${row.userId}`,'PATCH',{action:row.enteredAt && !row.leftAt ? 'EXIT':'ENTER'});
             setOperationError(r.success ? '' : r.error); if(r.success) await onRefresh();
-          })}><Text style={styles.smallButtonText}>{row.enteredAt ? 'Registrar saída deste participante' : 'Registrar entrada deste participante'}</Text></Pressable>}
+          })}><Text style={styles.smallButtonText}>{row.enteredAt && !row.leftAt ? 'Registrar saída deste participante' : row.leftAt ? 'Registrar retorno deste participante' : 'Registrar entrada deste participante'}</Text></Pressable>}
         </View>
       ))}
       <Pressable disabled={!!pending} style={styles.secondaryButton} onPress={generateAttendance}><Text style={styles.secondaryButtonText}>{pending === 'list' ? 'Gerando…' : 'Gerar / compartilhar lista de presença'}</Text></Pressable>
@@ -315,12 +330,15 @@ function MeetingCard({ data, meeting, activeUser, isManager, onRespond, onAttend
 
       {!!minutes && (
         <>
+          <Pressable disabled={!!pending || dirty} style={styles.primaryButton} onPress={shareMinutes}>
+            <Text style={styles.primaryButtonText}>Compartilhar ata</Text>
+          </Pressable>
           <Pressable disabled={!!pending || dirty} style={styles.secondaryButton} onPress={exportMinutesPdf}>
-            <Text style={styles.secondaryButtonText}>{pending === 'pdf' ? 'Preparando PDF…' : 'Gerar ata em PDF'}</Text>
+            <Text style={styles.secondaryButtonText}>{pending === 'pdf' ? 'Preparando PDF…' : 'Baixar ata em PDF'}</Text>
           </Pressable>
           <Text style={styles.hint}>{dirty
-            ? 'Salve as alterações da ata antes de gerar o PDF.'
-            : 'O PDF da versão salva abre no navegador para salvar ou compartilhar. A situação da aprovação aparece no documento.'}</Text>
+            ? 'Salve as alterações da ata antes de compartilhar.'
+            : 'Compartilhar abre o menu do celular (WhatsApp, e-mail etc.) com o texto da ata, a situação e as aprovações. O PDF é a versão formal para arquivar.'}</Text>
         </>
       )}
 
@@ -349,7 +367,6 @@ function MeetingCard({ data, meeting, activeUser, isManager, onRespond, onAttend
           )}
           {minutes.status === 'IN_REVIEW' && !ownVote && <Text style={styles.hint}>Apenas os participantes com entrada registrada no momento do envio podem aprovar esta ata.</Text>}
           {!!minutes.approvedAt && <Text style={styles.memberDetail}>Aprovada em {formatDate(minutes.approvedAt)}.</Text>}
-          {minutes.status === 'APPROVED' && <Pressable disabled={!!pending} style={styles.secondaryButton} onPress={shareMinutes}><Text style={styles.secondaryButtonText}>Compartilhar ata aprovada</Text></Pressable>}
         </>
       )}
       </>}

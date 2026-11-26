@@ -70,6 +70,7 @@ export function CommissionsScreen({
           value={commissionForm.name}
           onChangeText={(name) => setCommissionForm({ ...commissionForm, name })}
           placeholder="Ex.: Comissão de Eventos / GT de Inovação"
+          maxLength={120}
         />
         <Text style={styles.label}>Tipo</Text>
         <View style={styles.userChoices}>
@@ -103,6 +104,7 @@ export function CommissionsScreen({
             value={editCommissionForm.name}
             onChangeText={(name) => setEditCommissionForm({ ...editCommissionForm, name })}
             placeholder="Nome do grupo"
+            maxLength={120}
           />
           <Text style={styles.label}>Tipo</Text>
           <View style={styles.userChoices}>

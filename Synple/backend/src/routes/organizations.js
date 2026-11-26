@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../db/connection');
+const { normalizeCNPJ } = require('../utils/formatters');
 
 const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -227,6 +228,7 @@ router.patch('/:id', async (req, res) => {
     if (!organizationId || !resolvedOwnerId || !name?.trim() || !document?.trim()) {
       return res.status(400).json({ error: 'Nome, CNPJ e proprietário são obrigatórios.' });
     }
+    if (normalizeCNPJ(document).error) return res.status(400).json({ error: normalizeCNPJ(document).error });
     const result = await db.query('UPDATE organizations SET name = $1, document = $2, updated_at = NOW() WHERE id = $3 AND owner_id = $4 RETURNING id, name, document, owner_id as "ownerId", status', [name.trim(), document.replace(/\D/g, ''), organizationId, resolvedOwnerId]);
     if (!result.rowCount) return res.status(403).json({ error: 'Somente o proprietário pode alterar a organização.' });
     return res.json(result.rows[0]);
@@ -249,7 +251,7 @@ router.patch('/access-requests/:requestId', async (req, res) => {
       if (coordinated.rowCount) return res.status(409).json({ error: 'Transfira a coordenação das comissões antes de remover o membro.' });
     }
     const pendingInvitation = await db.query('SELECT id FROM access_requests WHERE id::text = $1 AND invited_by IS NOT NULL AND invitation_accepted = FALSE', [requestId]);
-    if (pendingInvitation.rowCount) return res.status(409).json({ error: 'O destinatário precisa responder ao convite.' });
+    if (pendingInvitation.rowCount && status !== 'REJECTED') return res.status(409).json({ error: 'O destinatário precisa responder ao convite.' });
     const updateRes = await db.query(
       'UPDATE access_requests SET status = COALESCE($1, status), organization_role = COALESCE($2, organization_role), updated_at = NOW() WHERE id::text = $3 RETURNING id, status, organization_role as "organizationRole";',
       [status || null, role || null, requestId]

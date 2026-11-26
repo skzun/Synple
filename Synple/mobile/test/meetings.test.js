@@ -116,3 +116,20 @@ test('integrante removido mantém acesso ao convite e voto pendente sem poder ge
   assert.equal(votes.voters[0].approval, undefined);
   assert.deepEqual(getAccessibleMeetingCommissions(data, 'outsider'), []);
 });
+
+test('texto de compartilhamento da ata traz situação, presentes e aprovações', () => {
+  const { buildMinutesShareText } = require('../src/services/meetings');
+  const meeting = { title: 'Assembleia', agenda: 'Orçamento', startsAt: '2026-11-25T12:00:00Z', endsAt: '2026-11-25T13:00:00Z' };
+  const rows = [{ userId: 'a', name: 'Ana', enteredAt: '2026-11-25T12:01:00Z' }, { userId: 'b', name: 'Bruno' }];
+  const minutes = { id: 'm', status: 'IN_REVIEW', version: 2, content: 'Aprovado o orçamento.', requiredApproverIds: ['a'] };
+  const approvals = [{ minutesId: 'm', version: 2, userId: 'a', decision: 'APPROVED' }];
+  const text = buildMinutesShareText(meeting, minutes, rows, [{ id: 'a', name: 'Ana' }], getMinutesVotingSummary(minutes, rows, approvals));
+  assert.match(text, /ATA — Assembleia/);
+  assert.match(text, /Em aprovação · versão 2/);
+  assert.match(text, /Aprovado o orçamento\./);
+  assert.match(text, /Presentes \(1\): Ana/);
+  assert.match(text, /Aprovações: 1 de 1\n- Ana: aprovou/);
+  const draft = buildMinutesShareText(meeting, { ...minutes, status: 'DRAFT', requiredApproverIds: [] }, rows);
+  assert.match(draft, /Rascunho/);
+  assert.doesNotMatch(draft, /Aprovações:/);
+});

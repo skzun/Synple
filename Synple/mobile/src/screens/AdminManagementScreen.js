@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import { Pressable } from '../components/ActionPressable';
 import { StatusBadge } from '../components/FormControls';
 import { ThemeContext } from '../styles/theme';
+import { formatCNPJ } from '../services/formatters';
 
 export function AdminManagementScreen({
   organizations,
@@ -28,9 +29,9 @@ export function AdminManagementScreen({
             <View key={organization.id} style={styles.member}>
               <View style={{ flex: 1, minWidth: 0, marginRight: 8 }}>
                 <Text style={styles.memberName}>{organization.name}</Text>
-                <Text style={styles.muted}>{organization.document}</Text>
+                <Text style={styles.muted}>{formatCNPJ(organization.document)}</Text>
                 <Text style={styles.muted}>Administrador: {ceo?.name || 'Não identificado'}</Text>
-                <StatusBadge status={organization.status} />
+                <View style={{ alignSelf: 'flex-start', marginTop: 6 }}><StatusBadge status={organization.status} /></View>
               </View>
               <View style={{ width: 124 }}>
                 <View style={styles.actionRow}>

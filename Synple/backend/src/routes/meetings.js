@@ -64,10 +64,12 @@ function createMeetingsRouter(database, { renderMinutesPdf = generateMeetingMinu
     if (typeof body.title !== 'string' || !body.title.trim() || body.title.trim().length > 160) errors.title = 'Informe um título de até 160 caracteres.';
     if (typeof body.agenda !== 'string' || !body.agenda.trim() || body.agenda.length > 10000) errors.agenda = 'Informe a pauta (até 10.000 caracteres).';
     const current = new Date(now());
-    const todayStart = new Date(current); todayStart.setHours(0, 0, 0, 0);
-    const startDate = Number.isFinite(start) ? new Date(start) : null;
-    if (startDate) startDate.setHours(0, 0, 0, 0);
-    if (!Number.isFinite(start) || (body.allDay === true ? startDate < todayStart : start <= current.getTime())) {
+    // Dia todo: o aparelho envia meia-noite local (com o fuso embutido no ISO). O servidor roda em UTC,
+    // então não compara com a meia-noite do servidor: o término ainda não pode ter passado e o início
+    // (meia-noite de hoje no aparelho) fica no máximo um dia (até 26 h com horário de verão) antes de agora.
+    const allDayExpired = Number.isFinite(start) && Number.isFinite(end)
+      && (end <= current.getTime() || start < current.getTime() - 26 * 3600000);
+    if (!Number.isFinite(start) || (body.allDay === true ? allDayExpired : start <= current.getTime())) {
       errors.startsAt = body.allDay === true ? 'Escolha hoje ou uma data futura.' : 'Escolha um início futuro.';
     }
     if (!Number.isFinite(end) || end <= start) errors.endsAt = 'O término deve ser posterior ao início.';
@@ -140,6 +142,26 @@ function createMeetingsRouter(database, { renderMinutesPdf = generateMeetingMinu
     const result = await client.query(`UPDATE meetings SET title=$2, agenda=$3, starts_at=$4, ends_at=$5,
       all_day=$6, location=$7, details=$8, updated_at=NOW() WHERE id=$1 RETURNING ${meetingColumns}`,
       [meeting.id, req.body.title.trim(), req.body.agenda.trim(), new Date(start).toISOString(), new Date(end).toISOString(), req.body.allDay || false, req.body.location?.trim() || '', req.body.details?.trim() || '']);
+    if (req.body.inviteeIds !== undefined) {
+      if (!Array.isArray(req.body.inviteeIds) || req.body.inviteeIds.some(id => typeof id !== 'string')) throw new RequestError(400, 'Lista de convidados inválida.');
+      const keep = new Set([userId]);
+      const creator = await client.query('SELECT created_by FROM meetings WHERE id = $1', [meeting.id]);
+      if (creator.rows[0]?.created_by) keep.add(creator.rows[0].created_by);
+      for (const identifier of req.body.inviteeIds) {
+        const invitee = await resolveUserId(client, identifier);
+        if (!invitee) throw new RequestError(400, 'Um dos convidados não foi encontrado.');
+        if (!keep.has(invitee)) {
+          const member = await client.query('SELECT 1 FROM commission_members WHERE commission_id = $1 AND user_id = $2', [meeting.commissionId, invitee]);
+          if (!member.rowCount) throw new RequestError(400, 'Convide somente integrantes desta comissão.');
+        }
+        keep.add(invitee);
+      }
+      await client.query('DELETE FROM meeting_invitations WHERE meeting_id = $1 AND NOT (user_id = ANY($2::uuid[]))', [meeting.id, [...keep]]);
+      for (const invitee of keep) {
+        await client.query(`INSERT INTO meeting_invitations (meeting_id, user_id, status) VALUES ($1, $2, 'INVITED')
+          ON CONFLICT (meeting_id, user_id) DO NOTHING`, [meeting.id, invitee]);
+      }
+    }
     await client.query("UPDATE meeting_invitations SET status = CASE WHEN user_id=$2 THEN 'ACCEPTED' ELSE 'INVITED' END, responded_at = CASE WHEN user_id=$2 THEN NOW() ELSE NULL END WHERE meeting_id=$1", [meeting.id, userId]);
     return reply(result.rows[0]);
   }, 'Não foi possível editar a reunião.'));
@@ -185,10 +207,13 @@ function createMeetingsRouter(database, { renderMinutesPdf = generateMeetingMinu
     if (action === 'ENTER') {
       const minutes = await client.query("SELECT 1 FROM meeting_minutes WHERE meeting_id = $1 AND status IN ('IN_REVIEW', 'APPROVED')", [meeting.id]);
       if (minutes.rowCount) throw new RequestError(409, 'A lista de presentes está fechada para aprovação da ata.');
-      if (existing.rows[0]?.leftAt) throw new RequestError(409, 'A entrada e a saída desta reunião já foram registradas.');
     }
     const method = req.params.participantId ? 'CHAIR' : req.body.code !== undefined ? 'CODE' : 'SELF';
-    const result = action === 'ENTER'
+    // Quem saiu pode voltar enquanto a reunião estiver em andamento: reabre o registro mantendo a primeira entrada.
+    const rejoin = action === 'ENTER' && existing.rows[0]?.leftAt;
+    const result = rejoin
+      ? await client.query(`UPDATE meeting_attendance SET left_at = NULL, recorded_by = $3, method = $4 WHERE meeting_id = $1 AND user_id = $2 RETURNING ${attendanceColumns}`, [meeting.id, userId, actorId, method])
+      : action === 'ENTER'
       ? await client.query(`INSERT INTO meeting_attendance (meeting_id, user_id, entered_at, recorded_by, method) VALUES ($1, $2, $3, $4, $5) RETURNING ${attendanceColumns}`, [meeting.id, userId, now(), actorId, method])
       : await client.query(`UPDATE meeting_attendance SET left_at = $3, recorded_by=$4, method=$5 WHERE meeting_id = $1 AND user_id = $2 AND entered_at IS NOT NULL AND left_at IS NULL RETURNING ${attendanceColumns}`, [meeting.id, userId, now(), actorId, method]);
     if (!result.rowCount) throw new RequestError(409, 'Registre a entrada antes da saída; a saída só pode ser registrada uma vez.');

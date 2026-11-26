@@ -90,6 +90,8 @@ export default function App() {
   const organizationCreationInFlightRef = useRef(false);
   const organizationStatusInFlightRef = useRef(new Set());
   const [organizationStatusPending, setOrganizationStatusPending] = useState(() => new Set());
+  const accessStatusInFlightRef = useRef(new Set());
+  const [accessStatusPending, setAccessStatusPending] = useState(() => new Set());
   const commissionMemberOperationsRef = useRef(new Set());
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [organizationSearch, setOrganizationSearch] = useState('');
@@ -169,7 +171,8 @@ export default function App() {
     }
     const name = organizationForm.name.trim();
     const document = organizationForm.document.trim();
-    if (data.organizations.some((organization) => organization.document === document)) {
+    const documentDigits = document.replace(/\D/g, '');
+    if (data.organizations.some((organization) => String(organization.document || '').replace(/\D/g, '') === documentDigits)) {
       Alert.alert('CNPJ já cadastrado', 'Já existe uma organização com este CNPJ.');
       return;
     }
@@ -329,9 +332,25 @@ export default function App() {
     await syncWithRemote();
   }
   async function changeAccessStatus(requestId, status) {
-    const result = await updateAccessRequestStatusWithApi(requestId, status, 'MEMBER');
-    if (!result?.id && !result?.success) return Alert.alert('Alteração não confirmada', 'Confira sua conexão e se o convite já foi aceito.');
-    await syncWithRemote();
+    if (accessStatusInFlightRef.current.has(requestId)) return;
+    accessStatusInFlightRef.current.add(requestId);
+    setAccessStatusPending((current) => new Set(current).add(requestId));
+    try {
+      const result = await updateAccessRequestStatusWithApi(requestId, status, 'MEMBER');
+      if (!result?.id && !result?.success) return Alert.alert('Alteração não confirmada', result?.error || 'Confira sua conexão e tente novamente.');
+      setData((current) => ({
+        ...current,
+        accessRequests: current.accessRequests.map((request) => request.id === requestId ? { ...request, status: result.status || status } : request),
+      }));
+      await syncWithRemote();
+    } finally {
+      accessStatusInFlightRef.current.delete(requestId);
+      setAccessStatusPending((current) => {
+        const next = new Set(current);
+        next.delete(requestId);
+        return next;
+      });
+    }
   }
   async function updateOrganizationRole(requestId, organizationRole) {
     const result = await updateAccessRequestStatusWithApi(requestId, null, organizationRole);
@@ -377,7 +396,8 @@ export default function App() {
     if (!organization || organization.ownerId !== activeUserId) return;
     const name = changes.name.trim();
     const document = changes.document.trim();
-    if (!name || !document) return Alert.alert('Dados obrigatórios', 'Informe o nome e o CNPJ da organização.');
+    const organizationError = validateOrganization({ name, document });
+    if (organizationError) return Alert.alert('Dados inválidos', organizationError);
     confirmAction('Confirmar alterações', `Salvar as informações da organização "${organization.name}"?`, async () => {
       const result = await updateOrganizationWithApi(organizationId, { name, document, ownerId: activeUserId });
       if (!result.success) return Alert.alert('Alteração não realizada', result.error);
@@ -577,12 +597,12 @@ export default function App() {
   }
 
   function openProfile() {
-    setProfileForm({ name: activeUser?.name || '', email: activeUser?.email || '', phone: activeUser?.phone || '' });
+    setProfileForm({ name: activeUser?.name || '', email: activeUser?.email || '', phone: formatPhone(activeUser?.phone || '') });
     setScreen('profile');
   }
 
   async function updateProfile() {
-    const error = validateUser(profileForm);
+    const error = validateUser(profileForm) || validatePhone(profileForm.phone);
     if (error) return Alert.alert('Dados inválidos', error);
     if (normalizeEmail(profileForm.email) !== normalizeEmail(activeUser.email)) {
       return Alert.alert('E-mail de acesso', 'A alteração do e-mail requer um fluxo de verificação e não está disponível neste formulário.');
@@ -683,7 +703,7 @@ export default function App() {
   const requestableOrganizations = approvedOrganizations.filter((organization) => organization.ownerId !== activeUserId);
   const organizationPendingRequests = data.accessRequests.filter((request) => request.organizationId === selectedOrganizationId && request.status === 'PENDING');
   const organizationApprovedRequests = data.accessRequests.filter((request) => request.organizationId === selectedOrganizationId && request.status === 'APPROVED');
-  const searchableOrganizations = approvedOrganizations.filter((organization) => organization.name.toLowerCase().includes(organizationSearch.trim().toLowerCase()) || organization.document.includes(organizationSearch.trim()));
+  const searchableOrganizations = approvedOrganizations.filter((organization) => organization.name.toLowerCase().includes(organizationSearch.trim().toLowerCase()) || organization.document.includes(organizationSearch.trim()) || (organizationSearch.replace(/\D/g, '') && String(organization.document).replace(/\D/g, '').includes(organizationSearch.replace(/\D/g, ''))));
 
   if (!isReady || showSplash) {
     return <SafeAreaView style={styles.loading}><Image source={require('./assets/synple-splash.png')} style={styles.splashLogo} resizeMode="contain" /><Text style={styles.loadingText}>Synple</Text><Text style={styles.loadingCaption}>Organize. Conecte. Simplifique.</Text></SafeAreaView>;
@@ -790,6 +810,7 @@ export default function App() {
               }}
               organizationPendingRequests={organizationPendingRequests}
               onChangeAccessStatus={changeAccessStatus}
+              accessStatusPending={accessStatusPending}
               selectedOrganization={selectedOrganization}
               organizationApprovedRequests={organizationApprovedRequests}
               onUpdateOrganizationRole={updateOrganizationRole}
@@ -852,7 +873,7 @@ export default function App() {
             />
           )}
 
-          {hasMeetingsAccess && screen === 'meeting-report' && <MeetingParticipationScreen />}
+          {!isSystemAdmin && screen === 'meeting-report' && <MeetingParticipationScreen userName={activeUser?.name} />}
           {screen === 'manual' && <ManualScreen />}
 
           {screen === 'profile' && (
