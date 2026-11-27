@@ -11,7 +11,7 @@ function normalizeEmail(email) {
 }
 
 const googleOAuthClient = new OAuth2Client();
-const { issueSession, digest, rateLimit } = require('../services/security');
+const { issueSession, digest, rateLimit, isMeetingDownloadPath } = require('../services/security');
 const { normalizePhone } = require('../utils/formatters');
 router.use((req, res, next) => {
   const limits = { name: 120, email: 150, phone: 30, password: 256, currentPassword: 256, nextPassword: 256, newPassword: 256, code: 64, idToken: 12000 };
@@ -27,11 +27,22 @@ router.use(['/login', '/google', '/change-password'], rateLimit(10, 120));
 router.use(['/forgot-password', '/resend-activation'], rateLimit(3, 300));
 router.use(['/reset-password', '/verify-email'], rateLimit(5, 300));
 
+// Client IDs OAuth públicos do projeto Synple (Android local, iOS, Android EAS e Web).
+// Não são segredos; ficam aqui para que um clone do projeto aceite o login com
+// Google sem configuração extra. GOOGLE_OAUTH_CLIENT_IDS no .env substitui a lista.
+const DEFAULT_GOOGLE_CLIENT_IDS = [
+  '236318220270-p0rldicofqkt8ihqgjeaejhrgbnabs7a.apps.googleusercontent.com',
+  '236318220270-fsjeskbvqq2rbfserqv6j1lh86f6f3k9.apps.googleusercontent.com',
+  '236318220270-udb5jvtdotee6a03r835j4f0jbehrpt4.apps.googleusercontent.com',
+  '236318220270-3qsgt97trbmq4f3p2hk1fa8a12tgd5om.apps.googleusercontent.com',
+];
+
 function getGoogleClientIds() {
-  return (process.env.GOOGLE_OAUTH_CLIENT_IDS || '')
+  const configured = (process.env.GOOGLE_OAUTH_CLIENT_IDS || '')
     .split(',')
     .map((clientId) => clientId.trim())
     .filter(Boolean);
+  return configured.length > 0 ? configured : DEFAULT_GOOGLE_CLIENT_IDS;
 }
 
 // POST /api/auth/login - Autenticação com PostgreSQL
@@ -120,9 +131,21 @@ router.post('/google', async (req, res) => {
     return res.status(503).json({ error: 'O login com Google ainda não foi configurado no servidor.' });
   }
 
+  let payload;
   try {
     const ticket = await googleOAuthClient.verifyIdToken({ idToken, audience: clientIds });
-    const payload = ticket.getPayload();
+    payload = ticket.getPayload();
+  } catch (err) {
+    // Não registre a mensagem do SDK: algumas falhas incluem conteúdo do token.
+    if (err.response || err.name === 'GaxiosError') {
+      console.error('[Google] Falha na comunicação com o serviço de verificação.');
+      return res.status(503).json({ error: 'O servidor não conseguiu consultar a verificação do Google. Tente novamente.' });
+    }
+    console.warn('[Google] Token rejeitado pela verificação de identidade.');
+    return res.status(401).json({ error: 'O servidor rejeitou a identidade Google. Confira se o Client ID Web do aplicativo está autorizado no servidor.' });
+  }
+
+  try {
     const email = normalizeEmail(payload?.email);
     const isEmailVerified = payload?.email_verified === true || payload?.email_verified === 'true';
 
@@ -160,8 +183,11 @@ router.post('/google', async (req, res) => {
 
     return res.status(201).json({ ...createdUser.rows[0], token: await issueSession(createdUser.rows[0].id), isNewUser: true });
   } catch (err) {
-    console.error('Erro no login Google:', err.message);
-    return res.status(401).json({ error: 'Não foi possível validar a identidade da conta Google.' });
+    if (err.code === '23505') {
+      return res.status(409).json({ error: 'A conta Google já está associada ou foi cadastrada agora. Tente entrar novamente.' });
+    }
+    console.error('[Google] Falha ao gravar conta ou sessão.', err.code || err.name);
+    return res.status(500).json({ error: 'A identidade Google foi confirmada, mas não foi possível salvar a conta ou a sessão.' });
   }
 });
 
@@ -343,7 +369,7 @@ router.post('/logout', async (req, res, next) => {
 });
 router.post('/download-ticket', async (req, res, next) => {
   try {
-    if (typeof req.body.path !== 'string' || !/^\/meetings\/[a-f0-9-]+\/(?:(?:minutes|attendance)\/pdf|attachments\/[a-f0-9-]+)$/i.test(req.body.path)) return res.status(400).json({ error: 'Endereço de download inválido.' });
+    if (!isMeetingDownloadPath(req.body.path)) return res.status(400).json({ error: 'Endereço de download inválido.' });
     const ticket = crypto.randomBytes(32).toString('hex');
     await db.query("DELETE FROM download_tickets WHERE expires_at < NOW()");
     await db.query("INSERT INTO download_tickets (token_hash, session_hash, path, expires_at) VALUES ($1, $2, $3, NOW() + INTERVAL '60 seconds')", [digest(ticket), req.sessionHash, req.body.path]);

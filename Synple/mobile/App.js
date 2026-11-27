@@ -755,7 +755,10 @@ export default function App() {
             isSystemAdmin={isSystemAdmin}
             isOrgAdmin={isOrgAdmin}
             hasMeetingsAccess={hasMeetingsAccess}
-            onOpenMeetings={() => setScreen('meetings')}
+            onOpenMeetings={() => {
+              setScreen('meetings');
+              void refreshData();
+            }}
             onOpenReport={() => setScreen('meeting-report')}
             onOpenManual={() => setScreen('manual')}
             onOpenProfile={openProfile}

@@ -10,7 +10,7 @@ const format = value => { const d = new Date(value); const p = n => String(n).pa
 const initialSchedule = () => {
   const start = new Date();
   start.setSeconds(0, 0);
-  start.setMinutes(start.getMinutes() + 1);
+  start.setMinutes(start.getMinutes() + 15);
   const end = new Date(start.getTime() + 60 * 60 * 1000);
   return { startsAt: format(start), endsAt: format(end) };
 };
@@ -54,7 +54,7 @@ export function MeetingEditor({ meeting, commissionId, inviteeIds = [], invitees
           <Choice label={selectedIds.length === invitees.length ? 'Desmarcar todos' : 'Convidar todos'} active={false} onPress={() => { if (!saving) setSelectedIds(ids => ids.length === invitees.length ? [] : invitees.map(person => person.id)); }} />
           {invitees.map(person => <Choice key={person.id} label={person.name} active={selectedIds.includes(person.id)} onPress={() => { if (!saving) setSelectedIds(ids => ids.includes(person.id) ? ids.filter(id => id !== person.id) : [...ids, person.id]); }} />)}
         </View>
-        <Text style={styles.hint}>{selectedIds.length} de {invitees.length} convidado(s). Toque para incluir ou retirar. O organizador participa automaticamente.</Text>
+        <Text style={styles.hint}>{selectedIds.length} de {invitees.length} selecionado(s). Os convites são enviados no aplicativo ao salvar a reunião.</Text>
       </>}
     {meeting && <Text style={styles.hint}>Ao editar, os convidados precisarão confirmar novamente o convite.</Text>}
     {!!error && <View accessibilityRole="alert" style={{ marginVertical: 12 }}>

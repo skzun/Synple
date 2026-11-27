@@ -3,6 +3,8 @@ const db = require('../db/connection');
 const crypto = require('node:crypto');
 const { generateAttendancePdf } = require('../services/attendancePdf');
 const { generateMeetingMinutesPdf } = require('../services/meetingMinutesPdf');
+const { generateMeetingVotesPdf } = require('../services/meetingVotesPdf');
+const { loadVoteResults } = require('../services/voteResults');
 
 const aliases = { 'user-admin': 'marina@synple.com', 'user-visitante': 'joao@synple.com', 'user-system-admin': 'admin@synple.com' };
 const meetingColumns = 'id, commission_id AS "commissionId", title, starts_at AS "startsAt", ends_at AS "endsAt", agenda, all_day AS "allDay", location, details, created_by AS "createdBy"';
@@ -198,11 +200,11 @@ function createMeetingsRouter(database, { renderMinutesPdf = generateMeetingMinu
       if (!code.rowCount) throw new RequestError(403, 'Código de presença inválido ou expirado.');
     }
     const invited = await client.query("SELECT 1 FROM meeting_invitations WHERE meeting_id = $1 AND user_id = $2 AND status = 'ACCEPTED'", [meeting.id, userId]);
-    const organizationMember = await client.query(`SELECT 1 FROM meetings m JOIN commissions c ON c.id = m.commission_id
-      JOIN organizations o ON o.id = c.organization_id
-      WHERE m.id = $1 AND (o.owner_id = $2 OR EXISTS (SELECT 1 FROM access_requests r WHERE r.organization_id = o.id AND r.user_id = $2 AND r.status = 'APPROVED'))`, [meeting.id, userId]);
-    if (!invited.rowCount && !organizationMember.rowCount && !meeting.canManage) throw new RequestError(403, 'Você precisa pertencer à organização para registrar presença.');
     const existing = await client.query(`SELECT ${attendanceColumns} FROM meeting_attendance WHERE meeting_id = $1 AND user_id = $2`, [meeting.id, userId]);
+    const recordingPreviousExit = action === 'EXIT' && existing.rows[0]?.enteredAt;
+    if (!invited.rowCount && !meeting.canManage && !recordingPreviousExit) {
+      throw new RequestError(403, 'Aceite o convite da reunião antes de registrar presença.');
+    }
     if (action === 'ENTER' && existing.rows[0]?.enteredAt && !existing.rows[0]?.leftAt) return reply(existing.rows[0]);
     if (action === 'ENTER') {
       const minutes = await client.query("SELECT 1 FROM meeting_minutes WHERE meeting_id = $1 AND status IN ('IN_REVIEW', 'APPROVED')", [meeting.id]);
@@ -345,20 +347,59 @@ function createMeetingsRouter(database, { renderMinutesPdf = generateMeetingMinu
   const voteColumns = `id, meeting_id AS "meetingId", question, status, visibility, hide_results AS "hideResults", created_by AS "createdBy",
     created_at AS "createdAt", closed_at AS "closedAt"`;
 
+  async function requireResultsAccess(req, client) {
+    const meeting = await getMeeting(client, req.params.meetingId, req.auth.id);
+    if (!meeting.canManage) {
+      const invited = await client.query('SELECT 1 FROM meeting_invitations WHERE meeting_id = $1 AND user_id = $2', [meeting.id, req.auth.id]);
+      if (!invited.rowCount) throw new RequestError(403, 'Você não tem acesso a esta reunião.');
+    }
+    return meeting;
+  }
+
+  async function loadResultsSnapshot(client, meetingId) {
+    const details = await client.query(`SELECT m.title, m.agenda, m.starts_at AS "startsAt", m.ends_at AS "endsAt", c.name AS "commissionName", o.name AS "organizationName"
+      FROM meetings m JOIN commissions c ON c.id = m.commission_id JOIN organizations o ON o.id = c.organization_id WHERE m.id = $1`, [meetingId]);
+    return { meeting: details.rows[0], generatedAt: now(), ...await loadVoteResults(client, meetingId) };
+  }
+
   router.get('/:meetingId/results/report', (req, res, next) => {
     res.set('Cache-Control', 'private, no-store');
     next();
   }, transaction(async (req, client) => {
-    const meeting = await getMeeting(client, req.params.meetingId, req.auth.id);
-    const invited = await client.query('SELECT 1 FROM meeting_invitations WHERE meeting_id = $1 AND user_id = $2', [meeting.id, req.auth.id]);
-    if (!meeting.canManage && !invited.rowCount) throw new RequestError(403, 'Você não tem acesso a esta reunião.');
-    const details = await client.query(`SELECT m.title, m.agenda, m.starts_at AS "startsAt", m.ends_at AS "endsAt", c.name AS "commissionName", o.name AS "organizationName"
-      FROM meetings m JOIN commissions c ON c.id = m.commission_id JOIN organizations o ON o.id = c.organization_id WHERE m.id = $1`, [meeting.id]);
+    const meeting = await requireResultsAccess(req, client);
+    const snapshot = await loadResultsSnapshot(client, meeting.id);
     const attendance = await client.query('SELECT COUNT(*)::int AS present FROM meeting_attendance WHERE meeting_id = $1 AND entered_at IS NOT NULL', [meeting.id]);
     const minutes = await client.query('SELECT content, status, version FROM meeting_minutes WHERE meeting_id = $1', [meeting.id]);
-    const results = await require('../services/voteResults').loadVoteResults(client, meeting.id);
-    return reply({ meeting: details.rows[0], present: attendance.rows[0].present, minutes: minutes.rows[0] || null, generatedAt: new Date().toISOString(), ...results });
+    return reply({ ...snapshot, present: attendance.rows[0].present, minutes: minutes.rows[0] || null });
   }, 'Não foi possível gerar o relatório de resultados.'));
+
+  const resultsPdf = async (req, res) => {
+    let client;
+    res.set({ 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' });
+    try {
+      client = await database.pool.connect();
+      await client.query('BEGIN');
+      const meeting = await requireResultsAccess(req, client);
+      const snapshot = req.method === 'HEAD' ? null : await loadResultsSnapshot(client, meeting.id);
+      await client.query('COMMIT');
+      client.release();
+      client = null;
+
+      const headers = {
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': `attachment; filename="resultados-votacoes-${meeting.id}.pdf"`,
+      };
+      if (req.method === 'HEAD') return res.set(headers).end();
+      const pdf = await generateMeetingVotesPdf(snapshot);
+      return res.set(headers).send(pdf);
+    } catch (error) {
+      if (client) await client.query('ROLLBACK').catch(() => {});
+      if (!error.status) console.error('Não foi possível gerar o PDF das votações.', error.message);
+      return res.status(error.status || 500).json({ error: error.status ? error.message : 'Não foi possível gerar o PDF das votações.' });
+    } finally { client?.release(); }
+  };
+  router.head('/:meetingId/results/pdf', resultsPdf);
+  router.get('/:meetingId/results/pdf', resultsPdf);
 
   router.post('/:meetingId/votes', transaction(async (req, client) => {
     const { userId: identifier, question, options, visibility = 'SECRET', hideResults = false } = req.body;

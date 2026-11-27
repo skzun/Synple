@@ -2,6 +2,8 @@ const crypto = require('crypto');
 const db = require('../db/connection');
 const digest = value => crypto.createHash('sha256').update(value).digest('hex');
 const startedAt = new Date(Date.now() - process.uptime() * 1000).toISOString();
+const isMeetingDownloadPath = path => typeof path === 'string'
+  && /^\/meetings\/[a-f0-9-]+\/(?:(?:minutes|attendance|results)\/pdf|attachments\/[a-f0-9-]+)$/i.test(path);
 
 async function issueSession(userId) {
   const token = crypto.randomBytes(32).toString('hex');
@@ -11,7 +13,7 @@ async function issueSession(userId) {
 
 async function authenticate(req, res, next) {
   try {
-    if (['GET', 'HEAD'].includes(req.method) && /^\/meetings\/[a-f0-9-]+\/(?:(?:minutes|attendance)\/pdf|attachments\/[a-f0-9-]+)$/i.test(req.path) && typeof req.query.download === 'string') {
+    if (['GET', 'HEAD'].includes(req.method) && isMeetingDownloadPath(req.path) && typeof req.query.download === 'string') {
       const ticket = await db.query(`SELECT u.id, u.system_role AS "systemRole", u.email FROM download_tickets t
         JOIN auth_sessions s ON s.token_hash = t.session_hash JOIN users u ON u.id = s.user_id
         WHERE t.token_hash = $1 AND t.path = $2 AND t.expires_at > NOW() AND s.expires_at > NOW()`, [digest(req.query.download), req.path]);
@@ -77,6 +79,9 @@ function scopeSnapshot(data, actor) {
   const orgIds = new Set([...own.map(o => o.id), ...data.accessRequests.filter(r => r.userId === actor.id && r.status === 'APPROVED').map(r => r.organizationId)]);
   const historicalMeetings = new Set(data.meetingInvitations.filter(i => i.userId === actor.id).map(i => i.meetingId));
   const commissionIds = new Set(data.commissions.filter(c => orgIds.has(c.organizationId)).map(c => c.id));
+  for (const membership of data.commissionMembers) {
+    if (membership.userId === actor.id) commissionIds.add(membership.commissionId);
+  }
   for (const m of data.meetings) if (historicalMeetings.has(m.id)) commissionIds.add(m.commissionId);
   const managing = new Set(data.commissionMembers.filter(m => m.userId === actor.id && m.role === 'COORDINATOR').map(m => m.commissionId));
   const meetingIds = new Set(data.meetings.filter(m => historicalMeetings.has(m.id) || managing.has(m.commissionId) || own.some(o => data.commissions.some(c => c.id === m.commissionId && c.organizationId === o.id))).map(m => m.id));
@@ -94,4 +99,4 @@ function scopeSnapshot(data, actor) {
   return data;
 }
 
-module.exports = { digest, issueSession, authenticate, bindActor, adminOnly, rateLimit, scopeSnapshot, startedAt };
+module.exports = { digest, issueSession, authenticate, bindActor, adminOnly, rateLimit, scopeSnapshot, startedAt, isMeetingDownloadPath };

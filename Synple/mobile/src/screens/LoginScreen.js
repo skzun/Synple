@@ -11,6 +11,7 @@ import { formatPhone } from '../services/formatters';
 import { Choice, Field } from '../components/FormControls';
 import { ThemeContext } from '../styles/theme';
 import { authRequest } from '../services/api';
+import { isValidGoogleClientId, resolveGoogleClientIds } from '../constants/googleAuth';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -32,11 +33,12 @@ export function LoginScreen({ onLogin, onGoogleLogin, onRegister, onRecoverAccou
   const [registrationError, setRegistrationError] = useState('');
   const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
   const processedGoogleTokenRef = useRef(null);
-  const googleClientIds = {
+  // As variáveis EXPO_PUBLIC_* precisam ser lidas de forma literal para o Metro inlinear.
+  const googleClientIds = resolveGoogleClientIds({
     androidClientId: process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID,
     iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
     webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
-  };
+  });
   const googleWebClientId = googleClientIds.webClientId;
   const googleClientId = Platform.select({
     android: googleClientIds.androidClientId,
@@ -107,15 +109,27 @@ export function LoginScreen({ onLogin, onGoogleLogin, onRegister, onRecoverAccou
         return;
       }
 
-      const { GoogleSignin, isSuccessResponse } = await import('@react-native-google-signin/google-signin');
+      let googleNative;
+      try {
+        googleNative = await import('@react-native-google-signin/google-signin');
+      } catch {
+        throw new Error('O módulo nativo do Google não está disponível neste APK. Instale um build atualizado do Synple.');
+      }
+      const { GoogleSignin, isSuccessResponse, statusCodes } = googleNative;
       GoogleSignin.configure({
         webClientId: googleWebClientId,
         ...(Platform.OS === 'ios' ? { iosClientId: googleClientIds.iosClientId } : {}),
       });
       if (Platform.OS === 'android') {
-        await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+        const available = await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true }).catch(error => {
+          if (error?.code !== statusCodes.PLAY_SERVICES_NOT_AVAILABLE) throw error;
+          return false;
+        });
+        if (!available) throw new Error('Atualize o Google Play Services no celular para continuar.');
       }
 
+      // Limpa a sessão local do Google no Synple para abrir o seletor de contas.
+      await GoogleSignin.signOut();
       const response = await GoogleSignin.signIn();
       if (!isSuccessResponse(response)) {
         setIsGoogleSubmitting(false);
@@ -129,7 +143,10 @@ export function LoginScreen({ onLogin, onGoogleLogin, onRegister, onRecoverAccou
       processedGoogleTokenRef.current = idToken;
       await Promise.resolve(onGoogleLogin(idToken)).finally(() => setIsGoogleSubmitting(false));
     } catch (error) {
-      Alert.alert('Login com Google', error?.message || 'Não foi possível abrir a autenticação do Google.');
+      const configurationError = Platform.OS === 'android' && (['10', 'DEVELOPER_ERROR'].includes(String(error?.code)) || /DEVELOPER_ERROR/i.test(error?.message || ''));
+      Alert.alert('Login com Google', configurationError
+        ? 'O Google rejeitou a configuração do APK (código 10). Confira o pacote e o SHA-1 da assinatura na credencial Android e o Client ID do tipo Web.'
+        : error?.message || 'Não foi possível abrir a autenticação do Google.');
       setIsGoogleSubmitting(false);
     }
   }
@@ -224,6 +241,7 @@ export function LoginScreen({ onLogin, onGoogleLogin, onRegister, onRecoverAccou
               <GoogleLoginButton
                 disabled={(Platform.OS === 'web' && !googleRequest) || !isGoogleConfigured || (isExpoGo && Platform.OS !== 'web') || isGoogleSubmitting}
                 isLoading={isGoogleSubmitting}
+                label="Criar conta com Google"
                 onPress={startGoogleLogin}
               />
               {(isExpoGo || !isGoogleConfigured) && <GoogleConfigurationHint isExpoGo={isExpoGo} />}
@@ -333,11 +351,6 @@ export function LoginScreen({ onLogin, onGoogleLogin, onRegister, onRecoverAccou
   );
 }
 
-function isValidGoogleClientId(clientId) {
-  return typeof clientId === 'string'
-    && /^[\w-]+\.apps\.googleusercontent\.com$/.test(clientId)
-    && !/seu-client|placeholder|your-client/i.test(clientId);
-}
 
 function GoogleConfigurationHint({ isExpoGo }) {
   const { styles } = useContext(ThemeContext);
@@ -350,7 +363,7 @@ function GoogleConfigurationHint({ isExpoGo }) {
   );
 }
 
-function GoogleLoginButton({ disabled, isLoading, onPress }) {
+function GoogleLoginButton({ disabled, isLoading, label = 'Continuar com Google', onPress }) {
   const { styles } = useContext(ThemeContext);
   return (
     <Pressable
@@ -361,7 +374,7 @@ function GoogleLoginButton({ disabled, isLoading, onPress }) {
       accessibilityState={{ disabled, busy: isLoading }}
     >
       <Text style={styles.googleButtonText}>
-        {isLoading ? 'Confirmando conta Google...' : 'Continuar com Google'}
+        {isLoading ? 'Confirmando conta Google...' : label}
       </Text>
     </Pressable>
   );

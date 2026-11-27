@@ -6,6 +6,12 @@ O Synple usa o SDK nativo de login do Google em Android/iOS e `google-auth-libra
 
 > Não é possível garantir preços ou políticas futuras de uma plataforma de terceiros. Custos de hospedagem e de publicação nas lojas, se houver, são independentes deste login. Consulte também a documentação técnica em [DOCUMENTACAO_SOFTWARE.md](../DOCUMENTACAO_SOFTWARE.md).
 
+## Uso direto em um clone do projeto
+
+Os Client IDs OAuth do projeto Synple já vêm no código (`mobile/src/constants/googleAuth.js` e `backend/src/routes/auth.js`). Client IDs são públicos e não dão acesso a nada sozinhos; nenhum Client Secret fica no repositório. Por isso, quem clona o projeto não precisa criar `mobile/.env` nem preencher `GOOGLE_OAUTH_CLIENT_IDS` para entrar com Google: basta subir o backend e abrir o app no development build Android do Synple (o mesmo APK gerado pelo EAS, que tem a assinatura cadastrada no Google Cloud). O Expo Go não inclui o módulo nativo de login Google.
+
+As seções abaixo só são necessárias para usar outro projeto do Google Cloud ou uma build com outra assinatura. Valores válidos no `.env` substituem os padrões.
+
 ## 1. Criar as credenciais OAuth
 
 No [Google Cloud Console](https://console.cloud.google.com/apis/credentials), configure a tela de consentimento OAuth. No mesmo projeto, crie clientes OAuth para as plataformas usadas:

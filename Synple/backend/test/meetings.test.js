@@ -134,6 +134,7 @@ describe('Incremento 2: reuniões, presença e aprovação de atas', { concurren
 
   test('aceita/recusa convite e registra entrada e saída somente na ordem correta', async () => {
     const id = await createMeeting();
+    assert.equal((await attend(id, ids.outsider)).status, 403, 'Vínculo com a organização não substitui o convite');
     assert.equal((await attend(id, ids.member)).status, 403);
     assert.equal((await invite(id, ids.member, 'DECLINED')).status, 200);
     assert.equal((await attend(id, ids.member)).status, 403);

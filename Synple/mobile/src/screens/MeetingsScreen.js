@@ -28,7 +28,7 @@ function formatDay(value, exclusiveEnd = false) {
   return date.toLocaleDateString('pt-BR');
 }
 
-function notifyMinutesPdfError(message) {
+function notifyPdfError(message) {
   if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof window.alert === 'function') {
     window.alert(`PDF não gerado\n\n${message}`);
   } else Alert.alert('PDF não gerado', message);
@@ -66,11 +66,7 @@ function MeetingCard({ data, meeting, activeUser, isManager, onRespond, onAttend
   const ended = currentTime >= new Date(meeting.endsAt).getTime();
   const inFlight = useRef(false);
   const invitation = data.meetingInvitations.find((item) => item.meetingId === meeting.id && item.userId === activeUser.id);
-  const commission = (data.commissions || []).find((item) => item.id === meeting.commissionId);
-  const organization = (data.organizations || []).find((item) => item.id === commission?.organizationId);
-  const isOrganizationMember = organization?.ownerId === activeUser.id
-    || (data.accessRequests || []).some((request) => request.organizationId === organization?.id && request.userId === activeUser.id && request.status === 'APPROVED');
-  const canParticipate = invitation?.status === 'ACCEPTED' || isOrganizationMember || isManager;
+  const canParticipate = invitation?.status === 'ACCEPTED' || isManager;
   const attendance = data.meetingAttendance.find((item) => item.meetingId === meeting.id && item.userId === activeUser.id);
   const rows = generatedRows || getMeetingAttendanceRows(data, meeting.id);
   const present = rows.filter((item) => item.enteredAt);
@@ -110,29 +106,46 @@ function MeetingCard({ data, meeting, activeUser, isManager, onRespond, onAttend
   }
 
   async function exportMinutesPdf() {
-    if (!minutes || dirty || inFlight.current) return;
+    if (!minutes || dirty) return;
+    await exportPdf('pdf', () => prepareMinutesPdf({
+      fetchImpl: authenticatedFetch,
+      apiBaseUrl: getApiBaseUrl(), meetingId: meeting.id,
+      userId: activeUser.id, version: minutes.version,
+    }));
+  }
+
+  async function exportResultsPdf() {
+    await exportPdf('resultsPdf', async () => {
+      const url = `${getApiBaseUrl()}/meetings/${encodeURIComponent(meeting.id)}/results/pdf`;
+      const response = await authenticatedFetch(url, { method: 'HEAD' });
+      if (response.status === 401) throw new Error('Entre novamente para baixar o PDF.');
+      if (response.status === 403) throw new Error('Você não tem acesso aos resultados desta reunião.');
+      if (!response.ok || !response.headers.get('Content-Type')?.toLowerCase().startsWith('application/pdf')) {
+        throw new Error('O servidor não conseguiu preparar o PDF dos resultados. Atualize a reunião e tente novamente.');
+      }
+      return url;
+    });
+  }
+
+  async function exportPdf(action, prepareUrl) {
+    if (inFlight.current) return;
     // Abre a janela durante o toque para navegadores que bloqueiam popups assíncronos.
     const browserWindow = Platform.OS === 'web' && typeof window !== 'undefined'
       ? window.open('about:blank', '_blank') : null;
     if (Platform.OS === 'web' && !browserWindow) {
-      notifyMinutesPdfError('Permita a abertura de uma nova aba para baixar o PDF.');
+      notifyPdfError('Permita a abertura de uma nova aba para baixar o PDF.');
       return;
     }
     if (browserWindow) browserWindow.opener = null;
-    await perform('pdf', async () => {
+    await perform(action, async () => {
       try {
-        const pdfUrl = await prepareMinutesPdf({
-          fetchImpl: authenticatedFetch,
-          apiBaseUrl: getApiBaseUrl(), meetingId: meeting.id,
-          userId: activeUser.id, version: minutes.version,
-        });
-        const url = await authorizePdfDownload(pdfUrl);
+        const url = await authorizePdfDownload(await prepareUrl());
         if (browserWindow) browserWindow.location.replace(url);
         else await Linking.openURL(url);
         return true;
       } catch (error) {
         browserWindow?.close();
-        notifyMinutesPdfError(error?.message || 'Não foi possível abrir o PDF da ata. Tente novamente.');
+        notifyPdfError(error?.message || 'Não foi possível abrir o PDF. Tente novamente.');
         return false;
       }
     });
@@ -203,6 +216,13 @@ function MeetingCard({ data, meeting, activeUser, isManager, onRespond, onAttend
       <Text style={styles.cardTitle}>{meeting.title}</Text>
       <Text style={styles.memberDetail}>Início: {meeting.allDay ? `${formatDay(meeting.startsAt)} (dia todo)` : formatDate(meeting.startsAt)}</Text>
       <Text style={styles.memberDetail}>Término: {meeting.allDay ? `${formatDay(meeting.endsAt, true)} (dia todo)` : formatDate(meeting.endsAt)}</Text>
+      {!!invitation && <Text style={styles.memberDetail}>Seu convite: {INVITATION_LABELS[invitation.status] || invitation.status}</Text>}
+      {invitation?.status === 'INVITED' && meeting.createdBy !== activeUser.id && !ended && !attendance?.enteredAt && !lockedAttendance && (
+        <View style={styles.actionRow}>
+          <Pressable disabled={!!pending} style={styles.approveButton} onPress={() => perform('invite', () => onRespond(meeting.id, 'ACCEPTED'))}><Text style={styles.actionText}>Aceitar convite</Text></Pressable>
+          <Pressable disabled={!!pending} style={styles.rejectButton} onPress={() => perform('invite', () => onRespond(meeting.id, 'DECLINED'))}><Text style={styles.rejectText}>Recusar convite</Text></Pressable>
+        </View>
+      )}
       <Pressable style={styles.secondaryButton} onPress={() => setExpanded(!expanded)}><Text style={styles.secondaryButtonText}>{expanded ? 'Fechar detalhes' : 'Abrir reunião'}</Text></Pressable>
       {expanded && <>
       {!!meeting.allDay && <Text style={styles.hint}>Reunião de dia todo</Text>}
@@ -218,17 +238,9 @@ function MeetingCard({ data, meeting, activeUser, isManager, onRespond, onAttend
       <View style={styles.actionRow}>{[['presence','Presença'],['resources','Arquivos'],['votes','Votações'],['minutes','Ata']].map(([id,label])=><Choice key={id} label={label} active={section===id} onPress={()=>setSection(id)} />)}</View>
       {section === 'resources' && <MeetingResources meeting={meeting} isManager={isManager} onRefresh={onRefresh} />}
       {section === 'presence' && <>
-      {!!invitation && <Text style={styles.memberDetail}>Seu convite: {INVITATION_LABELS[invitation.status] || invitation.status}</Text>}
-      {invitation && !ended && !attendance?.enteredAt && invitation.status !== 'ACCEPTED' && !lockedAttendance && (
-        <View style={styles.actionRow}>
-          <Pressable disabled={!!pending} style={styles.approveButton} onPress={() => perform('invite', () => onRespond(meeting.id, 'ACCEPTED'))}><Text style={styles.actionText}>Aceitar convite</Text></Pressable>
-          {invitation.status !== 'DECLINED' && <Pressable disabled={!!pending} style={styles.rejectButton} onPress={() => perform('invite', () => onRespond(meeting.id, 'DECLINED'))}><Text style={styles.rejectText}>Recusar</Text></Pressable>}
-        </View>
-      )}
       {canParticipate && !ended && !attendance?.enteredAt && !lockedAttendance && (
         <View style={styles.actionRow}>
           <Pressable disabled={!!pending || !ongoing} style={styles.primaryButton} onPress={() => perform('attendance', () => onAttendance(meeting.id, 'ENTER'))}><Text style={styles.primaryButtonText}>Entrada com biometria</Text></Pressable>
-          <Pressable disabled={!!pending} style={styles.rejectButton} onPress={() => perform('invite', () => onRespond(meeting.id, 'DECLINED'))}><Text style={styles.rejectText}>Recusar convite</Text></Pressable>
         </View>
       )}
       {attendance?.enteredAt && !attendance.leftAt && (
@@ -262,6 +274,7 @@ function MeetingCard({ data, meeting, activeUser, isManager, onRespond, onAttend
       {section === 'votes' && <>
       <Text style={[styles.label, { marginTop: 14 }]}>Votações da reunião</Text>
       <Pressable disabled={!!pending} style={styles.secondaryButton} onPress={generateResultsReport}><Text style={styles.secondaryButtonText}>Gerar relatório de resultados</Text></Pressable>
+      {meetingVotes.length > 0 && <Pressable disabled={!!pending} style={styles.secondaryButton} onPress={exportResultsPdf}><Text style={styles.secondaryButtonText}>{pending === 'resultsPdf' ? 'Preparando PDF…' : 'Baixar resultados em PDF'}</Text></Pressable>}
       {meetingVotes.map((vote) => {
         const options = (data.meetingVoteOptions || []).filter((option) => option.voteId === vote.id).sort((a, b) => a.position - b.position);
         const tallies = (data.meetingVoteTallies || []).filter((tally) => tally.voteId === vote.id);
